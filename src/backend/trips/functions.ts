@@ -109,18 +109,33 @@ export const updateTripFn = createServerFn({ method: 'POST' })
     });
   });
 
-const tripAction = (name: 'publishTrip' | 'closeTrip' | 'completeTrip') =>
-  createServerFn({ method: 'POST' })
-    .validator(z.object({ tripId: id }))
-    .handler(async ({ data }) => {
-      const { userAction } = await import('../action');
-      const service = await import('./service');
-      return userAction({}, (ctx) => service[name](ctx, data.tripId));
-    });
+// Written out one by one: the server-function compiler only strips handlers declared at the top level, so a
+// factory left `await import('../action')` in the browser bundle and broke `npm run build`.
+const tripOnly = z.object({ tripId: id });
 
-export const publishTripFn = tripAction('publishTrip');
-export const closeTripFn = tripAction('closeTrip');
-export const completeTripFn = tripAction('completeTrip');
+export const publishTripFn = createServerFn({ method: 'POST' })
+  .validator(tripOnly)
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { publishTrip } = await import('./service');
+    return userAction({}, (ctx) => publishTrip(ctx, data.tripId));
+  });
+
+export const closeTripFn = createServerFn({ method: 'POST' })
+  .validator(tripOnly)
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { closeTrip } = await import('./service');
+    return userAction({}, (ctx) => closeTrip(ctx, data.tripId));
+  });
+
+export const completeTripFn = createServerFn({ method: 'POST' })
+  .validator(tripOnly)
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { completeTrip } = await import('./service');
+    return userAction({}, (ctx) => completeTrip(ctx, data.tripId));
+  });
 
 export const addItemsFn = createServerFn({ method: 'POST' })
   .validator(z.object({ tripId: id, items: z.array(itemInput).min(1).max(20) }))
