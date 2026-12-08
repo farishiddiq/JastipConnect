@@ -17,6 +17,7 @@ export const getTripByCodeFn = createServerFn({ method: 'GET' })
     const { publicTrip, providerCard } = await import('../views');
     const { getSessionUser } = await import('../auth/session');
     const { track } = await import('../audit');
+    const { env } = await import('../env');
     const db = getDb();
     const [trip] = await db.select().from(trips).where(eq(trips.code, data.code.toUpperCase()));
     const me = await getSessionUser();
@@ -26,7 +27,19 @@ export const getTripByCodeFn = createServerFn({ method: 'GET' })
       await db.update(trips).set({ viewCount: sql`${trips.viewCount} + 1` }).where(eq(trips.id, trip.id));
       await track(db, 'listing_viewed', trip.id);
     }
-    return { trip: await publicTrip(db, trip), provider: await providerCard(db, trip.ownerId), mine: trip.ownerId === me?.id };
+    // siteUrl: the absolute address for the WhatsApp preview card (og:url, og:image), rendered on the server.
+    return { trip: await publicTrip(db, trip), provider: await providerCard(db, trip.ownerId), mine: trip.ownerId === me?.id, siteUrl: env.appUrl() };
+  });
+
+/** A provider's public profile behind /p/<id> (4.3): the public card and their open trips. Null when unknown. */
+export const getProviderFn = createServerFn({ method: 'GET' })
+  .validator(z.object({ userId: id }))
+  .handler(async ({ data }) => {
+    const { getDb } = await import('../db/client');
+    const { providerProfile } = await import('../views');
+    const { env } = await import('../env');
+    const profile = await providerProfile(getDb(), data.userId);
+    return profile && { ...profile, siteUrl: env.appUrl() };
   });
 
 const searchInput = z.object({
