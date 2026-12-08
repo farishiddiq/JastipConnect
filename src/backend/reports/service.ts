@@ -5,20 +5,13 @@
  */
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { REPORT_REASONS, REPORT_TARGET_LABEL } from '@/lib/domain/reports';
+import { REPORT_TARGET_LABEL } from '@/lib/domain/reports';
 import type { Ctx } from '../action';
 import { orderFor } from '../access';
 import { reports, trips, users } from '../db/schema';
 import { HttpError, UserError } from '../errors';
-import { id, optStr } from '../input';
 import { getText } from '../settings';
-
-export const reportInput = z.object({
-  targetType: z.enum(['trip', 'user', 'order']),
-  targetId: id,
-  reason: z.enum(REPORT_REASONS),
-  note: optStr(1000),
-});
+import { reportInput } from './input';
 
 const notFound = () => new HttpError(404, 'Tidak ditemukan.');
 
@@ -54,3 +47,5 @@ export async function createReport(ctx: Ctx, input: z.output<typeof reportInput>
     });
   return { reportId: row.id, thanks: (await getText(ctx.db, 'report_thanks')).body };
 }
+
+export { reportInput };

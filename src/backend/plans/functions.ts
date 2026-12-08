@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { id } from '../input';
-import { leadInput, purchaseInput } from './service';
+import { leadInput, purchaseInput } from './input';
 
 /** Simulated checkout (test site only; refused on the live site until a payment provider exists). */
 export const purchasePlanFn = createServerFn({ method: 'POST' })

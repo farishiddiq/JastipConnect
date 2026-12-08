@@ -15,10 +15,10 @@ import type { DbOrTx } from '../db/client';
 import { loginTokens, media, notifications, orders, paymentDetails, reports, savedTrips, trips, users } from '../db/schema';
 import { env } from '../env';
 import { HttpError, UserError } from '../errors';
-import { imageDataUrl, optStr, str } from '../input';
 import { mediaUrl, saveMedia } from '../media';
 import { send } from '../messaging/send';
 import { getSetting } from '../settings';
+import { profileInput, paymentInput } from './input';
 
 const EMAIL_LINK_MINUTES = 60;
 /** Order steps after acceptance and before the end: these carry a payment detail row. */
@@ -80,14 +80,6 @@ export async function myProfile(db: DbOrTx, user: SessionUser) {
 export type MyProfile = Awaited<ReturnType<typeof myProfile>>;
 
 // ── Profile ────────────────────────────────────────────────────────────────────────────────────
-
-export const profileInput = z.object({
-  name: str(80),
-  city: optStr(60),
-  bio: optStr(500),
-  /** A new picture, or null to remove it; absent keeps the current one. */
-  avatar: imageDataUrl.nullable().optional(),
-});
 
 export async function updateProfile(ctx: Ctx, input: z.output<typeof profileInput>) {
   const [u] = await ctx.db.select({ avatarId: users.avatarId }).from(users).where(eq(users.id, ctx.user.id));
@@ -156,16 +148,6 @@ export async function confirmEmailChange(db: DbOrTx, token: string) {
 }
 
 // ── Payment details with the change lock (4.10) ────────────────────────────────────────────────
-
-export const paymentInput = z.object({
-  bankName: str(80),
-  accountName: str(80),
-  accountNumber: z
-    .string()
-    .trim()
-    .transform((v) => v.replace(/[\s-]/g, ''))
-    .pipe(z.string().regex(/^[0-9A-Za-z]{4,34}$/, 'Nomor rekening hanya angka (atau IBAN), 4 sampai 34 karakter.')),
-});
 
 /**
  * Saves new payment details as a new row. The first details apply at once; a later change applies to new orders
@@ -360,7 +342,6 @@ export async function trustFacts(db: DbOrTx, userId: string) {
   };
 }
 
-
 // ── Ticket proof (kept): the provider uploads, the admin reviews (src/backend/admin) ──────────
 
 /** Saves a ticket or boarding pass for the provider's own trip and queues it for review. Not a guarantee (terms 2). */
@@ -380,3 +361,5 @@ export async function ticketStatus(db: DbOrTx, user: SessionUser, tripId: string
   const trip = await ownTrip(db, user, tripId);
   return { status: trip.ticketStatus, note: trip.ticketNote, proofUrl: mediaUrl(trip.ticketProofId), reviewedAt: trip.ticketReviewedAt };
 }
+
+export { profileInput, paymentInput };

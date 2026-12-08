@@ -12,12 +12,20 @@ import { endAllSessions, type SessionUser } from '../auth/session';
 import type { DbOrTx } from '../db/client';
 import { auditLog, orders, partnerLeads, purchases, reports, texts, trips, usageEvents, users } from '../db/schema';
 import { HttpError, UserError } from '../errors';
-import { id, optStr, str } from '../input';
 import { mediaUrl } from '../media';
 import { getSetting, getText, saveText, setSetting } from '../settings';
+import { removeTripInput, blockInput, ticketReviewInput, settingInput, textInput } from './input';
 
 export function requireAdmin(user: SessionUser) {
   if (user.role !== 'admin') throw new HttpError(403, 'Hanya admin.');
+}
+
+/** The database for an admin read, after checking the signed-in user is an admin (server only). */
+export async function adminDb() {
+  const { requireUser } = await import('../action');
+  const { getDb } = await import('../db/client');
+  requireAdmin(await requireUser());
+  return getDb();
 }
 const notFound = () => new HttpError(404, 'Tidak ditemukan.');
 
@@ -217,8 +225,6 @@ export async function setReportStatus(ctx: Ctx, reportId: string, status: 'open'
   await ctx.audit(done ? 'report.resolved' : 'report.reopened', { type: 'report', id: reportId });
 }
 
-export const removeTripInput = z.object({ tripId: id, reason: str(300) });
-
 /** Removes a listing: it vanishes from search and from its public page (owner and admin still see it). */
 export async function removeTrip(ctx: Ctx, tripId: string, reason: string) {
   requireAdmin(ctx.user);
@@ -242,8 +248,6 @@ export async function restoreTrip(ctx: Ctx, tripId: string) {
   if (!t) throw new UserError('Listing tidak sedang dihapus.');
   await ctx.audit('trip.restored', { type: 'trip', id: tripId });
 }
-
-export const blockInput = z.object({ userId: id, reason: str(300) });
 
 /**
  * Blocks an account: it is signed out everywhere at once, cannot sign in (auth/login.ts) and cannot act (sessions of
@@ -279,8 +283,6 @@ export async function unblockUser(ctx: Ctx, userId: string) {
   await ctx.audit('user.unblocked', { type: 'user', id: userId });
 }
 
-export const ticketReviewInput = z.object({ tripId: id, approve: z.boolean(), note: optStr(300) });
-
 export async function reviewTicket(ctx: Ctx, input: z.output<typeof ticketReviewInput>) {
   requireAdmin(ctx.user);
   const [t] = await ctx.db
@@ -297,8 +299,6 @@ export async function reviewTicket(ctx: Ctx, input: z.output<typeof ticketReview
   });
 }
 
-export const settingInput = z.object({ key: z.enum(Object.keys(SETTINGS) as [SettingKey, ...SettingKey[]]), value: z.unknown() });
-
 export async function saveSettingAction(ctx: Ctx, key: SettingKey, value: unknown) {
   requireAdmin(ctx.user);
   const parsed = SETTINGS[key].schema.safeParse(value);
@@ -307,8 +307,6 @@ export async function saveSettingAction(ctx: Ctx, key: SettingKey, value: unknow
   await setSetting(ctx.db, key, parsed.data, ctx.user.id);
   await ctx.audit('setting.changed', { type: 'setting', id: key }, { before: before as unknown, after: parsed.data as unknown });
 }
-
-export const textInput = z.object({ key: z.enum(TEXT_KEYS), body: z.string().trim().min(1).max(50_000) });
 
 /** Saves a new version. A new terms version means every user must accept again (header prompt, provider gate). */
 export async function saveTextAction(ctx: Ctx, key: TextKey, body: string) {
@@ -319,3 +317,5 @@ export async function saveTextAction(ctx: Ctx, key: TextKey, body: string) {
   await ctx.audit('text.saved', { type: 'text', id: key }, { version });
   return { version };
 }
+
+export { removeTripInput, blockInput, ticketReviewInput, settingInput, textInput };

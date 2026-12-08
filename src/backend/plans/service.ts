@@ -14,14 +14,8 @@ import type { DbOrTx } from '../db/client';
 import { partnerLeads, purchases, trips } from '../db/schema';
 import { env } from '../env';
 import { UserError } from '../errors';
-import { id, optStr, str } from '../input';
 import { getSetting } from '../settings';
-
-export const purchaseInput = z.object({
-  kind: z.enum(['boost', 'nff_single', 'nff_block', 'pro', 'promoted']),
-  method: z.enum(['qris', 'va', 'card']),
-  tripId: id.optional(),
-});
+import { purchaseInput, leadInput } from './input';
 
 export async function purchasePlan(ctx: Ctx, input: z.output<typeof purchaseInput>) {
   if (!(await getSetting(ctx.db, 'paidPlansEnabled'))) throw new UserError('Paket berbayar belum tersedia.', 'plans_off');
@@ -74,8 +68,8 @@ export async function myPlan(db: DbOrTx, user: SessionUser, tripId?: string) {
   };
 }
 
-export const leadInput = z.object({ company: str(120), contactName: str(80), contact: str(120), message: optStr(1500) });
-
 export async function createLead(db: DbOrTx, input: z.output<typeof leadInput>, userId: string | null) {
   await db.insert(partnerLeads).values({ ...input, userId });
 }
+
+export { purchaseInput, leadInput };

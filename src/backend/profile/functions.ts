@@ -5,7 +5,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { email, id, imageDataUrl } from '../input';
-import { paymentInput, profileInput } from './service';
+import { paymentInput, profileInput } from './input';
 
 export const myProfileFn = createServerFn({ method: 'GET' }).handler(async () => {
   const { requireUser } = await import('../action');

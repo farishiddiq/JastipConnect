@@ -7,58 +7,50 @@ import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { TEXT_KEYS } from '@/lib/domain/texts';
 import { id } from '../input';
-import { blockInput, removeTripInput, settingInput, textInput, ticketReviewInput } from './service';
-
-async function adminDb() {
-  const { requireUser } = await import('../action');
-  const { getDb } = await import('../db/client');
-  const { requireAdmin } = await import('./service');
-  requireAdmin(await requireUser());
-  return getDb();
-}
+import { blockInput, removeTripInput, settingInput, textInput, ticketReviewInput } from './input';
 
 export const adminReportsFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   return (await import('./service')).listReports(db);
 });
 
 export const adminUsersFn = createServerFn({ method: 'GET' })
   .validator(z.object({ q: z.string().trim().max(80).optional() }))
   .handler(async ({ data }) => {
-    const db = await adminDb();
+    const db = await (await import('./service')).adminDb();
     return (await import('./service')).listUsers(db, data.q || undefined);
   });
 
 export const adminTicketsFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   return (await import('./service')).listTickets(db);
 });
 
 export const adminLeadsFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   return (await import('./service')).listLeads(db);
 });
 
 export const adminNumbersFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   const s = await import('./service');
   return { revenue: await s.revenueByMonth(db), usage: await s.usageNumbers(db) };
 });
 
 export const adminAuditFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   const rows = await (await import('./service')).auditTail(db);
   // Audit data holds only plain values (ids, names of banks, numbers); sent as text for display.
   return rows.map((r) => ({ ...r, data: r.data ? JSON.stringify(r.data) : null }));
 });
 
 export const adminTextsFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   return (await import('./service')).allTexts(db);
 });
 
 export const adminSettingsFn = createServerFn({ method: 'GET' }).handler(async () => {
-  const db = await adminDb();
+  const db = await (await import('./service')).adminDb();
   return (await import('./service')).allSettings(db);
 });
 

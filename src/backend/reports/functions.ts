@@ -1,5 +1,5 @@
 import { createServerFn } from '@tanstack/react-start';
-import { reportInput } from './service';
+import { reportInput } from './input';
 
 /** Sends a report (backlog 4.6). Answers with the exact thanks text to show. */
 export const createReportFn = createServerFn({ method: 'POST' })
