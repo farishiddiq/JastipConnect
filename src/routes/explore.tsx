@@ -78,7 +78,7 @@ function Explore() {
       />
 
       {more && (
-        <div className="mt-3 grid gap-3 rounded-3xl bg-white p-4 shadow-card sm:grid-cols-3">
+        <div key={`${s.origin}|${s.destination}|${s.minKg}`} className="mt-3 grid gap-3 rounded-3xl bg-white p-4 shadow-card sm:grid-cols-3">
           <datalist id="explore-cities">
             {CITIES.map((c) => (
               <option key={c} value={c} />

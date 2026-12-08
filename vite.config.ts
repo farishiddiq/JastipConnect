@@ -7,6 +7,18 @@ export default defineConfig({
   server: { port: 5173 },
   resolve: { tsconfigPaths: true },
   plugins: [
+    // Dev only: nitro's dev server hands any request with `sec-fetch-dest: image|video` to Vite's static files, so
+    // <img src="/media/<id>"> would 404 there. Pictures come from the app's /media route, so drop that hint first.
+    {
+      name: 'media-through-app',
+      apply: 'serve',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url?.startsWith('/media/')) delete req.headers['sec-fetch-dest'];
+          next();
+        });
+      },
+    },
     tanstackStart(),
     // Builds a plain Node server in .output/ (`npm start`), the same way Ioudora runs on its VPS.
     nitro({ preset: 'node-server' }),

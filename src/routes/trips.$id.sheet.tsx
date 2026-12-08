@@ -137,7 +137,7 @@ function Sheet() {
       </div>
 
       {shown.length ? (
-        <Card className="overflow-x-auto">
+        <Card className="relative overflow-x-auto">
           <table className="w-full min-w-[1100px] text-left text-sm">
             <thead className="border-b border-border text-xs uppercase tracking-wide text-slate-500">
               <tr>
