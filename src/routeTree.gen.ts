@@ -11,11 +11,21 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SyaratRouteImport } from './routes/syarat'
 import { Route as DevOutboxRouteImport } from './routes/dev/outbox'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
+import { Route as OrdersIndexRouteImport } from './routes/orders.index'
+import { Route as OrdersIdRouteImport } from './routes/orders.$id'
+import { Route as PIdRouteImport } from './routes/p.$id'
+import { Route as TCodeRouteImport } from './routes/t.$code'
+import { Route as TripsIndexRouteImport } from './routes/trips.index'
+import { Route as TripsNewRouteImport } from './routes/trips.new'
+import { Route as TripsIdEditRouteImport } from './routes/trips.$id.edit'
+import { Route as TripsIdSheetRouteImport } from './routes/trips.$id.sheet'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -25,6 +35,16 @@ const IndexRoute = IndexRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExploreRoute = ExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivasiRoute = PrivasiRouteImport.update({
@@ -52,73 +72,183 @@ const MediaIdRoute = MediaIdRouteImport.update({
   path: '/media/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OrdersIndexRoute = OrdersIndexRouteImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrdersIdRoute = OrdersIdRouteImport.update({
+  id: '/orders/$id',
+  path: '/orders/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PIdRoute = PIdRouteImport.update({
+  id: '/p/$id',
+  path: '/p/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TCodeRoute = TCodeRouteImport.update({
+  id: '/t/$code',
+  path: '/t/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsIndexRoute = TripsIndexRouteImport.update({
+  id: '/trips/',
+  path: '/trips/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsNewRoute = TripsNewRouteImport.update({
+  id: '/trips/new',
+  path: '/trips/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsIdEditRoute = TripsIdEditRouteImport.update({
+  id: '/trips/$id/edit',
+  path: '/trips/$id/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TripsIdSheetRoute = TripsIdSheetRouteImport.update({
+  id: '/trips/$id/sheet',
+  path: '/trips/$id/sheet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/dashboard': typeof DashboardRoute
+  '/explore': typeof ExploreRoute
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
+  '/orders/$id': typeof OrdersIdRoute
+  '/p/$id': typeof PIdRoute
+  '/t/$code': typeof TCodeRoute
+  '/trips/new': typeof TripsNewRoute
+  '/orders/': typeof OrdersIndexRoute
+  '/trips/': typeof TripsIndexRoute
+  '/trips/$id/edit': typeof TripsIdEditRoute
+  '/trips/$id/sheet': typeof TripsIdSheetRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/dashboard': typeof DashboardRoute
+  '/explore': typeof ExploreRoute
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
+  '/orders/$id': typeof OrdersIdRoute
+  '/p/$id': typeof PIdRoute
+  '/t/$code': typeof TCodeRoute
+  '/trips/new': typeof TripsNewRoute
+  '/orders': typeof OrdersIndexRoute
+  '/trips': typeof TripsIndexRoute
+  '/trips/$id/edit': typeof TripsIdEditRoute
+  '/trips/$id/sheet': typeof TripsIdSheetRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/dashboard': typeof DashboardRoute
+  '/explore': typeof ExploreRoute
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
+  '/orders/$id': typeof OrdersIdRoute
+  '/p/$id': typeof PIdRoute
+  '/t/$code': typeof TCodeRoute
+  '/trips/new': typeof TripsNewRoute
+  '/orders/': typeof OrdersIndexRoute
+  '/trips/': typeof TripsIndexRoute
+  '/trips/$id/edit': typeof TripsIdEditRoute
+  '/trips/$id/sheet': typeof TripsIdSheetRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/dashboard'
+    | '/explore'
     | '/privasi'
     | '/safety'
     | '/syarat'
     | '/dev/outbox'
     | '/media/$id'
+    | '/orders/$id'
+    | '/p/$id'
+    | '/t/$code'
+    | '/trips/new'
+    | '/orders/'
+    | '/trips/'
+    | '/trips/$id/edit'
+    | '/trips/$id/sheet'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/dashboard'
+    | '/explore'
     | '/privasi'
     | '/safety'
     | '/syarat'
     | '/dev/outbox'
     | '/media/$id'
+    | '/orders/$id'
+    | '/p/$id'
+    | '/t/$code'
+    | '/trips/new'
+    | '/orders'
+    | '/trips'
+    | '/trips/$id/edit'
+    | '/trips/$id/sheet'
   id:
     | '__root__'
     | '/'
     | '/auth'
+    | '/dashboard'
+    | '/explore'
     | '/privasi'
     | '/safety'
     | '/syarat'
     | '/dev/outbox'
     | '/media/$id'
+    | '/orders/$id'
+    | '/p/$id'
+    | '/t/$code'
+    | '/trips/new'
+    | '/orders/'
+    | '/trips/'
+    | '/trips/$id/edit'
+    | '/trips/$id/sheet'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRoute: typeof AuthRoute
+  DashboardRoute: typeof DashboardRoute
+  ExploreRoute: typeof ExploreRoute
   PrivasiRoute: typeof PrivasiRoute
   SafetyRoute: typeof SafetyRoute
   SyaratRoute: typeof SyaratRoute
   DevOutboxRoute: typeof DevOutboxRoute
   MediaIdRoute: typeof MediaIdRoute
+  OrdersIdRoute: typeof OrdersIdRoute
+  PIdRoute: typeof PIdRoute
+  TCodeRoute: typeof TCodeRoute
+  TripsNewRoute: typeof TripsNewRoute
+  OrdersIndexRoute: typeof OrdersIndexRoute
+  TripsIndexRoute: typeof TripsIndexRoute
+  TripsIdEditRoute: typeof TripsIdEditRoute
+  TripsIdSheetRoute: typeof TripsIdSheetRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -135,6 +265,20 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/explore': {
+      id: '/explore'
+      path: '/explore'
+      fullPath: '/explore'
+      preLoaderRoute: typeof ExploreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privasi': {
@@ -172,17 +316,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/orders/': {
+      id: '/orders/'
+      path: '/orders'
+      fullPath: '/orders/'
+      preLoaderRoute: typeof OrdersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orders/$id': {
+      id: '/orders/$id'
+      path: '/orders/$id'
+      fullPath: '/orders/$id'
+      preLoaderRoute: typeof OrdersIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/p/$id': {
+      id: '/p/$id'
+      path: '/p/$id'
+      fullPath: '/p/$id'
+      preLoaderRoute: typeof PIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/t/$code': {
+      id: '/t/$code'
+      path: '/t/$code'
+      fullPath: '/t/$code'
+      preLoaderRoute: typeof TCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/': {
+      id: '/trips/'
+      path: '/trips'
+      fullPath: '/trips/'
+      preLoaderRoute: typeof TripsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/new': {
+      id: '/trips/new'
+      path: '/trips/new'
+      fullPath: '/trips/new'
+      preLoaderRoute: typeof TripsNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/$id/edit': {
+      id: '/trips/$id/edit'
+      path: '/trips/$id/edit'
+      fullPath: '/trips/$id/edit'
+      preLoaderRoute: typeof TripsIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/trips/$id/sheet': {
+      id: '/trips/$id/sheet'
+      path: '/trips/$id/sheet'
+      fullPath: '/trips/$id/sheet'
+      preLoaderRoute: typeof TripsIdSheetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
+  DashboardRoute: DashboardRoute,
+  ExploreRoute: ExploreRoute,
   PrivasiRoute: PrivasiRoute,
   SafetyRoute: SafetyRoute,
   SyaratRoute: SyaratRoute,
   DevOutboxRoute: DevOutboxRoute,
   MediaIdRoute: MediaIdRoute,
+  OrdersIdRoute: OrdersIdRoute,
+  PIdRoute: PIdRoute,
+  TCodeRoute: TCodeRoute,
+  TripsNewRoute: TripsNewRoute,
+  OrdersIndexRoute: OrdersIndexRoute,
+  TripsIndexRoute: TripsIndexRoute,
+  TripsIdEditRoute: TripsIdEditRoute,
+  TripsIdSheetRoute: TripsIdSheetRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
