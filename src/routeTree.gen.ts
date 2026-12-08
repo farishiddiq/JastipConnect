@@ -16,6 +16,7 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SyaratRouteImport } from './routes/syarat'
+import { Route as DevBarangRouteImport } from './routes/dev/barang'
 import { Route as DevOutboxRouteImport } from './routes/dev/outbox'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
@@ -25,6 +26,7 @@ import { Route as TCodeRouteImport } from './routes/t.$code'
 import { Route as TripsIndexRouteImport } from './routes/trips.index'
 import { Route as TripsNewRouteImport } from './routes/trips.new'
 import { Route as TripsIdEditRouteImport } from './routes/trips.$id.edit'
+import { Route as TripsIdItemsRouteImport } from './routes/trips.$id.items'
 import { Route as TripsIdSheetRouteImport } from './routes/trips.$id.sheet'
 
 const IndexRoute = IndexRouteImport.update({
@@ -60,6 +62,11 @@ const SafetyRoute = SafetyRouteImport.update({
 const SyaratRoute = SyaratRouteImport.update({
   id: '/syarat',
   path: '/syarat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevBarangRoute = DevBarangRouteImport.update({
+  id: '/dev/barang',
+  path: '/dev/barang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevOutboxRoute = DevOutboxRouteImport.update({
@@ -107,6 +114,11 @@ const TripsIdEditRoute = TripsIdEditRouteImport.update({
   path: '/trips/$id/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TripsIdItemsRoute = TripsIdItemsRouteImport.update({
+  id: '/trips/$id/items',
+  path: '/trips/$id/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TripsIdSheetRoute = TripsIdSheetRouteImport.update({
   id: '/trips/$id/sheet',
   path: '/trips/$id/sheet',
@@ -121,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
+  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -130,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/orders/': typeof OrdersIndexRoute
   '/trips/': typeof TripsIndexRoute
   '/trips/$id/edit': typeof TripsIdEditRoute
+  '/trips/$id/items': typeof TripsIdItemsRoute
   '/trips/$id/sheet': typeof TripsIdSheetRoute
 }
 export interface FileRoutesByTo {
@@ -140,6 +154,7 @@ export interface FileRoutesByTo {
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
+  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -149,6 +164,7 @@ export interface FileRoutesByTo {
   '/orders': typeof OrdersIndexRoute
   '/trips': typeof TripsIndexRoute
   '/trips/$id/edit': typeof TripsIdEditRoute
+  '/trips/$id/items': typeof TripsIdItemsRoute
   '/trips/$id/sheet': typeof TripsIdSheetRoute
 }
 export interface FileRoutesById {
@@ -160,6 +176,7 @@ export interface FileRoutesById {
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
+  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -169,6 +186,7 @@ export interface FileRoutesById {
   '/orders/': typeof OrdersIndexRoute
   '/trips/': typeof TripsIndexRoute
   '/trips/$id/edit': typeof TripsIdEditRoute
+  '/trips/$id/items': typeof TripsIdItemsRoute
   '/trips/$id/sheet': typeof TripsIdSheetRoute
 }
 export interface FileRouteTypes {
@@ -181,6 +199,7 @@ export interface FileRouteTypes {
     | '/privasi'
     | '/safety'
     | '/syarat'
+    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
     | '/orders/$id'
@@ -190,6 +209,7 @@ export interface FileRouteTypes {
     | '/orders/'
     | '/trips/'
     | '/trips/$id/edit'
+    | '/trips/$id/items'
     | '/trips/$id/sheet'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -200,6 +220,7 @@ export interface FileRouteTypes {
     | '/privasi'
     | '/safety'
     | '/syarat'
+    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
     | '/orders/$id'
@@ -209,6 +230,7 @@ export interface FileRouteTypes {
     | '/orders'
     | '/trips'
     | '/trips/$id/edit'
+    | '/trips/$id/items'
     | '/trips/$id/sheet'
   id:
     | '__root__'
@@ -219,6 +241,7 @@ export interface FileRouteTypes {
     | '/privasi'
     | '/safety'
     | '/syarat'
+    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
     | '/orders/$id'
@@ -228,6 +251,7 @@ export interface FileRouteTypes {
     | '/orders/'
     | '/trips/'
     | '/trips/$id/edit'
+    | '/trips/$id/items'
     | '/trips/$id/sheet'
   fileRoutesById: FileRoutesById
 }
@@ -239,6 +263,7 @@ export interface RootRouteChildren {
   PrivasiRoute: typeof PrivasiRoute
   SafetyRoute: typeof SafetyRoute
   SyaratRoute: typeof SyaratRoute
+  DevBarangRoute: typeof DevBarangRoute
   DevOutboxRoute: typeof DevOutboxRoute
   MediaIdRoute: typeof MediaIdRoute
   OrdersIdRoute: typeof OrdersIdRoute
@@ -248,6 +273,7 @@ export interface RootRouteChildren {
   OrdersIndexRoute: typeof OrdersIndexRoute
   TripsIndexRoute: typeof TripsIndexRoute
   TripsIdEditRoute: typeof TripsIdEditRoute
+  TripsIdItemsRoute: typeof TripsIdItemsRoute
   TripsIdSheetRoute: typeof TripsIdSheetRoute
 }
 
@@ -300,6 +326,13 @@ declare module '@tanstack/react-router' {
       path: '/syarat'
       fullPath: '/syarat'
       preLoaderRoute: typeof SyaratRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/barang': {
+      id: '/dev/barang'
+      path: '/dev/barang'
+      fullPath: '/dev/barang'
+      preLoaderRoute: typeof DevBarangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/outbox': {
@@ -365,6 +398,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TripsIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trips/$id/items': {
+      id: '/trips/$id/items'
+      path: '/trips/$id/items'
+      fullPath: '/trips/$id/items'
+      preLoaderRoute: typeof TripsIdItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/trips/$id/sheet': {
       id: '/trips/$id/sheet'
       path: '/trips/$id/sheet'
@@ -383,6 +423,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivasiRoute: PrivasiRoute,
   SafetyRoute: SafetyRoute,
   SyaratRoute: SyaratRoute,
+  DevBarangRoute: DevBarangRoute,
   DevOutboxRoute: DevOutboxRoute,
   MediaIdRoute: MediaIdRoute,
   OrdersIdRoute: OrdersIdRoute,
@@ -392,6 +433,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrdersIndexRoute: OrdersIndexRoute,
   TripsIndexRoute: TripsIndexRoute,
   TripsIdEditRoute: TripsIdEditRoute,
+  TripsIdItemsRoute: TripsIdItemsRoute,
   TripsIdSheetRoute: TripsIdSheetRoute,
 }
 export const routeTree = rootRouteImport

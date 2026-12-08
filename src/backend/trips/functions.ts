@@ -5,7 +5,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { id } from '../input';
-import { itemInput, tripInput } from './service';
+import { itemInput, itemUpdateInput, tripInput } from './service';
 
 /** The public trip page behind the clean link /t/<code> (4.3). Counts a view (4.13), without who viewed. */
 export const getTripByCodeFn = createServerFn({ method: 'GET' })
@@ -122,10 +122,12 @@ export const updateTripFn = createServerFn({ method: 'POST' })
     });
   });
 
-// Each server function is declared on its own: the compiler only splits `createServerFn(...).handler(...)` written
-// at the top level, so a factory would ship the handler (and server modules) to the browser.
+// Written out one by one: the server-function compiler only strips handlers declared at the top level, so a
+// factory left `await import('../action')` in the browser bundle and broke `npm run build`.
+const tripOnly = z.object({ tripId: id });
+
 export const publishTripFn = createServerFn({ method: 'POST' })
-  .validator(z.object({ tripId: id }))
+  .validator(tripOnly)
   .handler(async ({ data }) => {
     const { userAction } = await import('../action');
     const { publishTrip } = await import('./service');
@@ -133,7 +135,7 @@ export const publishTripFn = createServerFn({ method: 'POST' })
   });
 
 export const closeTripFn = createServerFn({ method: 'POST' })
-  .validator(z.object({ tripId: id }))
+  .validator(tripOnly)
   .handler(async ({ data }) => {
     const { userAction } = await import('../action');
     const { closeTrip } = await import('./service');
@@ -141,7 +143,7 @@ export const closeTripFn = createServerFn({ method: 'POST' })
   });
 
 export const completeTripFn = createServerFn({ method: 'POST' })
-  .validator(z.object({ tripId: id }))
+  .validator(tripOnly)
   .handler(async ({ data }) => {
     const { userAction } = await import('../action');
     const { completeTrip } = await import('./service');
@@ -154,6 +156,15 @@ export const addItemsFn = createServerFn({ method: 'POST' })
     const { userAction } = await import('../action');
     const { addItems } = await import('./service');
     return userAction({}, async (ctx) => ({ itemIds: await addItems(ctx, data.tripId, data.items) }));
+  });
+
+/** Edits one item: owner only (ownTrip); the category pair is checked against the setting. */
+export const updateItemFn = createServerFn({ method: 'POST' })
+  .validator(z.object({ itemId: id, item: itemUpdateInput }))
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { updateItem } = await import('./service');
+    return userAction({}, (ctx) => updateItem(ctx, data.itemId, data.item));
   });
 
 export const removeItemFn = createServerFn({ method: 'POST' })
