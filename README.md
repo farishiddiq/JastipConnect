@@ -29,6 +29,11 @@ Needs Node 20.12+ and PostgreSQL.
 With `DEMO_MODE=true`, the footer has **Akun demo** (switch to a seeded account) and **Kotak keluar** (the emails and
 WhatsApp messages that would have been sent, including magic links).
 
+### Local test site
+
+The production build with the demo tools on, on its own database (`jastipconnect_test`), at http://localhost:3001:
+`npm run test-site:db` (create, migrate and seed; run again to reseed), `npm run build`, then `npm run test-site`.
+
 ## Checking your work
 
 | Command | What it does |

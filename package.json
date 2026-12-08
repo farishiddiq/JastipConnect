@@ -15,6 +15,8 @@
     "db:seed": "tsx --env-file=.env src/backend/db/seed.ts",
     "e2e:db": "tsx scripts/e2e-db.mts",
     "e2e:dev": "node --env-file=.env.e2e node_modules/vite/bin/vite.js dev --port 5174",
+    "test-site:db": "tsx scripts/test-site-db.mts",
+    "test-site": "node --env-file=.env.test .output/server/index.mjs",
     "test:e2e": "npm run e2e:db && playwright test"
   },
   "dependencies": {
