@@ -1,5 +1,5 @@
 /**
- * Trust score (kept from the demo, legacy/src/lib/trust.ts): a simple, explainable 0 to 100 from facts the app
+ * Trust score (kept from the demo, src/lib/trust.ts on the `main` branch): a simple, explainable 0 to 100 from facts the app
  * records. It helps buyers spot risky accounts; it is not a guarantee (terms, section 2). Pure: the server counts
  * the numbers (src/backend/profile/service.ts `trustFacts`), screens and tests call this.
  */

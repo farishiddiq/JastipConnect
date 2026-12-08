@@ -6,6 +6,7 @@ import appCss from '../styles/index.css?url';
 import fontCss from '@fontsource-variable/manrope/index.css?url';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { SignInProvider } from '@/components/auth/SignIn';
+import { catalogFn } from '@/backend/trips/functions';
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -25,6 +26,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: 'manifest', href: '/manifest.webmanifest' },
     ],
   }),
+  // The catalog (categories, editable texts, public settings) is read by the header, footer and most pages. Loading
+  // it here sends it with the page, so the server and the browser render the same thing on the first paint.
+  loader: () => catalogFn(),
+  staleTime: 5 * 60_000,
   shellComponent: RootShell,
   component: RootComponent,
 });
@@ -45,6 +50,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const catalog = Route.useLoaderData();
+  if (!queryClient.getQueryData(['catalog'])) queryClient.setQueryData(['catalog'], catalog);
   return (
     <QueryClientProvider client={queryClient}>
       <SignInProvider>

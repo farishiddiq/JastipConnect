@@ -55,6 +55,7 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   expect(html).toContain('sisa 10 kg');
   for (const secret of ['+61433019274', 'andi@demo.jastip.id', '002301234567509']) expect(html).not.toContain(secret);
   await buyer.goto(`/t/${code}`);
+  await buyer.waitForLoadState('networkidle');
   await expect(buyer.getByTestId('kg-left')).toContainText('10 kg');
 
   // 3 Request: contents only from accepted categories; signing up at request keeps the draft (1.5).
@@ -144,5 +145,6 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   await provider.getByRole('button', { name: 'Kirim rating' }).click();
   await toast(provider, 'Rating terkirim');
   await buyer.goto(`/t/${code}`);
+  await buyer.waitForLoadState('networkidle');
   await expect(buyer.getByText('(1 rating)')).toBeVisible();
 });

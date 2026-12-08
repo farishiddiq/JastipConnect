@@ -8,7 +8,7 @@ Sources: [backlog](backlog-go-live-set.pdf) (Pak Saleh), [Bagasi Day 0 flow](flo
 - **The flows are the product.** Every screen follows one row of a flow diagram. Bagasi: Post → Discover → Request →
   Confirm → Handover → Pay → Deliver. Barang: Browse → Request → Confirm → Buy → Pay → Ship → Deliver.
 - **KISS.** One primary action per screen, plain Indonesian, no screen that a flow step does not need. Port the look of
-  `legacy/` (Tailwind tokens, components) but not its complexity: drop dead code, duplicate pages and demo copy.
+  the old demo on `main` (Tailwind tokens, components) but not its complexity: drop dead code, duplicate pages and demo copy.
 - **Secure by design** ([ADR 0001](adr/0001-secure-by-design.md)). The server decides; pages read views; every action
   has an access test.
 - **Kept features** ([ADR 0005](adr/0005-demo-features-kept.md)) are ported, not dropped.
@@ -76,7 +76,7 @@ Backlog 1.2–1.7 screens, 2.4/2.5 texts, 3.5 (email templates check), 4.6, 4.7,
 plus kept: paid plans + pricing + checkout (simulated) + purchases, boosted ranking, ticket verification, partnership
 leads, revenue dashboard, trust score, providers rating clients UI, saved listings, Klien/Provider header, full demo seed.
 
-- Header and footer ported from legacy: Klien/Provider switch, bell (notifications), account menu.
+- Header and footer ported from the old demo: Klien/Provider switch, bell (notifications), account menu.
 - Provider onboarding `/become-provider`: phone code, terms, payment details (bank, account name, number).
 - Profile `/profile`: edit name, city, bio, contact; payment details with the 24 h lock, alerts to email and phone,
   log, "apply to open orders" confirm; delete account (blocked while orders are open; personal data removed).
@@ -87,7 +87,7 @@ leads, revenue dashboard, trust score, providers rating clients UI, saved listin
   leads, revenue, usage numbers (per day, per trip, providers with a first and second trip).
 - Paid plans (`paidPlansEnabled`): pricing page, simulated checkout writing `purchases`, boost, slots, Pro, Promoted.
 - Saved listings, trust score, "New" label (fewer than 3 completed orders), "Phone verified" label.
-- Full demo seed port (`legacy/src/data/seed.ts` → `src/backend/db/seed.ts`), `.env.example`, `docs/deploy.md`
+- Full demo seed port (`src/data/seed.ts` on `main` → `src/backend/db/seed.ts`), `.env.example`, `docs/deploy.md`
   (VPS like Ioudora, HTTPS only, SPF/DKIM, Twilio, ALERT_EMAIL), access tests for every server function C adds.
 
 Owns: `src/components/layout/**`, `src/components/{profile,admin,plans,legal,report}/**`, `src/routes/{admin,profile,

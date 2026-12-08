@@ -17,5 +17,7 @@ export default defineConfig({
     { name: 'warmup', testMatch: /warmup\.setup\.ts/ },
     { name: 'flows', dependencies: ['warmup'], use: { ...devices['Pixel 7'] } },
   ],
-  webServer: { command: 'npm run e2e:dev', url: 'http://localhost:5174', timeout: 180_000, reuseExistingServer: !process.env.CI },
+  // Wait for the port, not a page: an HTTP probe that lands while nitro is still starting gets a 503 and the
+  // readiness check never recovers. The warmup project then loads every route before the flows run.
+  webServer: { command: 'npm run e2e:dev', port: 5174, timeout: 180_000, reuseExistingServer: !process.env.CI },
 });

@@ -5,11 +5,11 @@
  */
 export type Category = { key: string; label: string; customsWarning: boolean; subcategories: { key: string; label: string }[] };
 
-const sub = (keyPrefix: string, labels: string[]) =>
-  [...labels, 'Lainnya'].map((label) => ({
-    key: `${keyPrefix}.${label === 'Lainnya' ? 'lainnya' : label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`,
-    label,
-  }));
+/** Subcategories as [backlog name, Indonesian label]: the key comes from the backlog's English name and never changes. */
+const sub = (keyPrefix: string, pairs: [string, string][]) => [
+  ...pairs.map(([name, label]) => ({ key: `${keyPrefix}.${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`, label })),
+  { key: `${keyPrefix}.lainnya`, label: 'Lainnya' },
+];
 
 export const DEFAULT_CATEGORIES: Category[] = [
   {
@@ -17,47 +17,64 @@ export const DEFAULT_CATEGORIES: Category[] = [
     label: 'Elektronik',
     customsWarning: true,
     subcategories: sub('elektronik', [
-      'Phones and accessories',
-      'Laptops and computers',
-      'Audio and headphones',
-      'Cameras',
-      'Consoles and gaming devices',
-      'Home electronics',
+      ['Phones and accessories', 'Ponsel dan aksesori'],
+      ['Laptops and computers', 'Laptop dan komputer'],
+      ['Audio and headphones', 'Audio dan headphone'],
+      ['Cameras', 'Kamera'],
+      ['Consoles and gaming devices', 'Konsol dan perangkat gaming'],
+      ['Home electronics', 'Elektronik rumah tangga'],
     ]),
   },
   {
     key: 'hobi',
     label: 'Hobi',
     customsWarning: false,
-    subcategories: sub('hobi', ['Toys and action figures', 'Books and comics', 'Musical instruments', 'Sports and outdoor', 'Arts and crafts']),
+    subcategories: sub('hobi', [
+      ['Toys and action figures', 'Mainan dan action figure'],
+      ['Books and comics', 'Buku dan komik'],
+      ['Musical instruments', 'Alat musik'],
+      ['Sports and outdoor', 'Olahraga dan outdoor'],
+      ['Arts and crafts', 'Seni dan kerajinan'],
+    ]),
   },
   {
     key: 'barang',
     label: 'Barang',
     customsWarning: false,
     subcategories: sub('barang', [
-      'Shoes',
-      'Clothing',
-      'Bags and wallets',
-      'Watches and jewellery',
-      'Collectible cards and rare items',
-      'Cosmetics and perfume',
-      'Home supplies',
-      'Worship supplies',
-      "Baby and children's supplies",
+      ['Shoes', 'Sepatu'],
+      ['Clothing', 'Pakaian'],
+      ['Bags and wallets', 'Tas dan dompet'],
+      ['Watches and jewellery', 'Jam tangan dan perhiasan'],
+      ['Collectible cards and rare items', 'Kartu koleksi dan barang langka'],
+      ['Cosmetics and perfume', 'Kosmetik dan parfum'],
+      ['Home supplies', 'Perlengkapan rumah'],
+      ['Worship supplies', 'Perlengkapan ibadah'],
+      ["Baby and children's supplies", 'Perlengkapan bayi dan anak'],
     ]),
   },
   {
     key: 'makanan',
     label: 'Makanan',
     customsWarning: true,
-    subcategories: sub('makanan', ['Chocolate and sweets', 'Snacks', 'Dates and dried fruit', 'Drinks', 'Milk and dairy']),
+    subcategories: sub('makanan', [
+      ['Chocolate and sweets', 'Cokelat dan permen'],
+      ['Snacks', 'Camilan'],
+      ['Dates and dried fruit', 'Kurma dan buah kering'],
+      ['Drinks', 'Minuman'],
+      ['Milk and dairy', 'Susu dan olahannya'],
+    ]),
   },
   {
     key: 'rempah',
     label: 'Rempah',
     customsWarning: true,
-    subcategories: sub('rempah', ['Whole spices', 'Ground spices', 'Spice blends', 'Herbs and oils']),
+    subcategories: sub('rempah', [
+      ['Whole spices', 'Rempah utuh'],
+      ['Ground spices', 'Rempah bubuk'],
+      ['Spice blends', 'Bumbu racikan'],
+      ['Herbs and oils', 'Herba dan minyak'],
+    ]),
   },
 ];
 

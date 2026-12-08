@@ -2,7 +2,7 @@
  * Demo data for the test site (backlog 1.2). `npm run db:seed` resets and seeds the database in DATABASE_URL;
  * the Reset button calls the same `resetAndSeed`, and only on a DEMO_MODE site. Never run against the live database.
  *
- * Ported from the demo (legacy/src/data/seed.ts): one month of activity. 5 providers (verified phones, payment
+ * Ported from the demo (src/data/seed.ts on the `main` branch): one month of activity. 5 providers (verified phones, payment
  * details) only post, 10 clients only order, 1 admin. Trips of both kinds on the Saudi and Australia corridors,
  * orders in every state with dates that agree with their trip (handover before departure, shipped after it) and no
  * trip overbooked; ratings, reports, purchases, partnership leads, saved listings and usage numbers.
@@ -42,9 +42,12 @@ const day = (offset: number) => new Date(Date.now() + offset * DAY).toISOString(
 /** A 1×1 PNG: ticket proofs need a picture row; the demo never uses SVG. */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
-function sub(category: string, label: string) {
+/** A subcategory key from its backlog (English) name, the way DEFAULT_CATEGORIES builds keys; labels are Indonesian. */
+function sub(category: string, name: string) {
+  const key = `${category}.${name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}`;
   const c = DEFAULT_CATEGORIES.find((x) => x.key === category)!;
-  return c.subcategories.find((s) => s.label === label)!.key;
+  if (!c.subcategories.some((s) => s.key === key)) throw new Error(`Unknown subcategory ${key}`);
+  return key;
 }
 
 type Person = { key: string; name: string; city: string; joined: number; bio: string; phone?: string; bank?: [string, string] };

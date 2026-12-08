@@ -11,4 +11,4 @@ nitro (`npm run build`, `npm start`).
 - Writes go through `userAction` (`src/backend/action.ts`): gate, rate limit, one transaction, emails after commit.
 - Pages render on the server, which also gives each trip its own WhatsApp preview card (backlog 4.3).
 - Pictures are stored in Postgres (small WebP); a file store can replace this later behind `src/backend/media.ts`.
-- The demo app is kept in `legacy/` only while the workstreams port its screens; it is deleted before go-live.
+- The demo app was kept in `legacy/` while the workstreams ported its screens, then deleted; it remains on `main`.
