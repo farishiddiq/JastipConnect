@@ -1,20 +1,17 @@
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { tanstackStart } from '@tanstack/react-start/plugin/vite';
+import { nitro } from 'nitro/vite';
+import viteReact from '@vitejs/plugin-react';
 
 export default defineConfig({
-  plugins: [react()],
-  resolve: {
-    // Root-relative alias keeps the config free of Node type dependencies.
-    alias: { '@': '/src' },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-router-dom'],
-          ui: ['@radix-ui/react-dialog', '@radix-ui/react-dropdown-menu', 'sonner', 'lucide-react'],
-        },
-      },
-    },
-  },
+  server: { port: 5173 },
+  resolve: { tsconfigPaths: true },
+  plugins: [
+    tanstackStart(),
+    // Builds a plain Node server in .output/ (`npm start`), the same way Ioudora runs on its VPS.
+    nitro({ preset: 'node-server' }),
+    viteReact(),
+  ],
+  // The end-to-end server runs on its own database; keep its pre-bundled deps apart from `npm run dev`.
+  cacheDir: process.env.DATABASE_URL?.includes('jastipconnect_e2e') ? 'node_modules/.vite-e2e' : undefined,
 });

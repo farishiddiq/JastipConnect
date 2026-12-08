@@ -79,7 +79,9 @@ export function Tabs<T extends string>({
         return (
           <button
             key={it.value}
-            ref={(el) => (refs.current[idx] = el)}
+            ref={(el) => {
+              refs.current[idx] = el;
+            }}
             role="tab"
             type="button"
             aria-selected={active}

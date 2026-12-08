@@ -56,7 +56,7 @@ export function Field({ id, label, error, hint, required, className, children }:
         {label}
         {required && <span className="ml-0.5 text-red-500" aria-hidden>*</span>}
       </Label>
-      {React.cloneElement(children, {
+      {React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
         id,
         'aria-invalid': error ? true : undefined,
         'aria-describedby': describedBy,
