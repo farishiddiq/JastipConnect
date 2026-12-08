@@ -17,6 +17,7 @@ export const getTripByCodeFn = createServerFn({ method: 'GET' })
     const { publicTrip, providerCard } = await import('../views');
     const { getSessionUser } = await import('../auth/session');
     const { track } = await import('../audit');
+    const { env } = await import('../env');
     const db = getDb();
     const [trip] = await db.select().from(trips).where(eq(trips.code, data.code.toUpperCase()));
     const me = await getSessionUser();
@@ -26,7 +27,19 @@ export const getTripByCodeFn = createServerFn({ method: 'GET' })
       await db.update(trips).set({ viewCount: sql`${trips.viewCount} + 1` }).where(eq(trips.id, trip.id));
       await track(db, 'listing_viewed', trip.id);
     }
-    return { trip: await publicTrip(db, trip), provider: await providerCard(db, trip.ownerId), mine: trip.ownerId === me?.id };
+    // siteUrl: the absolute address for the WhatsApp preview card (og:url, og:image), rendered on the server.
+    return { trip: await publicTrip(db, trip), provider: await providerCard(db, trip.ownerId), mine: trip.ownerId === me?.id, siteUrl: env.appUrl() };
+  });
+
+/** A provider's public profile behind /p/<id> (4.3): the public card and their open trips. Null when unknown. */
+export const getProviderFn = createServerFn({ method: 'GET' })
+  .validator(z.object({ userId: id }))
+  .handler(async ({ data }) => {
+    const { getDb } = await import('../db/client');
+    const { providerProfile } = await import('../views');
+    const { env } = await import('../env');
+    const profile = await providerProfile(getDb(), data.userId);
+    return profile && { ...profile, siteUrl: env.appUrl() };
   });
 
 const searchInput = z.object({
@@ -109,18 +122,31 @@ export const updateTripFn = createServerFn({ method: 'POST' })
     });
   });
 
-const tripAction = (name: 'publishTrip' | 'closeTrip' | 'completeTrip') =>
-  createServerFn({ method: 'POST' })
-    .validator(z.object({ tripId: id }))
-    .handler(async ({ data }) => {
-      const { userAction } = await import('../action');
-      const service = await import('./service');
-      return userAction({}, (ctx) => service[name](ctx, data.tripId));
-    });
+// Each server function is declared on its own: the compiler only splits `createServerFn(...).handler(...)` written
+// at the top level, so a factory would ship the handler (and server modules) to the browser.
+export const publishTripFn = createServerFn({ method: 'POST' })
+  .validator(z.object({ tripId: id }))
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { publishTrip } = await import('./service');
+    return userAction({}, (ctx) => publishTrip(ctx, data.tripId));
+  });
 
-export const publishTripFn = tripAction('publishTrip');
-export const closeTripFn = tripAction('closeTrip');
-export const completeTripFn = tripAction('completeTrip');
+export const closeTripFn = createServerFn({ method: 'POST' })
+  .validator(z.object({ tripId: id }))
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { closeTrip } = await import('./service');
+    return userAction({}, (ctx) => closeTrip(ctx, data.tripId));
+  });
+
+export const completeTripFn = createServerFn({ method: 'POST' })
+  .validator(z.object({ tripId: id }))
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { completeTrip } = await import('./service');
+    return userAction({}, (ctx) => completeTrip(ctx, data.tripId));
+  });
 
 export const addItemsFn = createServerFn({ method: 'POST' })
   .validator(z.object({ tripId: id, items: z.array(itemInput).min(1).max(20) }))

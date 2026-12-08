@@ -115,6 +115,18 @@ export async function publicTrip(db: DbOrTx, trip: TripRow) {
 }
 export type PublicTrip = Awaited<ReturnType<typeof publicTrip>>;
 
+/** A provider's public profile: the card and their open, listed trips (no drafts, no removed trips). */
+export async function providerProfile(db: DbOrTx, userId: string) {
+  const provider = await providerCard(db, userId);
+  if (!provider) return null;
+  const rows = await db
+    .select()
+    .from(trips)
+    .where(and(eq(trips.ownerId, userId), eq(trips.status, 'open'), isNull(trips.removedAt)))
+    .orderBy(asc(trips.departureDate));
+  return { provider, trips: await Promise.all(rows.map((t) => publicTrip(db, t))) };
+}
+
 /** One order for its buyer or provider (or the admin, reading a report). */
 export async function orderView(db: DbOrTx, user: SessionUser, orderId: string) {
   const { order, trip, party } = await orderFor(db, user, orderId, { allowAdmin: true });

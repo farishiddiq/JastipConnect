@@ -30,7 +30,7 @@ export const myOrdersFn = createServerFn({ method: 'GET' })
     const { requireUser } = await import('../action');
     const { getDb } = await import('../db/client');
     const { orders, trips, users, items } = await import('../db/schema');
-    const { and, desc, eq } = await import('drizzle-orm');
+    const { and, desc, eq, sql } = await import('drizzle-orm');
     const user = await requireUser();
     return getDb()
       .select({
@@ -45,6 +45,9 @@ export const myOrdersFn = createServerFn({ method: 'GET' })
         currency: orders.currency,
         holdExpiresAt: orders.holdExpiresAt,
         cancelRequestedAt: orders.cancelRequestedAt,
+        /** The buyer sent a proof or a payment note: the provider has something to check (dashboard). */
+        hasProof: sql<boolean>`(${orders.paymentProofId} is not null or ${orders.paymentNote} is not null)`,
+        trackingNumber: orders.trackingNumber,
         createdAt: orders.createdAt,
         updatedAt: orders.updatedAt,
         tripId: trips.id,
