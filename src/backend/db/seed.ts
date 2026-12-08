@@ -2,7 +2,7 @@
  * Demo data for the test site (backlog 1.2). `npm run db:seed` resets and seeds the database in DATABASE_URL;
  * the Reset button calls the same `resetAndSeed`, and only on a DEMO_MODE site. Never run against the live database.
  *
- * Ported from the demo (src/data/seed.ts on the `main` branch): one month of activity. 5 providers (verified phones, payment
+ * Ported from the demo (src/data/seed.ts at commit 9482a4b): one month of activity. 5 providers (verified phones, payment
  * details) only post, 10 clients only order, 1 admin. Trips of both kinds on the Saudi and Australia corridors,
  * orders in every state with dates that agree with their trip (handover before departure, shipped after it) and no
  * trip overbooked; ratings, reports, purchases, partnership leads, saved listings and usage numbers.

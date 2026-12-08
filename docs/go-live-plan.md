@@ -8,7 +8,7 @@ Sources: [backlog](backlog-go-live-set.pdf) (Pak Saleh), [Bagasi Day 0 flow](flo
 - **The flows are the product.** Every screen follows one row of a flow diagram. Bagasi: Post → Discover → Request →
   Confirm → Handover → Pay → Deliver. Barang: Browse → Request → Confirm → Buy → Pay → Ship → Deliver.
 - **KISS.** One primary action per screen, plain Indonesian, no screen that a flow step does not need. Port the look of
-  the old demo on `main` (Tailwind tokens, components) but not its complexity: drop dead code, duplicate pages and demo copy.
+  the old demo (commit `9482a4b`: Tailwind tokens, components) but not its complexity: drop dead code, duplicate pages and demo copy.
 - **Secure by design** ([ADR 0001](adr/0001-secure-by-design.md)). The server decides; pages read views; every action
   has an access test.
 - **Kept features** ([ADR 0005](adr/0005-demo-features-kept.md)) are ported, not dropped.
@@ -87,7 +87,7 @@ leads, revenue dashboard, trust score, providers rating clients UI, saved listin
   leads, revenue, usage numbers (per day, per trip, providers with a first and second trip).
 - Paid plans (`paidPlansEnabled`): pricing page, simulated checkout writing `purchases`, boost, slots, Pro, Promoted.
 - Saved listings, trust score, "New" label (fewer than 3 completed orders), "Phone verified" label.
-- Full demo seed port (`src/data/seed.ts` on `main` → `src/backend/db/seed.ts`), `.env.example`, `docs/deploy.md`
+- Full demo seed port (`src/data/seed.ts` at commit `9482a4b` → `src/backend/db/seed.ts`), `.env.example`, `docs/deploy.md`
   (VPS like Ioudora, HTTPS only, SPF/DKIM, Twilio, ALERT_EMAIL), access tests for every server function C adds.
 
 Owns: `src/components/layout/**`, `src/components/{profile,admin,plans,legal,report}/**`, `src/routes/{admin,profile,

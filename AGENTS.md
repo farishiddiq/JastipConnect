@@ -2,7 +2,8 @@
 
 - Read [README.md](README.md), [GLOSSARY.md](GLOSSARY.md), [docs/go-live-plan.md](docs/go-live-plan.md) and
   [docs/adr](docs/adr) first. The backlog and the Day 0 flow diagrams are in `docs/`.
-- `main` is the old demo. Go-live work happens on `go-live` and branches off it. Never push or rewrite pushed history.
+- `main` is the go-live app (the old localStorage demo ends at commit `9482a4b`). Work on a branch off `main` and merge
+  back when `npm run check` and `npm run test:e2e` pass. Never rewrite pushed history.
 - Before committing run `npm run check` (typecheck and tests).
 - Every server function that changes data runs through `userAction` (`src/backend/action.ts`). Throw `UserError` for
   a rule a user broke; never open another transaction inside. Read rows through `src/backend/access.ts`, return them
