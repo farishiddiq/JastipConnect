@@ -5,7 +5,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { id } from '../input';
-import { itemInput, tripInput } from './service';
+import { itemInput, itemUpdateInput, tripInput } from './service';
 
 /** The public trip page behind the clean link /t/<code> (4.3). Counts a view (4.13), without who viewed. */
 export const getTripByCodeFn = createServerFn({ method: 'GET' })
@@ -128,6 +128,15 @@ export const addItemsFn = createServerFn({ method: 'POST' })
     const { userAction } = await import('../action');
     const { addItems } = await import('./service');
     return userAction({}, async (ctx) => ({ itemIds: await addItems(ctx, data.tripId, data.items) }));
+  });
+
+/** Edits one item: owner only (ownTrip); the category pair is checked against the setting. */
+export const updateItemFn = createServerFn({ method: 'POST' })
+  .validator(z.object({ itemId: id, item: itemUpdateInput }))
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { updateItem } = await import('./service');
+    return userAction({}, (ctx) => updateItem(ctx, data.itemId, data.item));
   });
 
 export const removeItemFn = createServerFn({ method: 'POST' })

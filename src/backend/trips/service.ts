@@ -15,6 +15,7 @@ import { items, purchases, trips } from '../db/schema';
 import { UserError } from '../errors';
 import { country, currency, day, imageDataUrl, kg, money, optStr, str, videoDataUrl } from '../input';
 import { saveMedia } from '../media';
+import { itemTaken } from '../orders/service';
 import { getSetting, getText } from '../settings';
 
 export const tripInput = z
@@ -58,6 +59,13 @@ export const itemInput = z.object({
   video: videoDataUrl.nullable().optional(),
 });
 export type ItemInput = z.input<typeof itemInput>;
+
+/** An edit of an item: the same fields; no image keeps the photo; video null removes it, absent keeps it. */
+export const itemUpdateInput = itemInput.extend({
+  image: imageDataUrl.nullable().optional(),
+  video: videoDataUrl.nullable().optional(),
+});
+export type ItemUpdateInput = z.input<typeof itemUpdateInput>;
 
 const newCode = () => randomBytes(6).toString('base64url').replace(/[-_]/g, 'x').slice(0, 8).toUpperCase();
 const today = () => new Date().toISOString().slice(0, 10);
@@ -178,6 +186,30 @@ export async function addItems(ctx: Ctx, tripId: string, list: z.output<typeof i
     ids.push(row.id);
   }
   return ids;
+}
+
+/**
+ * Edits an item (backlog 2.2: items in "Lainnya" are moved to a real category this way). Owner only. The quantity
+ * cannot drop below what accepted orders already took (stock only caps what can be accepted, never reserves).
+ */
+export async function updateItem(ctx: Ctx, itemId: string, input: z.output<typeof itemUpdateInput>) {
+  const [it] = await ctx.db.select().from(items).where(eq(items.id, itemId));
+  if (!it) throw new UserError('Tidak ditemukan.');
+  const trip = await ownTrip(ctx.db, ctx.user, it.tripId);
+  if (it.removedAt) throw new UserError('Barang ini sudah dihapus.');
+  if (trip.status === 'completed' || trip.removedAt) throw new UserError('Trip sudah selesai.');
+  if (!isValidPair(await getSetting(ctx.db, 'categories'), input.category, input.subcategory)) throw new UserError('Kategori tidak valid.');
+  if (input.quantity != null) {
+    const taken = await itemTaken(ctx.db, it.id);
+    if (input.quantity < taken) throw new UserError(`Jumlah tidak bisa di bawah ${taken} yang sudah diterima.`);
+  }
+  const imageId = input.image ? await saveMedia(ctx.db, ctx.user.id, 'item', input.image) : it.imageId;
+  const videoId =
+    input.video === undefined ? it.videoId : input.video === null ? null : await saveMedia(ctx.db, ctx.user.id, 'item_video', input.video);
+  await ctx.db
+    .update(items)
+    .set({ title: input.title, price: input.price, quantity: input.quantity ?? null, category: input.category, subcategory: input.subcategory, boughtIn: input.boughtIn, imageId, videoId })
+    .where(eq(items.id, it.id));
 }
 
 export async function removeItem(ctx: Ctx, itemId: string) {
