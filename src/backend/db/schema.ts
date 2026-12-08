@@ -137,7 +137,8 @@ export const sessions = pgTable(
 );
 
 /**
- * A magic link (purpose 'login') or a phone code (purpose 'verify_phone'). Hashed, single use, short-lived.
+ * A magic link (purpose 'login'), a phone code (purpose 'verify_phone') or a link that confirms a new
+ * contact email (purpose 'change_email', target = the new address). Hashed, single use, short-lived.
  * `signup` holds what a new user typed before the link was sent (name, phone, terms); `draft` holds the request
  * they were writing, so the link brings them back to it on any device (backlog 1.5).
  */
@@ -145,7 +146,7 @@ export const loginTokens = pgTable(
   'login_tokens',
   {
     id: text('id').primaryKey(),
-    purpose: text('purpose', { enum: ['login', 'verify_phone'] }).notNull(),
+    purpose: text('purpose', { enum: ['login', 'verify_phone', 'change_email'] }).notNull(),
     channel: channelEnum('channel').notNull(),
     target: text('target').notNull(),
     userId: uuid('user_id').references(() => users.id, { onDelete: 'cascade' }),
