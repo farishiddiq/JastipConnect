@@ -115,7 +115,7 @@ function TripRow({ trip }: { trip: MyTrip }) {
         {trip.status === 'draft' && !removed && (
           trip.kind === 'barang' && !trip.items.length ? (
             <Button asChild>
-              <a href={`/trips/${trip.id}/items`}>Tambah barang</a>
+              <Link to="/trips/$id/items" params={{ id: trip.id }}>Tambah barang</Link>
             </Button>
           ) : (
             <Button disabled={busy} onClick={() => publish(trip.id)}>
@@ -140,7 +140,7 @@ function TripRow({ trip }: { trip: MyTrip }) {
         )}
         {trip.kind === 'barang' && trip.status !== 'completed' && trip.items.length > 0 && (
           <Button asChild variant="outline">
-            <a href={`/trips/${trip.id}/items`}>Barang</a>
+            <Link to="/trips/$id/items" params={{ id: trip.id }}>Barang</Link>
           </Button>
         )}
         <Button asChild variant="ghost">

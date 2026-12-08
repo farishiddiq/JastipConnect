@@ -1,4 +1,10 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { pageTextFn } from '@/backend/admin/functions';
+import { TextPage } from '@/components/legal/TextPage';
 
-/** Placeholder: the platform workstream renders the editable text here (backlog 1.3, 2.5). */
-export const Route = createFileRoute('/privasi')({ component: () => <div className="container py-12">Segera.</div> });
+/** The latest version of the editable text 'privacy', with its version and date (src/lib/domain/texts.ts). */
+export const Route = createFileRoute('/privasi')({
+  loader: () => pageTextFn({ data: { key: 'privacy' } }),
+  head: () => ({ meta: [{ title: 'Kebijakan Privasi · JastipConnect' }] }),
+  component: () => <TextPage title="Kebijakan Privasi" text={Route.useLoaderData()} />,
+});

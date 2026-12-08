@@ -1,0 +1,70 @@
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Bookmark } from 'lucide-react';
+import { mySavedFn } from '@/backend/profile/functions';
+import { useSignIn } from '@/components/auth/SignIn';
+import { formatDate } from '@/components/layout/format';
+import { route } from '@/components/layout/AppLayout';
+import { ProviderLabels } from '@/components/profile/Labels';
+import { SaveButton } from '@/components/profile/SaveButton';
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/misc';
+import { useMe } from '@/hooks/useMe';
+
+/** Saved listings (kept from the demo). */
+export const Route = createFileRoute('/saved')({
+  head: () => ({ meta: [{ title: 'Tersimpan · JastipConnect' }] }),
+  component: SavedPage,
+});
+
+function SavedPage() {
+  const { user, loading } = useMe();
+  const signIn = useSignIn();
+  const saved = useQuery({ queryKey: ['saved'], queryFn: () => mySavedFn(), enabled: !!user });
+  return (
+    <div className="container max-w-3xl py-8 sm:py-12">
+      <h1 className="text-[2rem] font-bold leading-tight text-navy">Tersimpan</h1>
+      {loading ? null : !user ? (
+        <Card className="mt-6 p-6">
+          <p className="text-slate-600">Masuk untuk melihat listing yang Anda simpan.</p>
+          <Button className="mt-4" onClick={() => signIn({ next: '/saved' })}>
+            Masuk
+          </Button>
+        </Card>
+      ) : saved.data && saved.data.length === 0 ? (
+        <Card className="mt-6 flex flex-col items-center p-10 text-center">
+          <Bookmark className="h-10 w-10 text-slate-300" aria-hidden />
+          <p className="mt-3 font-semibold text-navy">Belum ada listing tersimpan</p>
+          <p className="text-sm text-slate-500">Ketuk ikon hati di listing untuk menyimpannya di sini.</p>
+          <Button asChild variant="outline" className="mt-4">
+            <Link to={route('/explore')}>Jelajahi trip</Link>
+          </Button>
+        </Card>
+      ) : (
+        <ul className="mt-6 space-y-3">
+          {saved.data?.map(({ trip, provider }) => (
+            <li key={trip.id}>
+              <Card className="flex items-start gap-3 p-4">
+                <Link to={route(`/t/${trip.code}`)} className="min-w-0 flex-1">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{trip.kind === 'bagasi' ? 'Jastip Bagasi' : 'Jastip Barang'}</p>
+                  <p className="font-bold text-navy">{trip.title}</p>
+                  <p className="text-sm text-slate-600">
+                    {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)}
+                    {trip.kg ? ` · sisa ${trip.kg.left} kg` : ''}
+                  </p>
+                  {trip.status !== 'open' && <p className="mt-1 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
+                  {provider && (
+                    <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                      {provider.name} <ProviderLabels provider={provider} />
+                    </p>
+                  )}
+                </Link>
+                <SaveButton tripId={trip.id} />
+              </Card>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

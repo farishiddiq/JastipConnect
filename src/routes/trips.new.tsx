@@ -73,7 +73,7 @@ function Saved({ trip }: { trip: { id: string; code: string; kind: 'bagasi' | 'b
           </Button>
         ) : trip.kind === 'barang' ? (
           <Button asChild size="lg">
-            <a href={`/trips/${trip.id}/items`}>Tambah barang</a>
+            <Link to="/trips/$id/items" params={{ id: trip.id }}>Tambah barang</Link>
           </Button>
         ) : (
           <Button size="lg" disabled={busy} onClick={async () => setPublished(await publish(trip.id))}>

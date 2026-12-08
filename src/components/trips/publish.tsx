@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Link } from '@tanstack/react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { publishTripFn } from '@/backend/trips/functions';
@@ -44,7 +45,7 @@ export function PublishProblemNote({ problem }: { problem: PublishProblem | null
       <p className="font-semibold">{problem.message}</p>
       {problem.code === 'provider_incomplete' && (
         <Button asChild size="sm" className="mt-2">
-          <a href="/become-provider">Lengkapi profil penyedia</a>
+          <Link to="/become-provider">Lengkapi profil penyedia</Link>
         </Button>
       )}
     </div>

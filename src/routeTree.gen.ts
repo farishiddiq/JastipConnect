@@ -10,13 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BecomeProviderRouteImport } from './routes/become-provider'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as HargaRouteImport } from './routes/harga'
 import { Route as PrivasiRouteImport } from './routes/privasi'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SafetyRouteImport } from './routes/safety'
+import { Route as SavedRouteImport } from './routes/saved'
 import { Route as SyaratRouteImport } from './routes/syarat'
-import { Route as DevBarangRouteImport } from './routes/dev/barang'
 import { Route as DevOutboxRouteImport } from './routes/dev/outbox'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
 import { Route as OrdersIndexRouteImport } from './routes/orders.index'
@@ -34,9 +38,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BecomeProviderRoute = BecomeProviderRouteImport.update({
+  id: '/become-provider',
+  path: '/become-provider',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -49,9 +63,19 @@ const ExploreRoute = ExploreRouteImport.update({
   path: '/explore',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HargaRoute = HargaRouteImport.update({
+  id: '/harga',
+  path: '/harga',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivasiRoute = PrivasiRouteImport.update({
   id: '/privasi',
   path: '/privasi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SafetyRoute = SafetyRouteImport.update({
@@ -59,14 +83,14 @@ const SafetyRoute = SafetyRouteImport.update({
   path: '/safety',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SavedRoute = SavedRouteImport.update({
+  id: '/saved',
+  path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SyaratRoute = SyaratRouteImport.update({
   id: '/syarat',
   path: '/syarat',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevBarangRoute = DevBarangRouteImport.update({
-  id: '/dev/barang',
-  path: '/dev/barang',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevOutboxRoute = DevOutboxRouteImport.update({
@@ -127,13 +151,17 @@ const TripsIdSheetRoute = TripsIdSheetRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/become-provider': typeof BecomeProviderRoute
   '/dashboard': typeof DashboardRoute
   '/explore': typeof ExploreRoute
+  '/harga': typeof HargaRoute
   '/privasi': typeof PrivasiRoute
+  '/profile': typeof ProfileRoute
   '/safety': typeof SafetyRoute
+  '/saved': typeof SavedRoute
   '/syarat': typeof SyaratRoute
-  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -148,13 +176,17 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/become-provider': typeof BecomeProviderRoute
   '/dashboard': typeof DashboardRoute
   '/explore': typeof ExploreRoute
+  '/harga': typeof HargaRoute
   '/privasi': typeof PrivasiRoute
+  '/profile': typeof ProfileRoute
   '/safety': typeof SafetyRoute
+  '/saved': typeof SavedRoute
   '/syarat': typeof SyaratRoute
-  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -170,13 +202,17 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/become-provider': typeof BecomeProviderRoute
   '/dashboard': typeof DashboardRoute
   '/explore': typeof ExploreRoute
+  '/harga': typeof HargaRoute
   '/privasi': typeof PrivasiRoute
+  '/profile': typeof ProfileRoute
   '/safety': typeof SafetyRoute
+  '/saved': typeof SavedRoute
   '/syarat': typeof SyaratRoute
-  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
   '/orders/$id': typeof OrdersIdRoute
@@ -193,13 +229,17 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/auth'
+    | '/become-provider'
     | '/dashboard'
     | '/explore'
+    | '/harga'
     | '/privasi'
+    | '/profile'
     | '/safety'
+    | '/saved'
     | '/syarat'
-    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
     | '/orders/$id'
@@ -214,13 +254,17 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/admin'
     | '/auth'
+    | '/become-provider'
     | '/dashboard'
     | '/explore'
+    | '/harga'
     | '/privasi'
+    | '/profile'
     | '/safety'
+    | '/saved'
     | '/syarat'
-    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
     | '/orders/$id'
@@ -235,13 +279,17 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/auth'
+    | '/become-provider'
     | '/dashboard'
     | '/explore'
+    | '/harga'
     | '/privasi'
+    | '/profile'
     | '/safety'
+    | '/saved'
     | '/syarat'
-    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
     | '/orders/$id'
@@ -257,13 +305,17 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  BecomeProviderRoute: typeof BecomeProviderRoute
   DashboardRoute: typeof DashboardRoute
   ExploreRoute: typeof ExploreRoute
+  HargaRoute: typeof HargaRoute
   PrivasiRoute: typeof PrivasiRoute
+  ProfileRoute: typeof ProfileRoute
   SafetyRoute: typeof SafetyRoute
+  SavedRoute: typeof SavedRoute
   SyaratRoute: typeof SyaratRoute
-  DevBarangRoute: typeof DevBarangRoute
   DevOutboxRoute: typeof DevOutboxRoute
   MediaIdRoute: typeof MediaIdRoute
   OrdersIdRoute: typeof OrdersIdRoute
@@ -286,11 +338,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/become-provider': {
+      id: '/become-provider'
+      path: '/become-provider'
+      fullPath: '/become-provider'
+      preLoaderRoute: typeof BecomeProviderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -307,11 +373,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExploreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/harga': {
+      id: '/harga'
+      path: '/harga'
+      fullPath: '/harga'
+      preLoaderRoute: typeof HargaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privasi': {
       id: '/privasi'
       path: '/privasi'
       fullPath: '/privasi'
       preLoaderRoute: typeof PrivasiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/safety': {
@@ -321,18 +401,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SafetyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/saved': {
+      id: '/saved'
+      path: '/saved'
+      fullPath: '/saved'
+      preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/syarat': {
       id: '/syarat'
       path: '/syarat'
       fullPath: '/syarat'
       preLoaderRoute: typeof SyaratRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dev/barang': {
-      id: '/dev/barang'
-      path: '/dev/barang'
-      fullPath: '/dev/barang'
-      preLoaderRoute: typeof DevBarangRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/outbox': {
@@ -417,13 +497,17 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  BecomeProviderRoute: BecomeProviderRoute,
   DashboardRoute: DashboardRoute,
   ExploreRoute: ExploreRoute,
+  HargaRoute: HargaRoute,
   PrivasiRoute: PrivasiRoute,
+  ProfileRoute: ProfileRoute,
   SafetyRoute: SafetyRoute,
+  SavedRoute: SavedRoute,
   SyaratRoute: SyaratRoute,
-  DevBarangRoute: DevBarangRoute,
   DevOutboxRoute: DevOutboxRoute,
   MediaIdRoute: MediaIdRoute,
   OrdersIdRoute: OrdersIdRoute,

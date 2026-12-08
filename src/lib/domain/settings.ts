@@ -30,7 +30,10 @@ export const SETTINGS = {
   categories: { schema: z.array(categorySchema).min(1).max(40), default: DEFAULT_CATEGORIES },
   /** Rate limits per user and per IP (backlog 1.7, 4.11). */
   rateLimits: {
-    schema: z.object({ signIn: rate, code: rate, request: rate, report: rate, signUp: rate, message: rate }),
+    // `lead` is optional in the schema so values saved before it existed still parse (its default applies).
+    schema: z
+      .object({ signIn: rate, code: rate, request: rate, report: rate, signUp: rate, message: rate, lead: rate.optional() })
+      .transform((v) => ({ ...v, lead: v.lead ?? { max: 5, windowMinutes: 60 } })),
     default: {
       signIn: { max: 5, windowMinutes: 15 },
       code: { max: 5, windowMinutes: 60 },
@@ -38,6 +41,8 @@ export const SETTINGS = {
       request: { max: 20, windowMinutes: 60 },
       report: { max: 10, windowMinutes: 60 },
       message: { max: 60, windowMinutes: 10 },
+      /** Partnership enquiries from the pricing page. */
+      lead: { max: 5, windowMinutes: 60 },
     },
   },
 } as const;
