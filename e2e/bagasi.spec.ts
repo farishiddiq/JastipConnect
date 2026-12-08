@@ -13,12 +13,13 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
 
   // 1 Post: the provider drafts a trip with the wizard. The free limit refuses a second open trip.
   await resetDemo(provider);
-  await asDemo(provider, 'Ahmad Fauzi');
+  // Andi has no paid plan or slot credits and one open trip, so the free limit applies (Ahmad is Pro in the demo seed).
+  await asDemo(provider, 'Andi Wijaya');
   await provider.goto('/trips/new');
   await provider.getByRole('radio', { name: /Jastip Bagasi/ }).click();
   await provider.getByRole('button', { name: 'Lanjut' }).click();
   await provider.getByLabel('Judul').fill(title);
-  await provider.getByLabel('Kota asal').fill('Riyadh');
+  await provider.getByLabel('Kota asal').fill('Melbourne');
   await provider.getByLabel('Kota tujuan').fill('Jakarta');
   await provider.getByLabel('Berangkat').fill(day(14));
   await provider.getByLabel('Tiba').fill(day(15));
@@ -40,7 +41,7 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
 
   // Close the seeded trip, then publish the new one.
   await provider.goto('/trips');
-  await provider.locator('li', { hasText: 'Bagasi kosong 20 kg' }).getByRole('button', { name: 'Tutup' }).click();
+  await provider.locator('li', { hasText: 'Produk Australia, PO Melbourne' }).getByRole('button', { name: 'Tutup' }).click();
   await toast(provider, 'Trip ditutup');
   const row = provider.locator('li', { hasText: title });
   await row.getByRole('button', { name: 'Terbitkan' }).click();
@@ -52,7 +53,7 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   const html = await (await buyer.request.get(`/t/${code}`)).text();
   expect(html).toContain('og:image');
   expect(html).toContain('sisa 10 kg');
-  for (const secret of ['+966501234567', 'ahmad@demo.jastip.id', '7123456789']) expect(html).not.toContain(secret);
+  for (const secret of ['+61433019274', 'andi@demo.jastip.id', '002301234567509']) expect(html).not.toContain(secret);
   await buyer.goto(`/t/${code}`);
   await expect(buyer.getByTestId('kg-left')).toContainText('10 kg');
 
@@ -103,7 +104,7 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   await buyer.reload();
   await expect(buyer.getByTestId('actual-kg')).toContainText('3,4 kg');
   await expect(buyer.getByTestId('amount-due')).toContainText('136 SAR');
-  await expect(buyer.getByText('Bank Syariah Indonesia')).toBeVisible();
+  await expect(buyer.getByText('BRI', { exact: true })).toBeVisible();
   await buyer.getByTestId('proof-input').setInputFiles(PNG);
   await buyer.getByRole('button', { name: 'Kirim bukti bayar' }).click();
   await toast(buyer, 'Bukti terkirim');
