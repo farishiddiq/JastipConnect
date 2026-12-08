@@ -14,8 +14,10 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SyaratRouteImport } from './routes/syarat'
+import { Route as DevBarangRouteImport } from './routes/dev/barang'
 import { Route as DevOutboxRouteImport } from './routes/dev/outbox'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
+import { Route as TripsIdItemsRouteImport } from './routes/trips.$id.items'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -42,6 +44,11 @@ const SyaratRoute = SyaratRouteImport.update({
   path: '/syarat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevBarangRoute = DevBarangRouteImport.update({
+  id: '/dev/barang',
+  path: '/dev/barang',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevOutboxRoute = DevOutboxRouteImport.update({
   id: '/dev/outbox',
   path: '/dev/outbox',
@@ -52,6 +59,11 @@ const MediaIdRoute = MediaIdRouteImport.update({
   path: '/media/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TripsIdItemsRoute = TripsIdItemsRouteImport.update({
+  id: '/trips/$id/items',
+  path: '/trips/$id/items',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,8 +71,10 @@ export interface FileRoutesByFullPath {
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
+  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
+  '/trips/$id/items': typeof TripsIdItemsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -68,8 +82,10 @@ export interface FileRoutesByTo {
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
+  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
+  '/trips/$id/items': typeof TripsIdItemsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -78,8 +94,10 @@ export interface FileRoutesById {
   '/privasi': typeof PrivasiRoute
   '/safety': typeof SafetyRoute
   '/syarat': typeof SyaratRoute
+  '/dev/barang': typeof DevBarangRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
+  '/trips/$id/items': typeof TripsIdItemsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -89,8 +107,10 @@ export interface FileRouteTypes {
     | '/privasi'
     | '/safety'
     | '/syarat'
+    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
+    | '/trips/$id/items'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -98,8 +118,10 @@ export interface FileRouteTypes {
     | '/privasi'
     | '/safety'
     | '/syarat'
+    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
+    | '/trips/$id/items'
   id:
     | '__root__'
     | '/'
@@ -107,8 +129,10 @@ export interface FileRouteTypes {
     | '/privasi'
     | '/safety'
     | '/syarat'
+    | '/dev/barang'
     | '/dev/outbox'
     | '/media/$id'
+    | '/trips/$id/items'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -117,8 +141,10 @@ export interface RootRouteChildren {
   PrivasiRoute: typeof PrivasiRoute
   SafetyRoute: typeof SafetyRoute
   SyaratRoute: typeof SyaratRoute
+  DevBarangRoute: typeof DevBarangRoute
   DevOutboxRoute: typeof DevOutboxRoute
   MediaIdRoute: typeof MediaIdRoute
+  TripsIdItemsRoute: typeof TripsIdItemsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -158,6 +184,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SyaratRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/barang': {
+      id: '/dev/barang'
+      path: '/dev/barang'
+      fullPath: '/dev/barang'
+      preLoaderRoute: typeof DevBarangRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/outbox': {
       id: '/dev/outbox'
       path: '/dev/outbox'
@@ -172,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MediaIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trips/$id/items': {
+      id: '/trips/$id/items'
+      path: '/trips/$id/items'
+      fullPath: '/trips/$id/items'
+      preLoaderRoute: typeof TripsIdItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -181,8 +221,10 @@ const rootRouteChildren: RootRouteChildren = {
   PrivasiRoute: PrivasiRoute,
   SafetyRoute: SafetyRoute,
   SyaratRoute: SyaratRoute,
+  DevBarangRoute: DevBarangRoute,
   DevOutboxRoute: DevOutboxRoute,
   MediaIdRoute: MediaIdRoute,
+  TripsIdItemsRoute: TripsIdItemsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
