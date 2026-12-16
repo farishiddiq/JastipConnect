@@ -128,6 +128,10 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   await provider.getByLabel('Nomor resi (opsional)').fill('JNE123');
   await provider.getByRole('button', { name: 'Tandai 1 dikirim' }).click();
   await toast(provider, '1 order dikirim');
+  // The sheet downloads as an Excel file.
+  const [download] = await Promise.all([provider.waitForEvent('download'), provider.getByRole('button', { name: 'Excel' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^order-.+\.xlsx$/);
+  if (process.env.SHEET_COPY) await download.saveAs(process.env.SHEET_COPY);
   // The buyer confirms arrival themselves (the Barang flow uses the provider's tap instead).
   await buyer.reload();
   await expect(buyer.getByText('JNE123')).toBeVisible();
