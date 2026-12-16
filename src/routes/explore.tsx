@@ -120,7 +120,7 @@ function Explore() {
         ) : q.data?.length ? (
           <>
             <p className="mb-3 text-sm text-slate-500">{q.data.length} trip</p>
-            <TripGrid trips={q.data.map((r) => r.trip)} />
+            <TripGrid trips={q.data.map((r) => r.trip)} providers={q.data.map((r) => r.provider)} />
           </>
         ) : (
           <EmptyState

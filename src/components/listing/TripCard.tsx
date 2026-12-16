@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router';
-import { Clock, Plane, ShoppingBag } from 'lucide-react';
-import type { PublicTrip } from '@/backend/views';
-import { TripBadges } from '@/components/listing/display';
+import { BadgeCheck, Clock, Plane, ShoppingBag, Star } from 'lucide-react';
+import type { ProviderCard, PublicTrip } from '@/backend/views';
+import { Avatar, TripBadges } from '@/components/listing/display';
 import { cityCode, coverFor, formatDateShort, formatKg, formatMoney, KIND_LABEL } from '@/components/listing/format';
 import { cn } from '@/lib/utils';
 
-/** A trip as a boarding pass (ported from the demo's ListingCard). The whole card links to /t/<code>. */
-export function TripCard({ trip, compact, showViews }: { trip: PublicTrip; compact?: boolean; showViews?: boolean }) {
+/** A trip as a boarding pass (ported from the demo's ListingCard). The card links to /t/<code>, its provider row to /p/<id>. */
+export function TripCard({ trip, provider, compact, showViews }: { trip: PublicTrip; provider?: ProviderCard; compact?: boolean; showViews?: boolean }) {
   const from = cityCode(trip.origin.city);
   const to = cityCode(trip.destination.city);
   const cheapest = trip.items.length ? Math.min(...trip.items.map((i) => i.price)) : null;
@@ -35,6 +35,34 @@ export function TripCard({ trip, compact, showViews }: { trip: PublicTrip; compa
             Batas {formatDateShort(trip.deadline)}
             {showViews && ` · ${trip.viewCount} dilihat`}
           </p>
+          {provider && (
+            <Link
+              to="/p/$id"
+              params={{ id: provider.id }}
+              aria-label={`Profil ${provider.name}`}
+              className="relative z-10 mt-2.5 flex items-center gap-2 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              <Avatar name={provider.name} seed={provider.id} url={provider.avatarUrl} size={32} />
+              <span className="min-w-0">
+                <span className="flex items-center gap-1 text-[13px] font-semibold text-navy">
+                  <span className="truncate">{provider.name}</span>
+                  {provider.phoneVerified && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-teal-600" role="img" aria-label="Nomor terverifikasi" />}
+                </span>
+                <span className="flex items-center gap-1 text-xs text-slate-500">
+                  {provider.ratingCount ? (
+                    <>
+                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
+                      <span className="num">
+                        {(provider.rating ?? 0).toFixed(1)} ({provider.ratingCount} rating)
+                      </span>
+                    </>
+                  ) : (
+                    'Belum ada rating'
+                  )}
+                </span>
+              </span>
+            </Link>
+          )}
         </div>
         <div className={cn('mx-2 flex flex-col justify-center gap-1 border-t-2 border-dashed border-slate-300', compact ? 'h-[5.5rem]' : 'h-[6rem]')}>
           <div className="flex items-center gap-2 text-navy" aria-label={`${trip.origin.city} ke ${trip.destination.city}`}>
@@ -72,12 +100,13 @@ export function TripCard({ trip, compact, showViews }: { trip: PublicTrip; compa
   );
 }
 
-export function TripGrid({ trips, compact, className }: { trips: PublicTrip[]; compact?: boolean; className?: string }) {
+/** `providers`, when given, is in the same order as `trips`. */
+export function TripGrid({ trips, providers, compact, className }: { trips: PublicTrip[]; providers?: ProviderCard[]; compact?: boolean; className?: string }) {
   return (
     <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', compact && '!grid-cols-2 !gap-3 md:!grid-cols-3 lg:!grid-cols-4', className)}>
       {trips.map((t, i) => (
         <li key={t.id} className="rise flex" style={{ ['--i' as string]: i % 6 }}>
-          <TripCard trip={t} compact={compact} />
+          <TripCard trip={t} provider={providers?.[i]} compact={compact} />
         </li>
       ))}
     </ul>
