@@ -72,6 +72,7 @@ test('Barang: request an item, accept with price and fee, bought with photos, pa
   await provider.locator('#bo-price').fill('170');
   await provider.locator('#bo-fee').fill('20');
   await provider.getByRole('button', { name: 'Terima', exact: true }).click();
+  await provider.getByRole('button', { name: 'Ya, terima' }).click();
   await toast(provider, 'Request diterima');
 
   // 4 Buy: item photo and receipt photo as proof.
@@ -103,6 +104,7 @@ test('Barang: request an item, accept with price and fee, bought with photos, pa
   await toast(provider, /order dikirim/);
   await provider.goto(orderUrl);
   await provider.getByRole('button', { name: 'Tandai sampai' }).click();
+  await provider.getByRole('button', { name: 'Ya, sampai' }).click();
   await toast(provider, 'Sampai');
 
   // 7 Receive and rate.

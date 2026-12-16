@@ -12,6 +12,7 @@ import { PromotePanel } from '@/components/plans/PromotePanel';
 import { TicketUpload } from '@/components/profile/TicketUpload';
 import { PublishProblemNote, usePublish } from '@/components/trips/publish';
 import { Button } from '@/components/ui/button';
+import { ConfirmButton } from '@/components/ui/confirm';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
 import { errorMessage, unwrap } from '@/lib/errors';
 
@@ -73,8 +74,7 @@ function TripRow({ trip }: { trip: MyTrip }) {
   const [working, setWorking] = React.useState(false);
   const removed = !!trip.removedAt;
 
-  async function run(fn: typeof closeTripFn | typeof completeTripFn, done: string, confirm?: string) {
-    if (confirm && !window.confirm(confirm)) return;
+  async function run(fn: typeof closeTripFn | typeof completeTripFn, done: string) {
     setWorking(true);
     try {
       unwrap(await fn({ data: { tripId: trip.id } }));
@@ -154,14 +154,28 @@ function TripRow({ trip }: { trip: MyTrip }) {
           </Button>
         )}
         {trip.status === 'open' && (
-          <Button variant="ghost" disabled={working} onClick={() => run(closeTripFn, 'Trip ditutup', 'Tutup trip? Request baru tidak bisa masuk lagi.')}>
+          <ConfirmButton
+            variant="ghost"
+            disabled={working}
+            title="Tutup trip?"
+            description="Request baru tidak bisa masuk lagi."
+            confirmLabel="Ya, tutup trip"
+            onConfirm={() => run(closeTripFn, 'Trip ditutup')}
+          >
             Tutup
-          </Button>
+          </ConfirmButton>
         )}
         {(trip.status === 'open' || trip.status === 'closed') && (
-          <Button variant="ghost" disabled={working} onClick={() => run(completeTripFn, 'Trip selesai', 'Tandai trip selesai?')}>
+          <ConfirmButton
+            variant="ghost"
+            disabled={working}
+            title="Tandai trip selesai?"
+            description="Trip yang selesai tidak bisa diubah atau dibuka lagi."
+            confirmLabel="Ya, trip selesai"
+            onConfirm={() => run(completeTripFn, 'Trip selesai')}
+          >
             Selesai
-          </Button>
+          </ConfirmButton>
         )}
       </div>
       <PublishProblemNote problem={problem} />

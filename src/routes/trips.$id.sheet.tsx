@@ -11,6 +11,7 @@ import { HandoverDialog } from '@/components/orders/HandoverDialog';
 import { OrderStatusBadge, PaymentBadge } from '@/components/orders/parts';
 import { downloadXlsx } from '@/components/orders/xlsx';
 import { Button } from '@/components/ui/button';
+import { ConfirmButton } from '@/components/ui/confirm';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, Input, Select } from '@/components/ui/form';
 import { Card, Skeleton } from '@/components/ui/misc';
@@ -260,9 +261,16 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
             </Button>
           )}
           {next && (
-            <Button size="sm" disabled={busy} onClick={() => act(() => advanceFn({ data: { orderId: o.id } }), STATUS_LABEL[next])}>
+            <ConfirmButton
+              size="sm"
+              disabled={busy}
+              title={`Tandai ${STATUS_LABEL[next].toLowerCase()}?`}
+              description={`Order ${o.buyerName}. Status tidak bisa dimundurkan, dan klien melihat perubahannya.`}
+              confirmLabel={`Ya, ${STATUS_LABEL[next].toLowerCase()}`}
+              onConfirm={() => act(() => advanceFn({ data: { orderId: o.id } }), STATUS_LABEL[next])}
+            >
               {STATUS_LABEL[next]}
-            </Button>
+            </ConfirmButton>
           )}
           {needsWeigh && (
             <Button size="sm" variant={o.status === 'dropped_off' ? 'default' : 'outline'} onClick={() => setWeigh(true)}>

@@ -16,6 +16,7 @@ import { OrderStatusBadge, OrderTimeline } from '@/components/orders/parts';
 import { PaymentCard } from '@/components/orders/PaymentCard';
 import { ReportButton } from '@/components/report/ReportDialog';
 import { Button } from '@/components/ui/button';
+import { ConfirmButton } from '@/components/ui/confirm';
 import { Field, Textarea } from '@/components/ui/form';
 import { Card, Skeleton } from '@/components/ui/misc';
 import { buyerCanCancelFreely, oneTapNext, STATUS_LABEL } from '@/lib/domain/orders';
@@ -237,9 +238,16 @@ function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void
       <p className="font-semibold text-navy">{text[order.status]}</p>
       {order.status === 'requested' && <HoldNote until={order.holdExpiresAt} />}
       {order.status === 'shipped' && (
-        <Button size="lg" disabled={busy} onClick={() => run(() => confirmReceivedFn({ data: { orderId: order.id } }), 'Order ditandai sampai')}>
+        <ConfirmButton
+          size="lg"
+          disabled={busy}
+          title="Barang sudah diterima?"
+          description="Order ditandai sampai dan tidak bisa dikembalikan ke Dikirim."
+          confirmLabel="Ya, sudah diterima"
+          onConfirm={() => run(() => confirmReceivedFn({ data: { orderId: order.id } }), 'Order ditandai sampai')}
+        >
           Tandai sudah sampai
-        </Button>
+        </ConfirmButton>
       )}
       {order.cancelRequestedAt && <p className="text-[13px] text-slate-700">Permintaan batal Anda menunggu persetujuan penyedia.</p>}
     </Card>
@@ -279,9 +287,16 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
           <HoldNote until={order.holdExpiresAt} />
           {order.kind === 'bagasi' && (
             <div className="flex flex-wrap gap-2">
-              <Button size="lg" disabled={busy} onClick={() => run(() => acceptFn({ data: { orderId: order.id } }), 'Request diterima')}>
+              <ConfirmButton
+                size="lg"
+                disabled={busy}
+                title="Terima request ini?"
+                description={`${formatKg(order.declaredKg)} dari ${buyer.name} masuk ke bagasi Anda, dan klien diberi tahu.`}
+                confirmLabel="Ya, terima"
+                onConfirm={() => run(() => acceptFn({ data: { orderId: order.id } }), 'Request diterima')}
+              >
                 Terima
-              </Button>
+              </ConfirmButton>
               <Button size="lg" variant="destructive-outline" disabled={busy} onClick={() => setDeclining(!declining)} aria-expanded={declining}>
                 Tolak
               </Button>
@@ -311,12 +326,28 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
         <div className="rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200">
           <p className="text-sm font-semibold text-amber-900">Klien minta batal setelah batas. Setujui?</p>
           <div className="mt-2 flex gap-2">
-            <Button size="sm" disabled={busy} onClick={() => run(() => answerCancelFn({ data: { orderId: order.id, approve: true } }), 'Pembatalan disetujui')}>
+            <ConfirmButton
+              size="sm"
+              disabled={busy}
+              title="Setujui pembatalan?"
+              description="Order dibatalkan dan tidak bisa diaktifkan lagi."
+              confirmLabel="Ya, batalkan order"
+              danger
+              onConfirm={() => run(() => answerCancelFn({ data: { orderId: order.id, approve: true } }), 'Pembatalan disetujui')}
+            >
               Setujui batal
-            </Button>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => answerCancelFn({ data: { orderId: order.id, approve: false } }), 'Pembatalan ditolak')}>
+            </ConfirmButton>
+            <ConfirmButton
+              size="sm"
+              variant="outline"
+              disabled={busy}
+              title="Tolak pembatalan?"
+              description="Order tetap berjalan, dan klien diberi tahu."
+              confirmLabel="Ya, tolak pembatalan"
+              onConfirm={() => run(() => answerCancelFn({ data: { orderId: order.id, approve: false } }), 'Pembatalan ditolak')}
+            >
               Tolak
-            </Button>
+            </ConfirmButton>
           </div>
         </div>
       )}
@@ -329,9 +360,17 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
             </Button>
           )}
           {next && (
-            <Button size="lg" variant={order.status === 'dropped_off' ? 'outline' : 'default'} disabled={busy} onClick={() => run(() => advanceFn({ data: { orderId: order.id } }), STATUS_LABEL[next])}>
+            <ConfirmButton
+              size="lg"
+              variant={order.status === 'dropped_off' ? 'outline' : 'default'}
+              disabled={busy}
+              title={`Tandai ${STATUS_LABEL[next].toLowerCase()}?`}
+              description="Status tidak bisa dimundurkan, dan klien melihat perubahannya."
+              confirmLabel={`Ya, ${STATUS_LABEL[next].toLowerCase()}`}
+              onConfirm={() => run(() => advanceFn({ data: { orderId: order.id } }), STATUS_LABEL[next])}
+            >
               Tandai {STATUS_LABEL[next].toLowerCase()}
-            </Button>
+            </ConfirmButton>
           )}
           {canWeigh && order.status !== 'dropped_off' && (
             <Button size="lg" variant="outline" onClick={() => setWeigh(true)}>
@@ -396,16 +435,18 @@ function CancelCard({ view, onChange }: { view: OrderView; onChange: () => void 
   return (
     <div className="rounded-3xl border border-border p-4">
       <p className="text-sm text-slate-600">{free ? 'Bisa dibatalkan gratis sampai batas trip.' : 'Batas sudah lewat. Pembatalan perlu persetujuan penyedia.'}</p>
-      <Button
+      <ConfirmButton
         variant="destructive-outline"
         className="mt-2"
         disabled={busy}
-        onClick={() => {
-          if (window.confirm(free ? 'Batalkan order ini?' : 'Kirim permintaan batal ke penyedia?')) void run(() => cancelFn({ data: { orderId: order.id } }), free ? 'Order dibatalkan' : 'Permintaan batal dikirim');
-        }}
+        title={free ? 'Batalkan order ini?' : 'Kirim permintaan batal?'}
+        description={free ? 'Order yang dibatalkan tidak bisa diaktifkan lagi.' : 'Penyedia yang memutuskan apakah order dibatalkan.'}
+        confirmLabel={free ? 'Ya, batalkan' : 'Ya, kirim'}
+        danger
+        onConfirm={() => run(() => cancelFn({ data: { orderId: order.id } }), free ? 'Order dibatalkan' : 'Permintaan batal dikirim')}
       >
         {free ? 'Batalkan order' : 'Minta batal'}
-      </Button>
+      </ConfirmButton>
     </div>
   );
 }
