@@ -123,6 +123,24 @@ describe('Barang flow', () => {
     expect(view.paymentDetails?.bankName).toBe('BCA');
   });
 
+  it('lets the buyer confirm arrival, only once shipped, and refuses a stranger and the provider', async () => {
+    const provider = await makeUser(db, { provider: true });
+    const buyer = await makeUser(db);
+    const stranger = await makeUser(db);
+    const trip = await makeTrip(db, provider);
+    const { orderId } = (await bagasiRequest(buyer, trip.id, 5)) as { orderId: string };
+    await act(provider, (ctx) => svc.accept(ctx, { orderId }));
+    expect((await act(buyer, (ctx) => svc.confirmReceived(ctx, orderId))).ok).toBe(false); // not shipped yet
+    await act(provider, (ctx) => svc.advance(ctx, orderId));
+    await act(provider, (ctx) => svc.recordHandover(ctx, { orderId, actualKg: 5, photo: null }));
+    await act(provider, (ctx) => svc.advance(ctx, orderId)); // shipped
+    await expect(act(stranger, (ctx) => svc.confirmReceived(ctx, orderId))).rejects.toThrow('Tidak ditemukan');
+    await expect(act(provider, (ctx) => svc.confirmReceived(ctx, orderId))).rejects.toThrow('Tidak ditemukan');
+    expect((await act(buyer, (ctx) => svc.confirmReceived(ctx, orderId))).ok).toBe(true);
+    const view = await orderView(db, buyer, orderId);
+    expect(view.order.status).toBe('delivered');
+  });
+
   it('does not let a buyer ask for more than is left', async () => {
     const provider = await makeUser(db, { provider: true });
     const trip = await makeTrip(db, provider, 'barang');

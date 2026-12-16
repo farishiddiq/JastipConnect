@@ -3,7 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Clock, MessageCircle, Package, Scale } from 'lucide-react';
 import { toast } from 'sonner';
-import { acceptFn, advanceFn, answerCancelFn, cancelFn, declineFn, getOrderFn, rateFn } from '@/backend/orders/functions';
+import { acceptFn, advanceFn, answerCancelFn, cancelFn, confirmReceivedFn, declineFn, getOrderFn, rateFn } from '@/backend/orders/functions';
 import type { OrderView } from '@/backend/views';
 import { BarangOrderPanel } from '@/components/barang/BarangOrderPanel';
 import { EmptyState, SafetyReminder, StarInput, StarRating } from '@/components/listing/display';
@@ -98,7 +98,7 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
       <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
         <div className="min-w-0 space-y-5">
           {party === 'provider' && <ProviderActions view={view} onChange={onChange} />}
-          {party === 'buyer' && <BuyerStatus view={view} />}
+          {party === 'buyer' && <BuyerStatus view={view} onChange={onChange} />}
           {order.kind === 'barang' && <BarangOrderPanel view={view} />}
 
           <Card className="p-4 sm:p-5">
@@ -217,8 +217,9 @@ function HoldNote({ until }: { until: Date | string | null }) {
 }
 
 /** What the buyer is waiting for, in one line. */
-function BuyerStatus({ view }: { view: OrderView }) {
+function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void }) {
   const { order } = view;
+  const { busy, run } = useRun(onChange);
   const text: Partial<Record<typeof order.status, string>> = {
     requested: 'Menunggu jawaban penyedia.',
     accepted: order.kind === 'bagasi' ? 'Diterima. Serahkan titipan sebelum batas drop-off.' : 'Diterima. Penyedia akan membelikan barang.',
@@ -235,6 +236,11 @@ function BuyerStatus({ view }: { view: OrderView }) {
     <Card className="space-y-2 bg-teal-50 p-4 shadow-none ring-1 ring-teal-100">
       <p className="font-semibold text-navy">{text[order.status]}</p>
       {order.status === 'requested' && <HoldNote until={order.holdExpiresAt} />}
+      {order.status === 'shipped' && (
+        <Button size="lg" disabled={busy} onClick={() => run(() => confirmReceivedFn({ data: { orderId: order.id } }), 'Order ditandai sampai')}>
+          Tandai sudah sampai
+        </Button>
+      )}
       {order.cancelRequestedAt && <p className="text-[13px] text-slate-700">Permintaan batal Anda menunggu persetujuan penyedia.</p>}
     </Card>
   );

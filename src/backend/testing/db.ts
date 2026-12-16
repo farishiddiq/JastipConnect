@@ -60,7 +60,7 @@ export async function makeTrip(db: Db, owner: SessionUser, kind: 'bagasi' | 'bar
   const [t] = await db
     .insert(schema.trips)
     .values({
-      code: `T${++seq}`.padEnd(8, '0'),
+      code: `T${String(++seq).padStart(7, '0')}`,
       ownerId: owner.id,
       kind,
       status: 'open',

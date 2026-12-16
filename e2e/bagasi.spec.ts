@@ -128,12 +128,17 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   await provider.getByLabel('Nomor resi (opsional)').fill('JNE123');
   await provider.getByRole('button', { name: 'Tandai 1 dikirim' }).click();
   await toast(provider, '1 order dikirim');
-  await provider.goto(orderUrl);
-  await provider.getByRole('button', { name: 'Tandai sampai' }).click();
-  await toast(provider, 'Sampai');
-
+  // The buyer confirms arrival themselves (the Barang flow uses the provider's tap instead).
   await buyer.reload();
   await expect(buyer.getByText('JNE123')).toBeVisible();
+  await expect(buyer.getByText('Dalam perjalanan.')).toBeVisible();
+  await buyer.getByRole('button', { name: 'Tandai sudah sampai' }).click();
+  await toast(buyer, 'Order ditandai sampai');
+  await expect(buyer.getByText('Sampai. Beri bintang untuk penyedia.')).toBeVisible();
+  await expect(buyer.getByRole('button', { name: 'Tandai sudah sampai' })).toHaveCount(0);
+  await provider.goto(orderUrl);
+  await expect(provider.getByRole('button', { name: 'Tandai sampai' })).toHaveCount(0);
+
   await buyer.getByRole('radio', { name: '5 bintang' }).click();
   await buyer.getByRole('button', { name: 'Kirim rating' }).click();
   await toast(buyer, 'Rating terkirim');

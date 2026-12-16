@@ -150,6 +150,14 @@ export const advanceFn = createServerFn({ method: 'POST' })
     return userAction({}, (ctx) => advance(ctx, data.orderId));
   });
 
+export const confirmReceivedFn = createServerFn({ method: 'POST' })
+  .validator(orderOnly)
+  .handler(async ({ data }) => {
+    const { userAction } = await import('../action');
+    const { confirmReceived } = await import('./service');
+    return userAction({}, (ctx) => confirmReceived(ctx, data.orderId));
+  });
+
 export const shipAllFn = createServerFn({ method: 'POST' })
   .validator(z.object({ tripId: id, trackingNumber: optStr(100) }))
   .handler(async ({ data }) => {

@@ -237,6 +237,7 @@ async function closeAsCancelled(ctx: Ctx, orderId: string, type: string) {
 // ── Provider: work the order ────────────────────────────────────────────────────────────────────
 
 async function setStatus(ctx: Ctx, order: typeof orders.$inferSelect, trip: typeof trips.$inferSelect, to: OrderStatus, data?: Record<string, unknown>) {
+  const byBuyer = ctx.user.id === order.buyerId;
   const now = new Date();
   await ctx.db
     .update(orders)
@@ -248,6 +249,12 @@ async function setStatus(ctx: Ctx, order: typeof orders.$inferSelect, trip: type
     })
     .where(eq(orders.id, order.id));
   await event(ctx.db, order.id, ctx.user.id, to, data);
+  if (byBuyer) {
+    // The buyer confirmed arrival themselves: tell the provider instead.
+    await ctx.notify(trip.ownerId, { title: 'Klien konfirmasi sampai', body: `${ctx.user.name} menandai "${trip.title}" sudah sampai.`, link: link(order.id), email: true });
+    if (to === 'delivered') await ctx.track('order_delivered', trip.id);
+    return;
+  }
   const due = paymentIsDue(order.kind, trip.paymentDue, to) && order.paymentStatus === 'unpaid';
   await ctx.notify(order.buyerId, {
     title: `Order ${STATUS_LABEL[to].toLowerCase()}`,
@@ -265,6 +272,15 @@ export async function advance(ctx: Ctx, orderId: string) {
   const next = oneTapNext(order.kind, order.status);
   if (!next) throw new UserError('Langkah ini perlu diisi dulu (timbang atau bukti beli).');
   await setStatus(ctx, order, trip, next);
+}
+
+/** The buyer confirms the parcel arrived (only once it is shipped). Same end state as the provider's tap. */
+export async function confirmReceived(ctx: Ctx, orderId: string) {
+  const { order, trip, party } = await orderFor(ctx.db, ctx.user, orderId, { lock: true });
+  requireParty(party, 'buyer');
+  if (order.status === 'delivered') return;
+  if (order.status !== 'shipped') throw new UserError('Order ini belum dikirim, jadi belum bisa dikonfirmasi sampai.');
+  await setStatus(ctx, order, trip, 'delivered', { by: 'buyer' });
 }
 
 /** Ships every ready order of a trip in one tap and tells each buyer (flows: "one tap tells every buyer"). */
