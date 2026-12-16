@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { acceptFn, declineFn, markBoughtFn } from '@/backend/orders/functions';
 import type { OrderView } from '@/backend/views';
 import { Button } from '@/components/ui/button';
+import { ConfirmButton } from '@/components/ui/confirm';
 import { Field, Input } from '@/components/ui/form';
 import { Card } from '@/components/ui/misc';
 import { errorMessage, unwrap } from '@/lib/errors';
@@ -164,14 +165,17 @@ function AnswerForm({ view }: { view: OrderView }) {
         <Button variant="outline" className="flex-1" onClick={() => setDeclining(true)} disabled={busy}>
           <X /> Tolak
         </Button>
-        <Button
+        <ConfirmButton
           variant="accent"
           className="flex-1"
           disabled={busy || !ok}
-          onClick={() => run(() => acceptFn({ data: { orderId: order.id, itemPrice: num(price), fee: num(fee) } }), 'Request diterima. Klien diberi tahu.')}
+          title="Terima request ini?"
+          description={`Harga akhir ${formatMoney(total, order.currency)} (barang dan fee) dikirim ke klien.`}
+          confirmLabel="Ya, terima"
+          onConfirm={() => run(() => acceptFn({ data: { orderId: order.id, itemPrice: num(price), fee: num(fee) } }), 'Request diterima. Klien diberi tahu.')}
         >
           <Check /> Terima
-        </Button>
+        </ConfirmButton>
       </div>
     </div>
   );

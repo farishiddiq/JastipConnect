@@ -42,6 +42,7 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   // Close the seeded trip, then publish the new one.
   await provider.goto('/trips');
   await provider.locator('li', { hasText: 'Produk Australia, PO Melbourne' }).getByRole('button', { name: 'Tutup' }).click();
+  await provider.getByRole('button', { name: 'Ya, tutup trip' }).click();
   await toast(provider, 'Trip ditutup');
   const row = provider.locator('li', { hasText: title });
   await row.getByRole('button', { name: 'Terbitkan' }).click();
@@ -88,10 +89,12 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   await provider.goto(orderUrl);
   await expect(provider.getByText(/ingin titip 3 kg/)).toBeVisible();
   await provider.getByRole('button', { name: 'Terima', exact: true }).click();
+  await provider.getByRole('button', { name: 'Ya, terima' }).click();
   await toast(provider, 'Request diterima');
 
   // 5 Handover: dropped off, then weighed with a photo; the difference shows.
   await provider.getByRole('button', { name: 'Tandai diserahkan' }).click();
+  await provider.getByRole('button', { name: 'Ya, diserahkan' }).click();
   await toast(provider, 'Diserahkan');
   await provider.getByRole('button', { name: 'Timbang', exact: true }).click();
   await provider.getByLabel('Berat aktual (kg)').fill('3.4');
@@ -137,6 +140,7 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
   await expect(buyer.getByText('JNE123')).toBeVisible();
   await expect(buyer.getByText('Dalam perjalanan.')).toBeVisible();
   await buyer.getByRole('button', { name: 'Tandai sudah sampai' }).click();
+  await buyer.getByRole('button', { name: 'Ya, sudah diterima' }).click();
   await toast(buyer, 'Order ditandai sampai');
   await expect(buyer.getByText('Sampai. Beri bintang untuk penyedia.')).toBeVisible();
   await expect(buyer.getByRole('button', { name: 'Tandai sudah sampai' })).toHaveCount(0);

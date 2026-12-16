@@ -4,6 +4,7 @@ import { adminSettingsFn, adminTextsFn, saveSettingFn, saveTextFn } from '@/back
 import { formatDateTime } from '@/components/layout/format';
 import { TextBlock } from '@/components/legal/TextBlock';
 import { Button } from '@/components/ui/button';
+import { ConfirmButton } from '@/components/ui/confirm';
 import { Checkbox, Field, Input, Select, Textarea } from '@/components/ui/form';
 import { Card } from '@/components/ui/misc';
 import type { RateAction, SettingKey } from '@/lib/domain/settings';
@@ -46,15 +47,21 @@ export function TextsPanel() {
           </Field>
         )}
         <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={() => {
-              if (key === 'terms' && !window.confirm('Menyimpan syarat baru meminta semua pengguna menyetujui ulang. Lanjut?')) return;
-              save.mutate({ key, body });
-            }}
-            disabled={save.isPending || !body.trim() || body === current?.body}
-          >
-            Simpan versi baru
-          </Button>
+          {key === 'terms' ? (
+            <ConfirmButton
+              disabled={save.isPending || !body.trim() || body === current?.body}
+              title="Simpan syarat baru?"
+              description="Semua pengguna diminta menyetujui ulang."
+              confirmLabel="Ya, simpan"
+              onConfirm={() => save.mutate({ key, body })}
+            >
+              Simpan versi baru
+            </ConfirmButton>
+          ) : (
+            <Button onClick={() => save.mutate({ key, body })} disabled={save.isPending || !body.trim() || body === current?.body}>
+              Simpan versi baru
+            </Button>
+          )}
           <Button variant="outline" onClick={() => setPreview((p) => !p)}>
             {preview ? 'Ubah' : 'Pratinjau'}
           </Button>

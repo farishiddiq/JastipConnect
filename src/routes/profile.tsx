@@ -18,6 +18,7 @@ import { PhoneVerifiedLabel } from '@/components/profile/Labels';
 import { PaymentDetailsForm } from '@/components/profile/PaymentDetailsForm';
 import { PhoneVerify } from '@/components/profile/PhoneVerify';
 import { Button } from '@/components/ui/button';
+import { ConfirmButton } from '@/components/ui/confirm';
 import { Field, Input, Textarea } from '@/components/ui/form';
 import { Card } from '@/components/ui/misc';
 import { useMe, useRefreshAll } from '@/hooks/useMe';
@@ -294,16 +295,17 @@ function Payment({ p }: { p: P }) {
       {!pending && pd && p.ordersOnOldDetails > 0 && (
         <div className="mt-3 rounded-xl bg-slate-50 p-4 text-sm">
           <p className="text-navy">{p.ordersOnOldDetails} order berjalan masih menampilkan rekening lama.</p>
-          <Button
+          <ConfirmButton
             size="sm"
             className="mt-2"
-            onClick={() => {
-              if (window.confirm('Tampilkan rekening terbaru di semua order yang sedang berjalan? Klien akan diberi tahu.')) apply.mutate();
-            }}
             disabled={apply.isPending}
+            title="Terapkan ke order berjalan?"
+            description="Semua order yang sedang berjalan menampilkan rekening terbaru, dan klien diberi tahu."
+            confirmLabel="Ya, terapkan"
+            onConfirm={() => apply.mutate()}
           >
             Terapkan ke order berjalan
-          </Button>
+          </ConfirmButton>
         </div>
       )}
       {pd &&
