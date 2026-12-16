@@ -7,9 +7,9 @@ import { advanceFn, shipAllFn, tripSheetFn, updateSheetRowFn } from '@/backend/o
 import { EmptyState, PageHeader } from '@/components/listing/display';
 import { formatKg, formatMoney, waDigits } from '@/components/listing/format';
 import { SignedIn } from '@/components/listing/SignedIn';
-import { downloadCsv, toCsv } from '@/components/orders/csv';
 import { HandoverDialog } from '@/components/orders/HandoverDialog';
 import { OrderStatusBadge, PaymentBadge } from '@/components/orders/parts';
+import { downloadXlsx } from '@/components/orders/xlsx';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Field, Input, Select } from '@/components/ui/form';
@@ -19,7 +19,7 @@ import { errorMessage, unwrap } from '@/lib/errors';
 
 /**
  * The order sheet of one trip (backlog 3.3): one row per order, one-tap next status, inline tracking and notes,
- * WhatsApp per buyer, payment status, totals, filter by status, ship all, CSV export. No limit on orders.
+ * WhatsApp per buyer, payment status, totals, filter by status, ship all, Excel export. No limit on orders.
  */
 export const Route = createFileRoute('/trips/$id/sheet')({
   head: () => ({ meta: [{ title: 'Lembar order · JastipConnect' }, { name: 'robots', content: 'noindex' }] }),
@@ -68,14 +68,27 @@ function Sheet() {
   const shown = filter === 'all' ? orders : orders.filter((o) => o.status === filter);
   const ready = orders.filter((o) => o.status === (trip.kind === 'bagasi' ? 'weighed' : 'bought')).length;
 
-  function exportCsv() {
-    const header = ['Klien', 'Status', trip.kind === 'bagasi' ? 'Kg perkiraan' : 'Barang', trip.kind === 'bagasi' ? 'Kg aktual' : 'Jumlah', 'Tagihan', 'Pembayaran', 'Penerima', 'HP penerima', 'Alamat', 'Resi', 'Catatan'];
+  async function exportExcel() {
+    const bagasi = trip.kind === 'bagasi';
+    const columns = [
+      { header: 'Klien', width: 20 },
+      { header: 'Status', width: 18 },
+      { header: bagasi ? 'Kg perkiraan' : 'Barang', width: bagasi ? 14 : 30 },
+      { header: bagasi ? 'Kg aktual' : 'Jumlah', width: 11 },
+      { header: 'Tagihan', width: 16 },
+      { header: 'Pembayaran', width: 14 },
+      { header: 'Penerima', width: 20 },
+      { header: 'HP penerima', width: 18 },
+      { header: 'Alamat', width: 40 },
+      { header: 'Resi', width: 22 },
+      { header: 'Catatan', width: 30 },
+    ];
     const rows = shown.map((o) => [
       o.buyerName,
       STATUS_LABEL[o.status],
-      trip.kind === 'bagasi' ? o.declaredKg : o.itemTitle,
-      trip.kind === 'bagasi' ? o.actualKg : o.quantity,
-      o.amountDue != null ? `${o.amountDue} ${o.currency}` : '',
+      bagasi ? o.declaredKg : o.itemTitle,
+      bagasi ? o.actualKg : o.quantity,
+      o.amountDue != null ? { amount: o.amountDue, currency: o.currency } : null,
       o.paymentStatus === 'paid' ? 'Lunas' : 'Belum bayar',
       o.recipientName,
       o.recipientPhone,
@@ -83,7 +96,11 @@ function Sheet() {
       o.trackingNumber,
       o.providerNotes,
     ]);
-    downloadCsv(`order-${trip.code.toLowerCase()}.csv`, toCsv(header, rows));
+    try {
+      await downloadXlsx(`order-${trip.code.toLowerCase()}.xlsx`, columns, rows);
+    } catch (e) {
+      toast.error(errorMessage(e));
+    }
   }
 
   return (
@@ -100,8 +117,8 @@ function Sheet() {
             <Button variant="accent" disabled={!ready} onClick={() => setShipOpen(true)}>
               <Truck /> Kirim semua ({ready})
             </Button>
-            <Button variant="outline" onClick={exportCsv} disabled={!orders.length}>
-              <Download /> CSV
+            <Button variant="outline" onClick={exportExcel} disabled={!orders.length}>
+              <Download /> Excel
             </Button>
           </>
         }

@@ -34,7 +34,7 @@ when unavoidable, and say so in your report.
 ### A · Bagasi and the shared order screens
 
 Backlog 2.1, 2.3, 2.4 (trip form side), 3.1–3.4, 4.2, 4.3, 4.5, 4.8, 4.12 (both kinds), plus kept: provider dashboard,
-CSV export, PNG trip card, view counts.
+Excel (.xlsx) export, PNG trip card, view counts.
 
 - Landing and browse (`/`, `/explore`), listing page at the clean link `/t/$code` with server-rendered OG tags
   (image, title, route, date, price/kg, kg left) and the Share button (copy + WhatsApp), provider profile `/p/$id`.
@@ -45,7 +45,7 @@ CSV export, PNG trip card, view counts.
 - Order page `/orders/$id` for both kinds: timeline, status, kg declared/actual, amount due, payment card (proof
   upload, provider bank details, guidance texts), chat, cancel, rating. Leave a slot for B's Barang panel.
 - Request inbox `/orders`, order sheet `/trips/$id/sheet`: one row per order, one-tap next status, inline tracking and
-  notes, WhatsApp button, totals (kg accepted, kg left, count), filter by status, ship-all, CSV.
+  notes, WhatsApp button, totals (kg accepted, kg left, count), filter by status, ship-all, Excel export.
 - Playwright end-to-end tests: the full Bagasi flow and the full Barang flow (with B's screens once merged), and two
   buyers on the last kg against real Postgres (`npm run test:e2e`).
 
