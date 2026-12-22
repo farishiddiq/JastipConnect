@@ -13,7 +13,7 @@ import { SignedIn } from '@/components/listing/SignedIn';
 import { useCatalog, type Catalog } from '@/components/listing/useCatalog';
 import { ChatThread } from '@/components/orders/ChatThread';
 import { HandoverDialog } from '@/components/orders/HandoverDialog';
-import { OrderTimeline } from '@/components/orders/parts';
+import { OrderStatusBadge, OrderTimeline } from '@/components/orders/parts';
 import { PaymentCard } from '@/components/orders/PaymentCard';
 import { ReportButton } from '@/components/report/ReportDialog';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { ConfirmButton } from '@/components/ui/confirm';
 import { Field, Textarea } from '@/components/ui/form';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
 import { buyerCanCancelFreely, oneTapNext, STATUS_LABEL, STEPS } from '@/lib/domain/orders';
+import { useIsMobile } from '@/hooks/useIsMobile';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 
@@ -73,6 +74,7 @@ function OrderPage() {
 
 function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog; onChange: () => void }) {
   const { order, trip, party } = view;
+  const mobile = useIsMobile();
   const cats = catalog.categories;
   const label = (k: string) => cats.find((c) => c.key === k)?.label ?? k;
   const weighEvents = view.events.filter((e) => e.type === 'weighed' || e.type === 'weight_corrected');
@@ -83,6 +85,7 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
       <Link to="/orders" className="mb-3 inline-flex h-10 items-center gap-1.5 rounded-lg pr-2 text-sm font-semibold text-slate-500 hover:text-navy">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Semua order
       </Link>
+      {mobile ? (
       <header className="mb-4 rounded-3xl bg-white p-4 shadow-card">
         <p className="flex items-center justify-between gap-2 text-sm text-slate-500">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">{KIND_LABEL[order.kind]}</span>
@@ -115,21 +118,38 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
           </div>
         </dl>
       </header>
+      ) : (
+      <header className="mb-5">
+        <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
+          {KIND_LABEL[order.kind]} · {party === 'buyer' ? 'Order Anda' : `Dari ${view.buyer.name}`}
+          <OrderStatusBadge status={order.status} />
+        </p>
+        <h1 className="mt-1 text-2xl font-bold text-navy sm:text-3xl">
+          <Link to="/t/$code" params={{ code: trip.code }} className="hover:underline">
+            {trip.title}
+          </Link>
+        </h1>
+        <p className="text-sm text-slate-600">
+          {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)} · batas {formatDate(trip.deadline)}
+        </p>
+      </header>
+      )}
 
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_360px] lg:gap-5">
-        <div className="min-w-0 max-lg:contents lg:space-y-5">
-          <div className="max-lg:order-1 lg:contents">
+      <div className="grid gap-5 max-md:flex max-md:flex-col max-md:gap-4 lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 space-y-5 max-md:contents">
+          <div className="max-md:order-1 md:contents">
             {party === 'provider' && <ProviderActions view={view} onChange={onChange} />}
             {party === 'buyer' && <BuyerStatus view={view} onChange={onChange} />}
           </div>
           {order.kind === 'barang' && (
-            <div className="max-lg:order-3">
+            <div className="max-md:order-3">
               <BarangOrderPanel view={view} />
             </div>
           )}
 
-          <Card className="p-4 max-lg:order-5 sm:p-5">
+          <Card className="p-4 max-md:order-5 sm:p-5">
             <h2 className="text-lg font-bold text-navy">Detail request</h2>
+            {mobile ? (
             <div className="mt-3 space-y-4 text-sm">
               {order.kind === 'bagasi' ? (
                 <>
@@ -201,6 +221,41 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
                 </div>
               )}
             </div>
+            ) : (
+            <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              {order.kind === 'bagasi' ? (
+                <>
+                  <RowDesktop label="Berat perkiraan">{formatKg(order.declaredKg)}</RowDesktop>
+                  <RowDesktop label="Berat aktual">
+                    <span data-testid="actual-kg">{order.actualKg != null ? formatKg(order.actualKg) : 'Belum ditimbang'}</span>
+                    {diff != null && diff !== 0 && (
+                      <span className="block text-xs text-slate-500">
+                        Selisih {diff > 0 ? '+' : ''}
+                        {formatKg(diff)}
+                      </span>
+                    )}
+                  </RowDesktop>
+                  <RowDesktop label="Isi titipan">{(order.contents ?? []).map(label).join(', ') || '-'}</RowDesktop>
+                </>
+              ) : (
+                <RowDesktop label="Barang">
+                  {view.item?.title ?? '-'} × {order.quantity}
+                </RowDesktop>
+              )}
+              <RowDesktop label="Penerima">
+                {order.recipientName}
+                <span className="block text-slate-600">{order.recipientPhone}</span>
+                <span className="block whitespace-pre-line text-slate-600">{order.recipientAddress}</span>
+              </RowDesktop>
+              {order.note && <RowDesktop label="Catatan klien">{order.note}</RowDesktop>}
+              {order.trackingNumber && (
+                <RowDesktop label="Nomor resi">
+                  <span className="num font-semibold">{order.trackingNumber}</span>
+                </RowDesktop>
+              )}
+              {party === 'provider' && order.providerNotes && <RowDesktop label="Catatan Anda">{order.providerNotes}</RowDesktop>}
+            </dl>
+            )}
             {order.handoverPhotoUrl && (
               <figure className="mt-4">
                 <img src={order.handoverPhotoUrl} alt="Foto serah terima" className="h-40 rounded-xl object-cover" />
@@ -222,32 +277,41 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
             )}
           </Card>
 
-          <Card className="p-4 max-lg:order-4 sm:p-5">
+          <Card className="p-4 max-md:order-4 sm:p-5">
             <h2 className="mb-3 text-lg font-bold text-navy">Status</h2>
             <OrderTimeline kind={order.kind} status={order.status} events={view.events} />
           </Card>
 
-          <div id="chat" className="scroll-mt-20 max-lg:order-6">
+          <div id="chat" className="scroll-mt-20 max-md:order-6">
             <ChatThread view={view} onChange={onChange} />
           </div>
         </div>
 
-        <aside className="space-y-4 max-lg:contents lg:space-y-5">
-          <div className="max-lg:order-2">
+        <aside className="space-y-5 max-md:contents">
+          <div className="max-md:order-2">
             <PaymentCard view={view} catalog={catalog} onChange={onChange} />
           </div>
-          <div className="max-lg:order-7 empty:hidden">
+          <div className="max-md:order-7 empty:hidden">
             <RatingCard view={view} onChange={onChange} />
           </div>
-          <div className="max-lg:order-7 empty:hidden">
+          <div className="max-md:order-7 empty:hidden">
             <CancelCard view={view} onChange={onChange} />
           </div>
-          <SafetyReminder text={catalog.texts.safety_reminder} className="max-lg:order-8" />
-          <div className="flex justify-end max-lg:order-9">
+          <SafetyReminder text={catalog.texts.safety_reminder} className="max-md:order-8" />
+          <div className="flex justify-end max-md:order-9">
             <ReportButton targetType="order" targetId={order.id} />
           </div>
         </aside>
       </div>
+    </div>
+  );
+}
+
+function RowDesktop({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-[13px] text-slate-500">{label}</dt>
+      <dd className="mt-0.5 font-medium text-navy">{children}</dd>
     </div>
   );
 }
@@ -309,15 +373,15 @@ function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void
   const idx = steps.indexOf(order.status);
   const provider = view.provider;
   return (
-    <Card className="space-y-3 p-4">
+    <Card className="space-y-2 bg-teal-50 p-4 shadow-none ring-1 ring-teal-100 max-md:space-y-3 max-md:bg-white max-md:shadow-card max-md:ring-0">
       {idx >= 0 && (
-        <p className="text-xs font-semibold text-teal-700">
+        <p className="text-xs font-semibold text-teal-700 md:hidden">
           {STATUS_LABEL[order.status]} · langkah {idx + 1} dari {steps.length}
         </p>
       )}
-      <p className="text-lg font-bold text-navy">{text[order.status]}</p>
+      <p className="font-semibold text-navy max-md:text-lg max-md:font-bold">{text[order.status]}</p>
       {idx >= 0 && (
-        <div className="flex gap-1.5" aria-hidden>
+        <div className="flex gap-1.5 md:hidden" aria-hidden>
           {steps.map((st, i) => (
             <span key={st} className={cn('h-1.5 flex-1 rounded-full', i <= idx ? 'bg-teal-500' : 'bg-slate-200')} />
           ))}
@@ -338,7 +402,7 @@ function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void
       )}
       {order.cancelRequestedAt && <p className="text-[13px] text-slate-700">Permintaan batal Anda menunggu persetujuan penyedia.</p>}
       {provider && (
-        <div className="flex items-center gap-3 border-t border-border pt-3">
+        <div className="flex items-center gap-3 border-t border-border pt-3 md:hidden">
           <Avatar name={provider.name} seed={provider.id} url={provider.avatarUrl} size={40} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-navy">{provider.name}</p>

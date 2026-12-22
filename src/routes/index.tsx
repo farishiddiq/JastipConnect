@@ -106,16 +106,16 @@ function Home() {
           Cara kerja
         </h2>
         <p className="mt-1 text-sm text-slate-500">Gratis untuk klien. Daftar cukup dengan link masuk saat request pertama.</p>
-        <ol className="mt-5 divide-y divide-border overflow-hidden rounded-3xl bg-white shadow-card lg:grid lg:grid-cols-5 lg:divide-x lg:divide-y-0">
+        <ol className="mt-5 divide-y divide-border overflow-hidden rounded-3xl bg-white shadow-card sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:bg-transparent sm:shadow-none lg:grid-cols-5">
           {HOW_STEPS.map((st, i) => (
-            <li key={st.title} className="rise flex items-start gap-3 p-4 sm:p-5 lg:flex-col lg:gap-0" style={{ ['--i' as string]: i }}>
+            <li key={st.title} className="rise flex items-start gap-3 p-4 sm:block sm:gap-0 sm:rounded-3xl sm:bg-white sm:p-5 sm:shadow-card" style={{ ['--i' as string]: i }}>
               <span className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                   <st.icon className="h-[18px] w-[18px]" aria-hidden />
                 </span>
-                <span className="num hidden text-xs font-bold text-slate-400 lg:inline">0{i + 1}</span>
+                <span className="num hidden text-xs font-bold text-slate-400 sm:inline">0{i + 1}</span>
               </span>
-              <span className="min-w-0 lg:mt-3 lg:block">
+              <span className="min-w-0 sm:mt-3 sm:block">
                 <h3 className="text-base font-semibold text-navy">{st.title}</h3>
                 <p className="mt-0.5 text-sm leading-snug text-slate-600">{st.text}</p>
               </span>

@@ -91,17 +91,16 @@ function SignInForm({ opts, onClose }: { opts: SignInOptions; onClose: () => voi
         <DialogDescription>{opts.reason ?? 'Tanpa kata sandi: kami kirim link masuk ke email atau WhatsApp Anda.'}</DialogDescription>
       </DialogHeader>
       <DialogBody className="space-y-4">
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="radiogroup" aria-label="Kirim link lewat">
+        <div className="grid grid-cols-2 gap-2 max-md:gap-1 max-md:rounded-xl max-md:bg-slate-100 max-md:p-1" role="radiogroup" aria-label="Kirim link lewat">
           {(['email', 'phone'] as const).map((c) => (
             <Button
               key={c}
               type="button"
-              variant="ghost"
-              size="sm"
+              variant={channel === c ? 'default' : 'outline'}
               role="radio"
               aria-checked={channel === c}
               onClick={() => setChannel(c)}
-              className={channel === c ? 'h-10 bg-navy text-white shadow-sm hover:bg-navy' : 'h-10 text-slate-600 hover:bg-transparent'}
+              className={channel === c ? 'max-md:bg-navy max-md:text-white max-md:hover:bg-navy' : 'max-md:border-0 max-md:bg-transparent max-md:text-slate-600 max-md:shadow-none max-md:hover:bg-transparent'}
             >
               {c === 'email' ? <Mail /> : <Phone />} {c === 'email' ? 'Email' : 'WhatsApp'}
             </Button>

@@ -52,7 +52,15 @@ function ProviderPage() {
     <div className="container max-w-5xl py-6 sm:py-8">
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside>
-          <div className="rounded-3xl bg-white p-4 shadow-card">
+          <div className="space-y-3 max-md:hidden">
+            <ProviderSummary provider={p} link={false} />
+            {p.bio && <p className="whitespace-pre-line rounded-3xl bg-white p-4 text-sm text-slate-700 shadow-card">{p.bio}</p>}
+            <p className="px-1 text-xs text-slate-500">
+              Bergabung {new Date(p.memberSince).toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })} · {p.completedOrders} order selesai
+            </p>
+            {user?.id !== p.id && <ReportButton targetType="user" targetId={p.id} />}
+          </div>
+          <div className="rounded-3xl bg-white p-4 shadow-card md:hidden">
             <ProviderSummary provider={p} link={false} className="rounded-none bg-transparent p-0 shadow-none" />
             {p.bio && <p className="mt-4 whitespace-pre-line text-sm text-slate-700">{p.bio}</p>}
             <dl className="mt-4 grid grid-cols-2 gap-2">
@@ -73,7 +81,7 @@ function ProviderPage() {
           </div>
         </aside>
         <section aria-labelledby="trips-title">
-          <h1 id="trips-title" className="mb-4 text-lg font-bold text-navy sm:text-2xl">
+          <h1 id="trips-title" className="mb-4 text-lg font-bold text-navy md:text-2xl">
             Trip terbuka dari {p.name}
           </h1>
           {data.trips.length ? <TripGrid trips={data.trips} className="lg:!grid-cols-2" /> : <EmptyState icon={<Plane />} title="Belum ada trip terbuka" />}

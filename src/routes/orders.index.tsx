@@ -75,7 +75,25 @@ function Orders() {
           {list.map((o) => (
             <li key={o.id}>
               <Link to="/orders/$id" params={{ id: o.id }} className="block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-                <Card className="p-4 transition hover:shadow-lift">
+                <Card className="flex items-start justify-between gap-3 p-4 transition hover:shadow-lift max-md:hidden">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-navy">{side === 'provider' ? o.buyerName : o.tripTitle}</p>
+                    <p className="truncate text-sm text-slate-600">
+                      {side === 'provider' ? `${o.tripTitle} · ` : ''}
+                      {o.kind === 'bagasi' ? formatKg(o.actualKg ?? o.declaredKg) : `${o.itemTitle ?? 'Barang'} × ${o.quantity}`}
+                    </p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {formatDateTime(o.updatedAt)}
+                      {o.cancelRequestedAt && ' · minta batal'}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <OrderStatusBadge status={o.status} />
+                    {!['requested', 'declined', 'cancelled', 'expired'].includes(o.status) && <PaymentBadge status={o.paymentStatus} />}
+                    <span className="num text-xs text-slate-600">{formatMoney(o.amountDue, o.currency)}</span>
+                  </div>
+                </Card>
+                <Card className="p-4 transition hover:shadow-lift md:hidden">
                   <div className="flex gap-3">
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
                       {o.kind === 'bagasi' ? <Briefcase className="h-5 w-5" aria-hidden /> : <ShoppingBag className="h-5 w-5" aria-hidden />}

@@ -5,12 +5,12 @@ import { getTripByCodeFn } from '@/backend/trips/functions';
 import type { PublicTrip } from '@/backend/views';
 import { TripItems } from '@/components/barang/TripItems';
 import { BagasiRequestDialog, emptyDraft, type BagasiDraft } from '@/components/listing/BagasiRequestForm';
-import { EmptyState, FactRows, HowItWorks, PlainText, ProviderSummary, SafetyReminder, TripBadges, ViewCount } from '@/components/listing/display';
+import { EmptyState, Fact, FactRows, HowItWorks, PlainText, ProviderSummary, SafetyReminder, TripBadges, ViewCount } from '@/components/listing/display';
 import { coverFor, countryName, formatCountdown, formatDate, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
 import { LuggageMeter } from '@/components/listing/LuggageMeter';
 import { RouteLine } from '@/components/listing/TripCard';
 import { ShareTripButton } from '@/components/listing/ShareTrip';
-import { useCatalog } from '@/components/listing/useCatalog';
+import { useCatalog, type Catalog } from '@/components/listing/useCatalog';
 import { ReportButton } from '@/components/report/ReportDialog';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
@@ -104,10 +104,16 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
   const cats = catalog.data?.categories ?? [];
 
   const howCard = catalog.data && (
-    <Card className="p-4 max-lg:order-6">
+    <Card className="p-4 max-md:order-6 md:hidden">
       <h2 className="mb-3 text-sm font-bold text-navy">Cara kerja</h2>
       <HowItWorks text={catalog.data.texts.how_it_works} className="gap-2.5 text-sm" />
     </Card>
+  );
+  const price = (
+    <>
+      <span className="num text-3xl font-bold">{formatMoney(trip.pricePerKg, trip.currency)}</span>
+      <span className="text-sm text-slate-500">/kg</span>
+    </>
   );
 
   return (
@@ -115,23 +121,26 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
       {trip.status === 'draft' && (
         <p className="mb-4 rounded-2xl bg-slate-100 p-4 text-sm text-navy">Draf: hanya Anda yang bisa melihat halaman ini. Terbitkan dari Trip saya.</p>
       )}
-      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[1fr_380px] lg:gap-8">
-        <div className="min-w-0 max-lg:contents lg:space-y-6">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100 max-lg:order-[0] max-lg:-mx-4 max-lg:rounded-none sm:aspect-[21/9] sm:rounded-3xl">
+      <div className="grid gap-6 max-md:flex max-md:flex-col max-md:gap-4 lg:grid-cols-[1fr_380px] lg:gap-8">
+        <div className="min-w-0 space-y-6 max-md:contents">
+          <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-slate-100 max-md:order-[0] max-md:-mx-4 max-md:aspect-[4/3] max-md:rounded-none sm:aspect-[21/9] sm:rounded-3xl">
             <img src={coverFor(trip)} alt="" className="h-full w-full object-cover" />
           </div>
-          <header className="space-y-2 max-lg:order-1">
+          <header className="space-y-2 max-md:order-1">
             <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
               {KIND_LABEL[trip.kind]}
               {trip.status !== 'open' && <Badge tone="muted">{TRIP_STATUS_LABEL[trip.status]}</Badge>}
               <TripBadges featured={!!trip.featuredUntil} ticketVerified={trip.ticketVerified} />
             </p>
             <h1 className="text-2xl font-bold leading-[1.15] text-navy sm:text-4xl">{trip.title}</h1>
-            <RouteLine from={`${trip.origin.city}, ${countryName(trip.origin.country)}`} to={`${trip.destination.city}, ${countryName(trip.destination.country)}`} className="text-[13px]" />
+            <p className="text-slate-600 max-md:hidden">
+              {trip.origin.city}, {countryName(trip.origin.country)} → {trip.destination.city}, {countryName(trip.destination.country)}
+            </p>
+            <RouteLine from={`${trip.origin.city}, ${countryName(trip.origin.country)}`} to={`${trip.destination.city}, ${countryName(trip.destination.country)}`} className="text-[13px] md:hidden" />
           </header>
 
           <FactRows
-            className="max-lg:order-2"
+            className="max-md:order-2 md:hidden"
             rows={[
               { icon: <PlaneTakeoff />, label: 'Berangkat', value: formatDate(trip.departureDate), sub: formatCountdown(trip.departureDate) },
               { icon: <PlaneLanding />, label: 'Tiba', value: formatDate(trip.arrivalDate) },
@@ -139,20 +148,26 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
             ]}
           />
 
+          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-4 max-md:hidden sm:grid-cols-3">
+            <Fact label="Berangkat" value={formatDate(trip.departureDate)} sub={formatCountdown(trip.departureDate)} />
+            <Fact label="Tiba" value={formatDate(trip.arrivalDate)} />
+            <Fact label={trip.kind === 'bagasi' ? 'Batas drop-off' : 'Batas pesan'} value={formatDate(trip.deadline)} sub={formatCountdown(trip.deadline)} highlight={trip.status === 'open'} />
+          </dl>
+
           {trip.kg && trip.totalKg != null && (
-            <section aria-label="Sisa bagasi" className="max-lg:order-3">
+            <section aria-label="Sisa bagasi" className="max-md:order-3">
               <LuggageMeter total={trip.totalKg} accepted={trip.kg.accepted} held={trip.kg.held} />
             </section>
           )}
 
           {trip.kind === 'barang' && (
-            <div className="max-lg:order-3">
+            <div className="max-md:order-3">
               <TripItems trip={trip} />
             </div>
           )}
 
           {trip.kind === 'bagasi' && cats.length > 0 && (
-            <section aria-labelledby="cats-title" className="space-y-4 rounded-3xl bg-white p-4 shadow-card max-lg:order-4">
+            <section aria-labelledby="cats-title" className="grid gap-4 max-md:order-4 max-md:rounded-3xl max-md:bg-white max-md:p-4 max-md:shadow-card sm:grid-cols-2">
               <h2 id="cats-title" className="sr-only">
                 Isi yang diterima
               </h2>
@@ -163,7 +178,9 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
                     .filter((c) => trip.acceptedCategories.includes(c.key))
                     .map((c) => (
                       <li key={c.key}>
-                        <Badge tone="teal">{c.label}</Badge>
+                        <Badge tone="teal">
+                          {c.label}
+                        </Badge>
                       </li>
                     ))}
                 </ul>
@@ -185,7 +202,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
             </section>
           )}
 
-          <section aria-labelledby="detail-title" className="space-y-4 max-lg:order-7">
+          <section aria-labelledby="detail-title" className="divide-y divide-border border-y border-border max-md:order-7 max-md:space-y-4 max-md:divide-y-0 max-md:border-y-0">
             <h2 id="detail-title" className="sr-only">
               Detail
             </h2>
@@ -203,32 +220,37 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
             </InfoBlock>
           </section>
 
-          {catalog.data && <SafetyReminder text={catalog.data.texts.safety_reminder} className="max-lg:order-8" />}
+          {catalog.data && <SafetyReminder text={catalog.data.texts.safety_reminder} className="max-md:order-8" />}
 
-          <div className="flex flex-wrap items-center gap-2 max-lg:order-9">
+          <div className="flex flex-wrap items-center gap-2 max-md:order-9">
             <ShareTripButton trip={trip} variant={mine ? 'accent' : 'outline'} />
             {!mine && <ReportButton targetType="trip" targetId={trip.id} />}
             <ViewCount n={trip.viewCount} className="ml-auto" />
           </div>
         </div>
 
-        <aside className="space-y-4 max-lg:contents lg:sticky lg:top-24 lg:self-start">
+        <aside className="space-y-4 max-md:contents lg:sticky lg:top-24 lg:self-start">
           <Card
             className={cn(
               'p-4 sm:p-5',
-              !mine && trip.kind === 'bagasi' && 'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-lg:z-30 max-lg:rounded-none max-lg:border-t max-lg:border-border max-lg:py-3',
-              !mine && trip.kind === 'barang' && 'max-lg:hidden',
+              !mine && trip.kind === 'bagasi' && 'max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-30 max-md:rounded-none max-md:border-t max-md:border-border max-md:py-3',
+              !mine && trip.kind === 'barang' && 'max-md:hidden',
             )}
           >
+            {trip.kind === 'bagasi' ? (
+              <p className="text-navy max-md:hidden">{price}</p>
+            ) : (
+              <p className="font-semibold text-navy max-md:hidden">{trip.items.length} barang di trip ini</p>
+            )}
             {mine ? (
               <OwnerActions trip={trip} />
             ) : trip.kind === 'bagasi' ? (
-              <BuyerCta price={<><span className="num text-3xl font-bold">{formatMoney(trip.pricePerKg, trip.currency)}</span><span className="text-sm text-slate-500">/kg</span></>} canRequest={canRequest} catalogReady={!!catalog.data} blocked={blocked} onRequest={() => setOpen(true)} />
+              <BuyerCta price={price} catalog={catalog.data} canRequest={canRequest} blocked={blocked} onRequest={() => setOpen(true)} />
             ) : (
-              <p className="font-semibold text-navy">{trip.items.length} barang di trip ini</p>
+              catalog.data && <HowItWorks text={catalog.data.texts.how_it_works} className="mt-4 max-md:hidden" />
             )}
           </Card>
-          <ProviderSummary provider={provider} className="max-lg:order-5" />
+          <ProviderSummary provider={provider} className="max-md:order-5" />
           {howCard}
         </aside>
       </div>
@@ -240,20 +262,29 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
   );
 }
 
-function BuyerCta({ price, catalogReady, canRequest, blocked, onRequest }: { price: React.ReactNode; catalogReady: boolean; canRequest: boolean; blocked: string | null; onRequest: () => void }) {
+function BuyerCta({ price, catalog, canRequest, blocked, onRequest }: { price: React.ReactNode; catalog: Catalog | undefined; canRequest: boolean; blocked: string | null; onRequest: () => void }) {
   return (
-    <div>
-      <div className="flex items-center justify-between gap-4">
-        <p className="text-navy">
-          <span className="block text-xs text-slate-500 lg:hidden">Harga</span>
-          {price}
-        </p>
-        <Button size="lg" variant="accent" className="flex-1 lg:w-full lg:flex-none" disabled={!canRequest || !catalogReady} onClick={onRequest}>
+    <>
+      <div className="mt-4 space-y-4 max-md:hidden">
+        {catalog && <HowItWorks text={catalog.texts.how_it_works} />}
+        <Button size="lg" className="w-full" disabled={!canRequest || !catalog} onClick={onRequest}>
           Request titip
         </Button>
+        {blocked && <p className="text-center text-sm text-slate-600">{blocked}</p>}
       </div>
-      {blocked && <p className="mt-2 text-center text-sm text-slate-600">{blocked}</p>}
-    </div>
+      <div className="md:hidden">
+        <div className="flex items-center justify-between gap-4">
+          <p className="text-navy">
+            <span className="block text-xs text-slate-500">Harga</span>
+            {price}
+          </p>
+          <Button size="lg" variant="accent" className="flex-1" disabled={!canRequest || !catalog} onClick={onRequest}>
+            Request titip
+          </Button>
+        </div>
+        {blocked && <p className="mt-2 text-center text-sm text-slate-600">{blocked}</p>}
+      </div>
+    </>
   );
 }
 
@@ -277,9 +308,9 @@ function OwnerActions({ trip }: { trip: PublicTrip }) {
 
 function InfoBlock({ title, icon, tone, children }: { title: string; icon: React.ReactNode; tone?: 'red'; children: React.ReactNode }) {
   return (
-    <div className={cn('rounded-3xl p-4', tone === 'red' ? 'bg-red-50' : 'bg-white shadow-card')}>
-      <h3 className="mb-2 flex items-center gap-2 text-sm font-bold text-navy">
-        <span className={cn('flex h-7 w-7 items-center justify-center rounded-full [&_svg]:h-4 [&_svg]:w-4', tone === 'red' ? 'bg-red-100 text-red-600' : 'bg-teal-50 text-teal-700')}>{icon}</span>
+    <div className={cn('grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6 max-md:block max-md:rounded-3xl max-md:p-4', tone === 'red' ? 'max-md:bg-red-50' : 'max-md:bg-white max-md:shadow-card')}>
+      <h3 className="text-sm font-semibold text-navy max-md:mb-2 max-md:flex max-md:items-center max-md:gap-2 max-md:font-bold">
+        <span className={cn('hidden h-7 w-7 items-center justify-center rounded-full max-md:flex [&_svg]:h-4 [&_svg]:w-4', tone === 'red' ? 'bg-red-100 text-red-600' : 'bg-teal-50 text-teal-700')}>{icon}</span>
         {title}
       </h3>
       <div className="text-sm leading-relaxed text-slate-600">{children}</div>

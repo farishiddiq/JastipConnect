@@ -5,7 +5,7 @@ import { Clock, ExternalLink, FileSpreadsheet, Package, Pencil, PlaneTakeoff, Pl
 import { toast } from 'sonner';
 import { closeTripFn, completeTripFn, myTripsFn } from '@/backend/trips/functions';
 import { EmptyState, PageHeader, ViewCount } from '@/components/listing/display';
-import { formatDate, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
+import { coverFor, formatDate, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
 import { RouteLine } from '@/components/listing/TripCard';
 import { ShareTripButton } from '@/components/listing/ShareTrip';
 import { SignedIn } from '@/components/listing/SignedIn';
@@ -36,7 +36,7 @@ function MyTrips() {
       <PageHeader
         title="Trip saya"
         actions={
-          <Button asChild variant="accent">
+          <Button asChild>
             <Link to="/trips/new">
               <PlusCircle /> Pasang trip
             </Link>
@@ -90,7 +90,29 @@ function TripRow({ trip }: { trip: MyTrip }) {
 
   return (
     <Card className="p-4 sm:p-5">
-      <div className="min-w-0">
+      <div className="flex gap-4 max-md:hidden">
+        <img src={coverFor(trip)} alt="" className="hidden h-24 w-32 shrink-0 rounded-2xl object-cover sm:block" />
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            {KIND_LABEL[trip.kind]}
+            <Badge tone={trip.status === 'open' ? 'teal' : 'muted'}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
+            {removed && <Badge tone="red">Dihapus admin{trip.removedReason ? `: ${trip.removedReason}` : ''}</Badge>}
+            {trip.ticketStatus === 'pending' && <Badge tone="amber">Tiket diperiksa</Badge>}
+            {trip.ticketVerified && <Badge tone="teal">Tiket terverifikasi</Badge>}
+          </p>
+          <h2 className="mt-1 truncate text-lg font-bold text-navy">{trip.title}</h2>
+          <p className="num text-sm text-slate-600">
+            {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)} · batas {formatDate(trip.deadline)}
+          </p>
+          <p className="num mt-1 text-sm text-slate-600">
+            {trip.kg ? `Sisa ${formatKg(trip.kg.left)} dari ${formatKg(trip.totalKg)} · ${formatMoney(trip.pricePerKg, trip.currency)}/kg` : `${trip.items.length} barang`}
+            {' · '}
+            <ViewCount n={trip.viewCount} />
+          </p>
+        </div>
+      </div>
+
+      <div className="min-w-0 md:hidden">
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
           <span className="mr-0.5">{KIND_LABEL[trip.kind]}</span>
           <Badge tone={trip.status === 'open' ? 'teal' : 'muted'}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
@@ -143,7 +165,7 @@ function TripRow({ trip }: { trip: MyTrip }) {
         </p>
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-2 border-t border-border pt-4 [&>*]:w-full [&>*]:px-2 [&>*:nth-child(-n+2)]:col-span-2 [&>*:nth-child(-n+2)]:px-4">
+      <div className="mt-4 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-4 max-md:border-t max-md:border-border max-md:pt-4 max-md:[&>*]:w-full max-md:[&>*]:px-2 max-md:[&>*:nth-child(-n+2)]:col-span-2 max-md:[&>*:nth-child(-n+2)]:px-4">
         {trip.status === 'draft' && !removed && (
           trip.kind === 'barang' && !trip.items.length ? (
             <Button asChild>
