@@ -226,9 +226,9 @@ function ActiveOrders({ name }: { name: string }) {
             Semua order
           </Link>
         </div>
-        <ul className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
+        <ul className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1 max-md:mx-0 max-md:flex-col max-md:overflow-visible max-md:px-0 max-md:pb-0">
           {active.slice(0, 6).map((o) => (
-            <li key={o.id} className="w-[250px] shrink-0">
+            <li key={o.id} className="w-[250px] shrink-0 max-md:w-full">
               <Link to="/orders/$id" params={{ id: o.id }} className="flex h-full flex-col gap-2 rounded-2xl bg-white p-4 shadow-card transition hover:shadow-lift">
                 <span className="flex items-center justify-between gap-2">
                   <OrderStatusBadge status={o.status} />

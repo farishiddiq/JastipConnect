@@ -155,9 +155,9 @@ function Sheet() {
       </div>
 
       {shown.length ? (
-        <Card className="relative overflow-x-auto">
-          <table className="w-full min-w-[1100px] text-left text-sm">
-            <thead className="border-b border-border text-xs uppercase tracking-wide text-slate-500">
+        <Card className="relative overflow-x-auto max-md:overflow-visible max-md:bg-transparent max-md:shadow-none">
+          <table className="w-full min-w-[1100px] text-left text-sm max-md:block max-md:min-w-0">
+            <thead className="border-b border-border text-xs uppercase tracking-wide text-slate-500 max-md:sr-only">
               <tr>
                 <th scope="col" className="px-3 py-3">Klien</th>
                 <th scope="col" className="px-3 py-3">{trip.kind === 'bagasi' ? 'Kg perkiraan / aktual' : 'Barang'}</th>
@@ -167,7 +167,7 @@ function Sheet() {
                 <th scope="col" className="px-3 py-3">Resi dan catatan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody className="divide-y divide-border max-md:block max-md:space-y-3 max-md:divide-y-0 max-md:[&_tr]:block max-md:[&_tr]:rounded-3xl max-md:[&_tr]:bg-white max-md:[&_tr]:p-4 max-md:[&_tr]:shadow-card max-md:[&_td]:block max-md:[&_td]:px-0 max-md:[&_td]:py-1.5 max-md:[&_td]:before:block max-md:[&_td]:before:text-[11px] max-md:[&_td]:before:font-semibold max-md:[&_td]:before:uppercase max-md:[&_td]:before:tracking-wide max-md:[&_td]:before:text-slate-400 max-md:[&_td]:before:content-[attr(data-label)]">
               {shown.map((o) => (
                 <SheetRow key={o.id} row={o} kind={trip.kind} pricePerKg={trip.pricePerKg} onChange={refresh} />
               ))}
@@ -216,7 +216,7 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
 
   return (
     <tr className="align-top">
-      <td className="px-3 py-3">
+      <td data-label="Klien" className="px-3 py-3">
         <Link to="/orders/$id" params={{ id: o.id }} className="font-semibold text-navy hover:underline">
           {o.buyerName}
         </Link>
@@ -232,7 +232,7 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
           </a>
         )}
       </td>
-      <td className="num px-3 py-3">
+      <td data-label={kind === 'bagasi' ? 'Kg perkiraan / aktual' : 'Barang'} className="num px-3 py-3">
         {kind === 'bagasi' ? (
           <>
             {formatKg(o.declaredKg)} / {o.actualKg != null ? formatKg(o.actualKg) : '-'}
@@ -249,7 +249,7 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
           </>
         )}
       </td>
-      <td className="px-3 py-3">
+      <td data-label="Status" className="px-3 py-3">
         <OrderStatusBadge status={o.status} />
         {o.cancelRequestedAt && <span className="mt-1 block text-xs font-semibold text-amber-700">Minta batal</span>}
         <div className="mt-2 flex flex-wrap gap-1">
@@ -289,17 +289,17 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
           <HandoverDialog orderId={o.id} declaredKg={o.declaredKg} actualKg={o.actualKg} pricePerKg={pricePerKg} currency={o.currency} open onOpenChange={setWeigh} onDone={onChange} />
         )}
       </td>
-      <td className="px-3 py-3">
+      <td data-label="Pembayaran" className="px-3 py-3">
         <PaymentBadge status={o.paymentStatus} />
         <span className="num mt-1 block text-xs text-slate-600">{formatMoney(o.amountDue, o.currency)}</span>
         {o.paymentProofId && o.paymentStatus !== 'paid' && <span className="block text-xs font-semibold text-amber-700">Ada bukti bayar</span>}
       </td>
-      <td className="max-w-[220px] px-3 py-3 text-xs text-slate-600">
+      <td data-label="Penerima" className="max-w-[220px] px-3 py-3 text-xs max-md:max-w-none text-slate-600">
         <span className="block font-semibold text-navy">{o.recipientName}</span>
         {o.recipientPhone}
         <span className="block whitespace-pre-line">{o.recipientAddress}</span>
       </td>
-      <td className="px-3 py-3">
+      <td data-label="Resi dan catatan" className="px-3 py-3">
         <form
           className="grid gap-1.5"
           onSubmit={(e) => {
