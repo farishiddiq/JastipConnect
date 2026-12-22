@@ -59,7 +59,7 @@ function Explore() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
           <Input id="explore-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Kota atau judul trip" className="pl-11" />
         </div>
-        <Button type="submit">Cari</Button>
+        <Button type="submit" variant="accent">Cari</Button>
         <Button type="button" variant="outline" size="icon" aria-label="Filter rute dan kg" aria-expanded={more} onClick={() => setMore(!more)}>
           <SlidersHorizontal />
         </Button>

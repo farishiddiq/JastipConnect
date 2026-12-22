@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Bookmark, Compass, Inbox, LayoutDashboard, LayoutList, LogIn, LogOut, Package, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { Bell, Bookmark, Compass, Home, Inbox, LayoutDashboard, LayoutList, LogIn, LogOut, Package, ShieldCheck, User as UserIcon, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { pageTextFn } from '@/backend/admin/functions';
 import { acceptTermsFn, setModeFn, signOutFn } from '@/backend/auth/functions';
@@ -33,7 +33,7 @@ export const route = (path: string) => path as '/';
 /** The app shell, ported from the demo header: Klien/Provider switch, bell, account menu; footer links (1.3, 2.5). */
 export function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
+    <div className="flex min-h-dvh flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <a href="#main" className="sr-only z-[60] rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Lewati ke konten utama
       </a>
@@ -43,7 +43,54 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <Footer />
+      <TabBar />
     </div>
+  );
+}
+
+/** Phone navigation: five icons at the bottom, as in the 2.0 design. Hidden from md up, where the header has the links. */
+function TabBar() {
+  const { user } = useMe();
+  const signIn = useSignIn();
+  type Tab = { to?: string; label: string; icon: LucideIcon; exact?: boolean };
+  const tabs: Tab[] =
+    user?.mode === 'provider'
+      ? [
+          { to: '/trips', label: 'Trip saya', icon: LayoutList },
+          { to: '/orders', label: 'Request', icon: Inbox },
+          { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+          { to: '/profile', label: 'Profil', icon: UserIcon },
+        ]
+      : user
+        ? [
+            { to: '/', label: 'Beranda', icon: Home, exact: true },
+            { to: '/explore', label: 'Jelajahi', icon: Compass },
+            { to: '/orders', label: 'Order', icon: Package },
+            { to: '/saved', label: 'Tersimpan', icon: Bookmark },
+            { to: '/profile', label: 'Profil', icon: UserIcon },
+          ]
+        : [
+            { to: '/', label: 'Beranda', icon: Home, exact: true },
+            { to: '/explore', label: 'Jelajahi', icon: Compass },
+            { label: 'Masuk', icon: LogIn },
+          ];
+  const base = 'flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 [&_svg]:size-[22px]';
+  return (
+    <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+      {tabs.map((t) =>
+        t.to ? (
+          <Link key={t.label} to={route(t.to)} activeOptions={{ exact: !!t.exact }} className={base} activeProps={{ className: '!text-teal-700' }}>
+            <t.icon aria-hidden />
+            {t.label}
+          </Link>
+        ) : (
+          <button key={t.label} type="button" onClick={() => signIn()} className={base}>
+            <t.icon aria-hidden />
+            {t.label}
+          </button>
+        ),
+      )}
+    </nav>
   );
 }
 

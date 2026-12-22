@@ -46,36 +46,39 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
 
   return (
     <section aria-label="Barang" className="space-y-3">
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <h2 className="text-lg font-bold text-navy">{trip.items.length} barang di trip ini</h2>
+      <ul className="grid gap-3 sm:grid-cols-2">
         {trip.items.map((it) => {
           const cat = categoryInfo(catalog.data?.categories, it.category, it.subcategory);
           const soldOut = it.left === 0;
           return (
             <li key={it.id}>
-              <Card className={cn('flex h-full flex-col overflow-hidden', soldOut && 'opacity-70')}>
-                <ItemMedia item={it} />
-                <div className="flex flex-1 flex-col gap-1.5 p-3">
-                  <p className="line-clamp-2 text-sm font-semibold leading-snug text-navy">{it.title}</p>
-                  <p className="text-base font-extrabold text-navy">{formatMoney(it.price, trip.currency)}</p>
-                  <div className="flex flex-wrap gap-1">
-                    {it.left != null && <Badge tone={soldOut ? 'red' : it.left <= 2 ? 'amber' : 'teal'}>{soldOut ? 'Habis' : `Tersisa ${it.left}`}</Badge>}
-                    {cat.customsWarning && (
-                      <a href="/safety" title="Cek aturan bea cukai dan karantina">
-                        <Badge tone="amber">
-                          <ShieldAlert /> Bea cukai
-                        </Badge>
-                      </a>
-                    )}
+              <Card className={cn('flex h-full flex-col gap-3 p-3', soldOut && 'opacity-70')}>
+                <div className="flex gap-3">
+                  <ItemMedia item={it} />
+                  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+                    <p className="line-clamp-2 text-sm font-semibold leading-snug text-navy">{it.title}</p>
+                    <p className="num text-base font-extrabold text-navy">{formatMoney(it.price, trip.currency)}</p>
+                    <div className="flex flex-wrap gap-1">
+                      {it.left != null && <Badge tone={soldOut ? 'red' : it.left <= 2 ? 'amber' : 'teal'}>{soldOut ? 'Habis' : `Tersisa ${it.left}`}</Badge>}
+                      {cat.customsWarning && (
+                        <a href="/safety" title="Cek aturan bea cukai dan karantina">
+                          <Badge tone="amber">
+                            <ShieldAlert /> Bea cukai
+                          </Badge>
+                        </a>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    {cat.label} · dibeli di {COUNTRY_LABEL[it.boughtIn as Country] ?? it.boughtIn}
-                  </p>
-                  {!mine && accepting && (
-                    <Button size="sm" variant="accent" className="mt-auto w-full" disabled={soldOut} onClick={() => request(it)}>
-                      {soldOut ? 'Habis' : 'Request'}
-                    </Button>
-                  )}
                 </div>
+                <p className="text-xs text-slate-500">
+                  {cat.label} · dibeli di {COUNTRY_LABEL[it.boughtIn as Country] ?? it.boughtIn}
+                </p>
+                {!mine && accepting && (
+                  <Button size="sm" variant="accent" className="mt-auto h-10 w-full" disabled={soldOut} onClick={() => request(it)}>
+                    {soldOut ? 'Habis' : 'Request'}
+                  </Button>
+                )}
               </Card>
             </li>
           );
@@ -89,9 +92,9 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
 function ItemMedia({ item }: { item: Item }) {
   const [playing, setPlaying] = React.useState(false);
   if (playing && item.videoUrl)
-    return <video src={item.videoUrl} controls autoPlay playsInline className="aspect-square w-full bg-black object-contain" />;
+    return <video src={item.videoUrl} controls autoPlay playsInline className="aspect-square w-24 shrink-0 rounded-2xl bg-black object-contain" />;
   return (
-    <div className="relative aspect-square w-full bg-slate-100">
+    <div className="relative aspect-square w-24 shrink-0 overflow-hidden rounded-2xl bg-slate-100">
       {item.imageUrl ? (
         <img src={item.imageUrl} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (
@@ -103,7 +106,7 @@ function ItemMedia({ item }: { item: Item }) {
         <button
           type="button"
           onClick={() => setPlaying(true)}
-          className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-deep/80 px-2.5 py-1 text-xs font-semibold text-white"
+          className="absolute bottom-1.5 right-1.5 inline-flex items-center gap-1 rounded-full bg-deep/80 px-2 py-0.5 text-[11px] font-semibold text-white"
         >
           <PlayCircle className="h-4 w-4" /> Video
         </button>

@@ -229,3 +229,21 @@ export function Notice({ children, tone = 'info', className }: { children: React
     </div>
   );
 }
+
+/** Dates as icon rows in one card: icon tile, label (and countdown) left, value right. */
+export function FactRows({ rows, className }: { rows: { icon: React.ReactNode; label: string; value: string; sub?: string; highlight?: boolean }[]; className?: string }) {
+  return (
+    <dl className={cn('divide-y divide-border rounded-3xl bg-white px-4 shadow-card', className)}>
+      {rows.map((r) => (
+        <div key={r.label} className="flex items-center gap-3 py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 [&_svg]:h-[18px] [&_svg]:w-[18px]">{r.icon}</span>
+          <div className="min-w-0 flex-1">
+            <dt className="text-sm text-slate-600">{r.label}</dt>
+            {r.sub && <dd className={cn('text-xs', r.highlight ? 'font-semibold text-teal-700' : 'text-slate-500')}>{r.sub}</dd>}
+          </div>
+          <dd className="num shrink-0 text-sm font-bold text-navy">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
