@@ -62,7 +62,7 @@ function Home() {
         <h2 id="kind-title" className="text-xl font-semibold text-navy sm:text-3xl">
           Mau titip apa?
         </h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-[1.5fr_1fr]">
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[1.5fr_1fr]">
           <KindTile kind="bagasi" image="/images/luggage.webp" icon={<Plane className="text-teal-600" />} title="Jastip Bagasi" text="Titip lewat sisa bagasi. Bayar per kg, ditimbang saat serah terima." />
           <KindTile kind="barang" image="/images/shopping.webp" icon={<ShoppingBag className="text-teal-600" />} title="Jastip Barang" text="Pesan barang yang dibelikan penyedia selama perjalanan." />
         </div>
@@ -106,17 +106,19 @@ function Home() {
           Cara kerja
         </h2>
         <p className="mt-1 text-sm text-slate-500">Gratis untuk klien. Daftar cukup dengan link masuk saat request pertama.</p>
-        <ol className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+        <ol className="mt-5 divide-y divide-border overflow-hidden rounded-3xl bg-white shadow-card lg:grid lg:grid-cols-5 lg:divide-x lg:divide-y-0">
           {HOW_STEPS.map((st, i) => (
-            <li key={st.title} className="rise rounded-3xl bg-white p-4 shadow-card sm:p-5" style={{ ['--i' as string]: i }}>
+            <li key={st.title} className="rise flex items-start gap-3 p-4 sm:p-5 lg:flex-col lg:gap-0" style={{ ['--i' as string]: i }}>
               <span className="flex items-center gap-2">
                 <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
                   <st.icon className="h-[18px] w-[18px]" aria-hidden />
                 </span>
-                <span className="num text-xs font-bold text-slate-400">0{i + 1}</span>
+                <span className="num hidden text-xs font-bold text-slate-400 lg:inline">0{i + 1}</span>
               </span>
-              <h3 className="mt-3 text-base font-semibold text-navy">{st.title}</h3>
-              <p className="mt-0.5 text-sm leading-snug text-slate-600">{st.text}</p>
+              <span className="min-w-0 lg:mt-3 lg:block">
+                <h3 className="text-base font-semibold text-navy">{st.title}</h3>
+                <p className="mt-0.5 text-sm leading-snug text-slate-600">{st.text}</p>
+              </span>
             </li>
           ))}
         </ol>
@@ -188,15 +190,15 @@ function KindTile({ kind, image, icon, title, text }: { kind: 'bagasi' | 'barang
     <Link
       to="/explore"
       search={{ kind }}
-      className="group flex items-center gap-4 rounded-3xl bg-white p-2 shadow-card transition duration-200 ease-spring hover:shadow-lift active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+      className="group flex flex-col gap-3 rounded-3xl bg-white p-2 shadow-card sm:flex-row sm:items-center sm:gap-4 transition duration-200 ease-spring hover:shadow-lift active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
     >
-      <img src={image} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl object-cover sm:h-28 sm:w-28" />
-      <span className="min-w-0 flex-1 py-1 pr-2">
+      <img src={image} alt="" loading="lazy" className="h-24 w-full shrink-0 rounded-2xl object-cover sm:h-28 sm:w-28 sm:rounded-xl" />
+      <span className="min-w-0 flex-1 px-2 pb-2 sm:py-1 sm:pr-2">
         <span className="flex items-center gap-2 text-base font-semibold text-navy sm:text-lg">
           <span className="[&_svg]:h-5 [&_svg]:w-5">{icon}</span>
           {title}
         </span>
-        <span className="mt-0.5 block text-sm text-slate-500">{text}</span>
+        <span className="mt-0.5 hidden text-sm text-slate-500 sm:block">{text}</span>
         <span className="mt-1 inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700">
           Lihat trip <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
         </span>

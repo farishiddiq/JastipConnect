@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark } from 'lucide-react';
+import { Bookmark, Briefcase, PlaneTakeoff } from 'lucide-react';
 import { mySavedFn } from '@/backend/profile/functions';
 import { useSignIn } from '@/components/auth/SignIn';
 import { formatDate } from '@/components/layout/format';
 import { route } from '@/components/layout/AppLayout';
+import { RouteLine } from '@/components/listing/TripCard';
 import { ProviderLabels } from '@/components/profile/Labels';
 import { SaveButton } from '@/components/profile/SaveButton';
 import { Button } from '@/components/ui/button';
@@ -47,14 +48,25 @@ function SavedPage() {
               <Card className="flex items-start gap-3 p-4">
                 <Link to={route(`/t/${trip.code}`)} className="min-w-0 flex-1">
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{trip.kind === 'bagasi' ? 'Jastip Bagasi' : 'Jastip Barang'}</p>
-                  <p className="font-bold text-navy">{trip.title}</p>
-                  <p className="text-sm text-slate-600">
-                    {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)}
-                    {trip.kg ? ` · sisa ${trip.kg.left} kg` : ''}
-                  </p>
-                  {trip.status !== 'open' && <p className="mt-1 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
+                  <p className="mt-0.5 font-bold text-navy">{trip.title}</p>
+                  <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-2" />
+                  <dl className="mt-3 space-y-2 rounded-2xl bg-teal-50/60 p-3 text-sm">
+                    <div className="flex items-center gap-2.5">
+                      <PlaneTakeoff className="h-4 w-4 shrink-0 text-teal-700" aria-hidden />
+                      <dt className="flex-1 text-slate-600">Berangkat</dt>
+                      <dd className="num font-bold text-navy">{formatDate(trip.departureDate)}</dd>
+                    </div>
+                    {trip.kg && (
+                      <div className="flex items-center gap-2.5">
+                        <Briefcase className="h-4 w-4 shrink-0 text-teal-700" aria-hidden />
+                        <dt className="flex-1 text-slate-600">Sisa bagasi</dt>
+                        <dd className="num font-bold text-navy">{trip.kg.left} kg</dd>
+                      </div>
+                    )}
+                  </dl>
+                  {trip.status !== 'open' && <p className="mt-2 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
                   {provider && (
-                    <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                    <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                       {provider.name} <ProviderLabels provider={provider} />
                     </p>
                   )}

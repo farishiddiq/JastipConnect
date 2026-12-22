@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Briefcase, Clock, Plane, ShoppingBag, Star } from 'lucide-react';
+import { BadgeCheck, Briefcase, Clock, Plane, PlaneTakeoff, ShoppingBag, Star } from 'lucide-react';
 import type { ProviderCard, PublicTrip } from '@/backend/views';
 import { Avatar, TripBadges } from '@/components/listing/display';
 import { coverFor, formatDateShort, formatKg, formatMoney, KIND_LABEL } from '@/components/listing/format';
@@ -50,6 +50,32 @@ export function TripCard({ trip, provider, compact, showViews }: { trip: PublicT
       </>
     ) : (
       <span className="text-sm font-semibold">{trip.items.length} barang</span>
+    );
+  if (compact)
+    return (
+      <article className="group relative flex h-full w-full gap-3 rounded-3xl bg-white p-3 shadow-card transition-transform duration-200 ease-spring hover:-translate-y-0.5 has-[a:active]:scale-[0.985]">
+        <img src={coverFor(trip)} alt="" loading="lazy" className="h-[5.5rem] w-[5.5rem] shrink-0 self-center rounded-2xl bg-slate-100 object-cover" />
+        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <h3 className="line-clamp-1 text-sm font-semibold text-navy">
+            <Link to="/t/$code" params={{ code: trip.code }} className="after:absolute after:inset-0 focus-visible:outline-none">
+              {trip.title}
+            </Link>
+          </h3>
+          <RouteLine from={trip.origin.city} to={trip.destination.city} className="text-xs" />
+          <p className="num flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+            <span className="inline-flex items-center gap-1">
+              <PlaneTakeoff className="h-3 w-3 text-teal-600" aria-hidden /> Berangkat {formatDateShort(trip.departureDate)}
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-3 w-3 text-teal-600" aria-hidden /> Batas {formatDateShort(trip.deadline)}
+            </span>
+          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="whitespace-nowrap text-teal-700">{price}</p>
+            {trip.kg && <KgPill left={trip.kg.left} total={trip.totalKg} className="min-w-0 px-2 py-0.5 text-[11px] [&>span:nth-child(2)]:hidden" />}
+          </div>
+        </div>
+      </article>
     );
   return (
     <article className="group relative h-full w-full overflow-hidden rounded-3xl bg-white shadow-card transition-transform duration-200 ease-spring hover:-translate-y-0.5 has-[a:active]:scale-[0.985]">
@@ -124,7 +150,7 @@ export function TripCard({ trip, provider, compact, showViews }: { trip: PublicT
 /** `providers`, when given, is in the same order as `trips`. */
 export function TripGrid({ trips, providers, compact, className }: { trips: PublicTrip[]; providers?: ProviderCard[]; compact?: boolean; className?: string }) {
   return (
-    <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', compact && '!grid-cols-2 !gap-3 md:!grid-cols-3 lg:!grid-cols-4', className)}>
+    <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', compact && '!grid-cols-1 !gap-3 md:!grid-cols-2', className)}>
       {trips.map((t, i) => (
         <li key={t.id} className="rise flex" style={{ ['--i' as string]: i % 6 }}>
           <TripCard trip={t} provider={providers?.[i]} compact={compact} />

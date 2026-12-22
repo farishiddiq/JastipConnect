@@ -5,6 +5,7 @@ import { myOrdersFn } from '@/backend/orders/functions';
 import { myTripsFn } from '@/backend/trips/functions';
 import { PageHeader } from '@/components/listing/display';
 import { formatKg, formatMoney } from '@/components/listing/format';
+import { KgPill } from '@/components/listing/TripCard';
 import { SignedIn } from '@/components/listing/SignedIn';
 import { OrderStatusBadge } from '@/components/orders/parts';
 import { Button } from '@/components/ui/button';
@@ -49,7 +50,7 @@ function Dashboard() {
       <PageHeader
         title="Dasbor penyedia"
         actions={
-          <Button asChild>
+          <Button asChild variant="accent">
             <Link to="/trips/new">
               <PlusCircle /> Pasang trip
             </Link>
@@ -77,10 +78,10 @@ function Dashboard() {
             {open.map((t) => (
               <li key={t.id}>
                 <Link to="/trips/$id/sheet" params={{ id: t.id }} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card transition hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-                  <FileSpreadsheet className="h-5 w-5 shrink-0 text-teal-700" aria-hidden />
+                  <FileSpreadsheet className="h-6 w-6 shrink-0 text-teal-700" aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-navy">{t.title}</span>
-                    <span className="num text-xs text-slate-500">{t.kg ? `sisa ${formatKg(t.kg.left)}` : `${t.items.length} barang`}</span>
+                    {t.kg ? <KgPill left={t.kg.left} total={t.totalKg} className="mt-1 py-0.5" /> : <span className="num text-xs text-slate-500">{t.items.length} barang</span>}
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden />
                 </Link>
@@ -96,8 +97,8 @@ function Dashboard() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-card">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="num text-2xl font-bold text-navy">{value}</dd>
+      <dt className="text-sm text-slate-500">{label}</dt>
+      <dd className="num mt-1 text-3xl font-bold text-navy">{value}</dd>
     </div>
   );
 }
@@ -105,8 +106,8 @@ function Kpi({ label, value }: { label: string; value: string }) {
 function ActionList({ title, empty, rows }: { title: string; empty: string; rows: Row[] }) {
   return (
     <Card className="p-4">
-      <h3 className="flex items-center justify-between text-sm font-semibold text-navy">
-        {title} <span className="num rounded-full bg-slate-100 px-2 text-xs">{rows.length}</span>
+      <h3 className="flex items-center justify-between text-sm font-bold text-navy">
+        {title} <span className="num rounded-full bg-slate-100 px-2 py-0.5 text-xs">{rows.length}</span>
       </h3>
       {rows.length ? (
         <ul className="mt-2 divide-y divide-border">
