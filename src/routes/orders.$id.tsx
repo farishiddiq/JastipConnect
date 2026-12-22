@@ -147,7 +147,7 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
             </div>
           )}
 
-          <Card className="p-4 max-md:order-5 sm:p-5">
+          <Card className={cn('p-4 sm:p-5', party === 'provider' ? 'max-md:order-2' : 'max-md:order-5')}>
             <h2 className="text-lg font-bold text-navy">Detail request</h2>
             {mobile ? (
             <div className="mt-3 space-y-4 text-sm">
@@ -288,7 +288,7 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
         </div>
 
         <aside className="space-y-5 max-md:contents">
-          <div className="max-md:order-2">
+          <div className={party === 'provider' ? 'max-md:order-3' : 'max-md:order-2'}>
             <PaymentCard view={view} catalog={catalog} onChange={onChange} />
           </div>
           <div className="max-md:order-7 empty:hidden">

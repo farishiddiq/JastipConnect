@@ -284,7 +284,7 @@ function UserMenu({ dark }: { dark?: boolean }) {
           <span className="block text-xs font-medium text-slate-400">{user.mode === 'provider' ? 'Mode provider' : 'Mode klien'}</span>
         </DropdownMenuLabel>
         <div className="px-2 pb-2 sm:hidden">
-          <ModeToggle />
+          <ModeToggle className="[&>button]:flex-1" />
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => navigate({ to: '/profile' })}>

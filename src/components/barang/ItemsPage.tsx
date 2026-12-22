@@ -1,10 +1,12 @@
 import * as React from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, Check, Copy, ExternalLink, Layers, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { Camera, Check, Clock, Copy, ExternalLink, Layers, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { addItemsFn, myTripsFn, removeItemFn, shareClickedFn, updateItemFn } from '@/backend/trips/functions';
 import type { PublicTrip } from '@/backend/views';
 import { useSignIn } from '@/components/auth/SignIn';
+import { formatCountdown, formatDate } from '@/components/listing/format';
+import { RouteLine } from '@/components/listing/TripCard';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge, Card, Skeleton, Tabs } from '@/components/ui/misc';
@@ -62,10 +64,21 @@ export function ItemsPage({ tripId }: { tripId: string }) {
       <header className="space-y-1">
         <p className="text-sm font-semibold text-teal-700">Jastip Barang</p>
         <h1 className="text-2xl font-extrabold text-navy">{trip.title}</h1>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-500 max-md:hidden">
           {trip.origin.city} → {trip.destination.city} · batas pesan {trip.deadline}
         </p>
+        <RouteLine from={trip.origin.city} to={trip.destination.city} className="pt-1 md:hidden" />
       </header>
+      <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card md:hidden">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
+          <Clock className="h-[18px] w-[18px]" aria-hidden />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm text-slate-600">Batas pesan</p>
+          <p className="text-xs font-semibold text-teal-700">{formatCountdown(trip.deadline)}</p>
+        </div>
+        <p className="num text-sm font-bold text-navy">{formatDate(trip.deadline)}</p>
+      </div>
 
       <SharePanel trip={trip} />
       {trip.status === 'draft' && <Notice tone="amber">Trip masih draf. Barang baru terlihat oleh klien setelah trip dipublikasikan.</Notice>}

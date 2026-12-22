@@ -103,7 +103,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
   const blocked = trip.status !== 'open' ? `Trip ini ${TRIP_STATUS_LABEL[trip.status].toLowerCase()}.` : (trip.kg?.left ?? 0) <= 0 ? 'Bagasi sudah penuh.' : null;
   const cats = catalog.data?.categories ?? [];
 
-  const howCard = catalog.data && (
+  const howCard = catalog.data && !mine && (
     <Card className="p-4 max-md:order-6 md:hidden">
       <h2 className="mb-3 text-sm font-bold text-navy">Cara kerja</h2>
       <HowItWorks text={catalog.data.texts.how_it_works} className="gap-2.5 text-sm" />
@@ -233,12 +233,13 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
           <Card
             className={cn(
               'p-4 sm:p-5',
+              mine && 'max-md:order-6',
               !mine && trip.kind === 'bagasi' && 'max-md:fixed max-md:inset-x-0 max-md:bottom-[calc(4rem+env(safe-area-inset-bottom))] max-md:z-30 max-md:rounded-none max-md:border-t max-md:border-border max-md:py-3',
               !mine && trip.kind === 'barang' && 'max-md:hidden',
             )}
           >
             {trip.kind === 'bagasi' ? (
-              <p className="text-navy max-md:hidden">{price}</p>
+              <p className={cn('text-navy', !mine && 'max-md:hidden')}>{price}</p>
             ) : (
               <p className="font-semibold text-navy max-md:hidden">{trip.items.length} barang di trip ini</p>
             )}
