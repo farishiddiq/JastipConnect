@@ -1,13 +1,14 @@
 import * as React from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CreditCard, PackageCheck, Plane, PlusCircle, Scale, Search, ShoppingBag, Star } from 'lucide-react';
+import { ArrowRight, Clock, CreditCard, PackageCheck, Plane, PlaneTakeoff, PlusCircle, Scale, Search, ShoppingBag, Star } from 'lucide-react';
 import { myOrdersFn } from '@/backend/orders/functions';
 import { searchTripsFn } from '@/backend/trips/functions';
 import { EmptyState } from '@/components/listing/display';
-import { formatMoney } from '@/components/listing/format';
+import type { PublicTrip } from '@/backend/views';
+import { cityCode, formatDate, formatMoney, KIND_LABEL } from '@/components/listing/format';
 import { TripDemo } from '@/components/listing/TripDemo';
-import { TripGrid } from '@/components/listing/TripCard';
+import { KgPill, TripGrid } from '@/components/listing/TripCard';
 import { OrderStatusBadge } from '@/components/orders/parts';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/misc';
@@ -34,16 +35,16 @@ function Home() {
     <>
       {user && <ActiveOrders name={user.name.split(' ')[0] ?? ''} />}
       <section className="container pt-4 sm:pt-6">
-        <div className="relative overflow-hidden rounded-[2rem] bg-slate-100">
-          <div className="grid grid-cols-1 gap-2 px-5 pt-8 sm:px-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-10 lg:px-14">
+        <div className="relative overflow-hidden rounded-[2rem] bg-slate-100 max-md:overflow-visible max-md:rounded-none max-md:bg-transparent">
+          <div className="grid grid-cols-1 gap-2 px-5 pt-8 max-md:px-0 max-md:pt-2 sm:px-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-10 lg:px-14">
             <div className="min-w-0 lg:pb-14">
-              <h1 className="text-[2.3rem] font-bold leading-[1.06] text-navy sm:text-5xl lg:text-[3.3rem]">
+              <h1 className="max-md:text-[2rem] text-[2.3rem] font-bold leading-[1.06] text-navy sm:text-5xl lg:text-[3.3rem]">
                 Bawa{' '}
-                <Chip i={0} rot={-3} className="bg-teal-200 text-navy">
+                <Chip i={0} rot={-3} className="bg-teal-200 text-navy max-md:bg-teal-100 max-md:shadow-none">
                   rumah
                 </Chip>{' '}
                 lebih dekat, lewat{' '}
-                <Chip i={1} rot={2} className="bg-navy text-white">
+                <Chip i={1} rot={2} className="bg-navy text-white max-md:bg-teal-100 max-md:text-navy max-md:shadow-none">
                   bagasi
                 </Chip>{' '}
                 sesama diaspora.
@@ -51,9 +52,10 @@ function Home() {
               <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-slate-600 sm:mt-6 sm:text-lg">
                 Titip oleh-oleh lewat sisa bagasi traveler, atau pesan barang dari Saudi dan Indonesia. Kg tersisa selalu terlihat, semua order tercatat di satu tempat.
               </p>
+              {!user && <HeroTicket trip={list.find((t) => t.kind === 'bagasi') ?? list[0]} />}
               <HeroSearch />
             </div>
-            <TripDemo className="mx-auto w-full max-w-[460px] lg:mr-0" />
+            <TripDemo className="mx-auto w-full max-w-[460px] max-md:hidden lg:mr-0" />
           </div>
         </div>
       </section>
@@ -69,7 +71,7 @@ function Home() {
       </section>
 
       <section className="container pt-8 sm:pt-12" aria-labelledby="soon-title">
-        <div className="rounded-[2rem] bg-slate-100 p-4 sm:p-7">
+        <div className="rounded-[2rem] bg-slate-100 p-4 max-md:rounded-none max-md:bg-transparent max-md:p-0 sm:p-7">
           <div className="mb-4 flex items-end justify-between gap-4">
             <h2 id="soon-title" className="text-xl font-semibold text-navy sm:text-3xl">
               Segera berangkat
@@ -124,10 +126,16 @@ function Home() {
         </ol>
       </section>
 
+      <section className="container pt-8 md:hidden" aria-label="Contoh tampilan penyedia">
+        <div className="overflow-hidden rounded-[2rem] bg-slate-100 px-4 pt-6">
+          <TripDemo className="mx-auto w-full max-w-[460px]" />
+        </div>
+      </section>
+
       <section className="container py-14" aria-labelledby="cta-title">
-        <div className="grid gap-6 rounded-3xl bg-navy px-6 py-10 text-white sm:px-10 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
+        <div className="grid gap-6 rounded-3xl bg-navy px-6 py-10 max-md:py-8 text-white sm:px-10 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <h2 id="cta-title" className="text-3xl font-semibold leading-tight sm:text-4xl">
+            <h2 id="cta-title" className="text-3xl font-semibold leading-tight max-md:text-2xl sm:text-4xl">
               Pulang kampung dengan bagasi longgar?
             </h2>
             <p className="mt-3 max-w-xl text-white/75">Pasang trip gratis, bagikan linknya ke grup WhatsApp, dan terima request tanpa batas jumlah order.</p>
@@ -142,6 +150,40 @@ function Home() {
         </div>
       </section>
     </>
+  );
+}
+
+/** Phone only: the trip behind the hero as a small ticket, as in the 2.0 design. */
+function HeroTicket({ trip }: { trip?: PublicTrip }) {
+  if (!trip) return null;
+  return (
+    <Link to="/t/$code" params={{ code: trip.code }} className="mt-6 block rounded-3xl bg-white p-4 shadow-lift md:hidden">
+      <span className="flex items-center justify-between gap-2">
+        <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">{KIND_LABEL[trip.kind]}</span>
+        {trip.kg && <KgPill left={trip.kg.left} total={trip.totalKg} />}
+      </span>
+      <span className="mt-4 flex items-center gap-3 text-navy">
+        <span className="text-2xl font-extrabold">{cityCode(trip.origin.city)}</span>
+        <span className="flex flex-1 items-center" aria-hidden>
+          <span className="h-2 w-2 rounded-full bg-teal-500" />
+          <span className="h-0 flex-1 border-t-2 border-dotted border-slate-300" />
+          <span className="h-2 w-2 rounded-full bg-navy" />
+        </span>
+        <span className="text-2xl font-extrabold">{cityCode(trip.destination.city)}</span>
+      </span>
+      <span className="mt-0.5 flex justify-between text-xs text-slate-500">
+        <span>{trip.origin.city}</span>
+        <span>{trip.destination.city}</span>
+      </span>
+      <span className="num mt-3 flex flex-col gap-1.5 border-t border-border pt-3 text-xs text-slate-600">
+        <span className="flex items-center gap-2">
+          <PlaneTakeoff className="h-3.5 w-3.5 text-teal-600" aria-hidden /> Berangkat {formatDate(trip.departureDate)}
+        </span>
+        <span className="flex items-center gap-2">
+          <Clock className="h-3.5 w-3.5 text-teal-600" aria-hidden /> Batas {formatDate(trip.deadline)}
+        </span>
+      </span>
+    </Link>
   );
 }
 
