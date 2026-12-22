@@ -69,10 +69,13 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
                       </a>
                     )}
                   </div>
+                  <p className="text-xs text-slate-500 md:hidden">
+                    {cat.label} · dibeli di {COUNTRY_LABEL[it.boughtIn as Country] ?? it.boughtIn}
+                  </p>
                 </div>
                 </div>
                 <div className="flex flex-1 flex-col gap-1.5 p-3 pt-1.5 max-md:p-0">
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 max-md:hidden">
                     {cat.label} · dibeli di {COUNTRY_LABEL[it.boughtIn as Country] ?? it.boughtIn}
                   </p>
                   {!mine && accepting && (

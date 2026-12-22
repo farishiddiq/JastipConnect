@@ -161,7 +161,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
           )}
 
           {trip.kind === 'barang' && (
-            <div className="max-md:order-3">
+            <div className="max-md:order-7">
               <TripItems trip={trip} />
             </div>
           )}

@@ -165,7 +165,7 @@ function TripRow({ trip }: { trip: MyTrip }) {
         </p>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-4 max-md:border-t max-md:border-border max-md:pt-4 max-md:[&>*]:w-full max-md:[&>*]:px-2 max-md:[&>*:nth-child(-n+2)]:col-span-2 max-md:[&>*:nth-child(-n+2)]:px-4">
+      <div className="mt-4 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-4 max-md:border-t max-md:border-border max-md:pt-4 max-md:[&>*]:w-full max-md:[&>*]:px-2 max-md:[&>*:nth-child(-n+2)]:col-span-2 max-md:[&>*:nth-child(-n+2)]:px-4 max-md:[&>*:nth-child(n+3)]:border-0 max-md:[&>*:nth-child(n+3)]:bg-slate-100 max-md:[&>*:nth-child(n+3)]:shadow-none">
         {trip.status === 'draft' && !removed && (
           trip.kind === 'barang' && !trip.items.length ? (
             <Button asChild>

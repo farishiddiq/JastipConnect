@@ -67,15 +67,20 @@ function SavedPage() {
                     <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-2" />
                     <dl className="mt-3 space-y-2 rounded-2xl bg-teal-50/60 p-3 text-sm">
                       <div className="flex items-center gap-2.5">
-                        <PlaneTakeoff className="h-4 w-4 shrink-0 text-teal-700" aria-hidden />
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-800"><PlaneTakeoff className="h-4 w-4" aria-hidden /></span>
                         <dt className="flex-1 text-slate-600">Berangkat</dt>
                         <dd className="num font-bold text-navy">{formatDate(trip.departureDate)}</dd>
                       </div>
                       {trip.kg && (
                         <div className="flex items-center gap-2.5">
-                          <Briefcase className="h-4 w-4 shrink-0 text-teal-700" aria-hidden />
+                          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-800"><Briefcase className="h-4 w-4" aria-hidden /></span>
                           <dt className="flex-1 text-slate-600">Sisa bagasi</dt>
-                          <dd className="num font-bold text-navy">{trip.kg.left} kg</dd>
+                          <dd className="num flex items-center gap-2 font-bold text-navy">
+                            <span className="h-1.5 w-10 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+                              <span className="block h-full rounded-full bg-teal-500" style={{ width: `${trip.totalKg ? Math.max(6, Math.min(100, (trip.kg.left / trip.totalKg) * 100)) : 50}%` }} />
+                            </span>
+                            {trip.kg.left} kg
+                          </dd>
                         </div>
                       )}
                     </dl>
