@@ -1,25 +1,39 @@
 /**
- * Background jobs in the server process. Every minute: expire requests whose hold ran out and tell the buyers
- * (backlog 3.1, 4.8). Started once, when the database pool is first opened; never in tests.
+ * Background jobs. Every minute: expire requests whose hold ran out and tell the buyers (backlog 3.1, 4.8).
+ * On our own server a timer runs them, started once when the database pool is first opened (never in tests). Vercel
+ * runs nothing between requests, so there src/start.ts calls `runDueJobs` before a request is answered.
  */
 import { getDb } from './db/client';
+import { env } from './env';
 import { reportError } from './monitoring';
+
+const EVERY_MS = 60_000;
+
+async function runJobs() {
+  try {
+    const { expireStale } = await import('./orders/service');
+    const queued: (() => Promise<void>)[] = [];
+    await getDb().transaction((tx) => expireStale(tx, undefined, (fn) => queued.push(fn)));
+    for (const fn of queued) await fn().catch((e) => reportError(e, 'jobs.expire.mail'));
+  } catch (e) {
+    reportError(e, 'jobs.expire');
+  }
+}
 
 let started = false;
 
 export function startJobs() {
-  if (started || process.env.VITEST) return;
+  if (started || process.env.VITEST || env.vercel()) return;
   started = true;
-  const tick = async () => {
-    try {
-      const { expireStale } = await import('./orders/service');
-      const queued: (() => Promise<void>)[] = [];
-      await getDb().transaction((tx) => expireStale(tx, undefined, (fn) => queued.push(fn)));
-      for (const fn of queued) await fn().catch((e) => reportError(e, 'jobs.expire.mail'));
-    } catch (e) {
-      reportError(e, 'jobs.expire');
-    }
-  };
-  setInterval(tick, 60_000).unref();
-  void tick();
+  setInterval(runJobs, EVERY_MS).unref();
+  void runJobs();
+}
+
+let lastRun = 0;
+
+/** Runs the jobs if this instance has not in the last minute. Never throws: a request must not fail over them. */
+export async function runDueJobs(now = Date.now()) {
+  if (now - lastRun < EVERY_MS) return;
+  lastRun = now;
+  await runJobs();
 }

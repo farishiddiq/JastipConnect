@@ -49,3 +49,6 @@ Edit `src/backend/db/schema.ts`, then `npm run db:generate -- --name <what>` and
 
 `npm run build` produces a Node server in `.output/` (`npm start`). The live site runs without `DEMO_MODE`, over
 HTTPS only, with SMTP and Twilio configured; see `docs/deploy.md`.
+
+The test site at https://jastip-connect.vercel.app deploys from `main` through Vercel (`npm run vercel-build`); see
+"Test site on Vercel" in `docs/deploy.md`.

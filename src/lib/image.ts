@@ -4,13 +4,12 @@
  *
  * - Photos are redrawn on a canvas and saved as WebP (JPEG where the browser cannot write WebP), shrunk until
  *   they are under IMAGE_LIMIT. Redrawing also drops the camera's EXIF data (location).
- * - Videos are sent as they are, MP4 or WebM, up to VIDEO_LIMIT.
+ * - Videos are sent as they are, MP4 or WebM, up to VIDEO_MAX_BYTES.
  */
+import { VIDEO_MAX_BYTES, VIDEO_MAX_LABEL } from './domain/uploads';
 
 /** Matches IMAGE_MAX_BYTES in src/backend/input.ts, with a little room to spare. */
 const IMAGE_LIMIT = 390 * 1024;
-/** Matches VIDEO_MAX_BYTES in src/backend/input.ts. */
-const VIDEO_LIMIT = 4 * 1024 * 1024;
 
 /** Bytes a base64 data URL decodes to. */
 export const dataUrlBytes = (s: string) => Math.floor(((s.length - s.indexOf(',') - 1) * 3) / 4);
@@ -73,10 +72,10 @@ export async function fileToWebpDataUrl(file: File, maxSide = 1280): Promise<str
   }
 }
 
-/** Reads an item video (MP4 or WebM) as a data URL; refuses files over 4 MB. */
+/** Reads an item video (MP4 or WebM) as a data URL; refuses files over the limit. */
 export async function fileToVideoDataUrl(file: File): Promise<string> {
   if (!/^video\/(mp4|webm)$/.test(file.type)) throw new Error('Video harus MP4 atau WebM.');
-  if (file.size > VIDEO_LIMIT) throw new Error('Video maksimal 4 MB. Pilih klip yang lebih pendek.');
+  if (file.size > VIDEO_MAX_BYTES) throw new Error(`Video maksimal ${VIDEO_MAX_LABEL}. Pilih klip yang lebih pendek.`);
   return new Promise<string>((resolve, reject) => {
     const r = new FileReader();
     r.onload = () => resolve(String(r.result));

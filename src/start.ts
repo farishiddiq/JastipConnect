@@ -34,6 +34,12 @@ const securityHeaders = createMiddleware().server(async ({ next }) => {
   return result;
 });
 
+/** Vercel runs nothing between requests, so due jobs run just before one is answered (src/backend/jobs.ts). */
+const jobs = createMiddleware().server(async ({ next }) => {
+  if (process.env.VERCEL === '1') await (await import('./backend/jobs')).runDueJobs();
+  return next();
+});
+
 const csrf = createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === 'serverFn' });
 
 const errors = createMiddleware({ type: 'function' }).server(async ({ next }) => {
@@ -51,6 +57,6 @@ const errors = createMiddleware({ type: 'function' }).server(async ({ next }) =>
 });
 
 export const startInstance = createStart(() => ({
-  requestMiddleware: [securityHeaders, csrf],
+  requestMiddleware: [securityHeaders, csrf, jobs],
   functionMiddleware: [errors],
 }));
