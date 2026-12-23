@@ -34,10 +34,12 @@ const FOOTER_PAGES = ['/', '/harga', '/safety', '/syarat', '/privasi', '/profile
 
 /**
  * Phones only (2.0 design): the footer shows on the landing, info, profile and admin pages; pages with one task (an
- * order, a trip being edited, a Bagasi trip with its request bar, admin) go without the tab bar.
+ * order, a trip being edited, a Bagasi trip with its request bar, admin) go without the tab bar. Everything the
+ * desktop header and footer link to stays reachable: guests get the footer everywhere, members have the links in the
+ * account menu.
  */
 export function usePhoneChrome() {
-  const { user } = useMe();
+  const { user, loading } = useMe();
   const path = useRouterState({ select: (s) => s.location.pathname.replace(/(.)\/$/, '$1') });
   const bareTrip = useRouterState({
     select: (s) => {
@@ -46,7 +48,7 @@ export function usePhoneChrome() {
     },
   });
   const task = /^\/orders\/./.test(path) || /^\/trips\/./.test(path) || path === '/admin' || bareTrip;
-  return { tabBar: !task || (path === '/trips/new' && !user), footer: FOOTER_PAGES.includes(path) };
+  return { tabBar: !task || (path === '/trips/new' && !user), footer: FOOTER_PAGES.includes(path) || (!user && !loading), bar: bareTrip };
 }
 
 /** The app shell, ported from the demo header: Klien/Provider switch, bell, account menu; footer links (1.3, 2.5). */
@@ -62,7 +64,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer className={chrome.footer ? undefined : 'max-md:hidden'} />
+      <Footer className={cn(!chrome.footer && 'max-md:hidden', chrome.bar && 'max-md:pb-24')} />
       {chrome.tabBar && <TabBar />}
     </div>
   );
@@ -267,8 +269,17 @@ function NotificationBell({ dark }: { dark?: boolean }) {
   );
 }
 
+/** The footer links, for the account menu on phones. */
+const INFO_LINKS = [
+  { to: '/safety', label: 'Panduan aman' },
+  { to: '/harga', label: 'Harga' },
+  { to: '/syarat', label: 'Syarat' },
+  { to: '/privasi', label: 'Privasi' },
+] as const;
+
 function UserMenu({ dark }: { dark?: boolean }) {
   const { user } = useMe();
+  const catalog = useQuery({ queryKey: ['catalog'], queryFn: () => catalogFn() });
   const signIn = useSignIn();
   const refresh = useRefreshAll();
   const router = useRouter();
@@ -298,7 +309,7 @@ function UserMenu({ dark }: { dark?: boolean }) {
           <span className={cn('hidden max-w-[120px] truncate text-sm font-semibold xl:block', dark ? 'text-white' : 'text-navy')}>{user.name.split(' ')[0]}</span>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="max-md:max-h-[calc(100dvh-5rem)] max-md:overflow-y-auto">
         <DropdownMenuLabel className="normal-case tracking-normal">
           <span className="block text-sm font-bold text-navy">{user.name}</span>
           <span className="block text-xs font-medium text-slate-400">{user.mode === 'provider' ? 'Mode provider' : 'Mode klien'}</span>
@@ -324,11 +335,24 @@ function UserMenu({ dark }: { dark?: boolean }) {
         <DropdownMenuItem onSelect={() => navigate({ to: '/saved' })}>
           <Bookmark /> Tersimpan
         </DropdownMenuItem>
+        <DropdownMenuItem className="md:hidden" onSelect={() => navigate({ to: '/explore' })}>
+          <Compass /> Jelajahi trip
+        </DropdownMenuItem>
         {user.role === 'admin' && (
           <DropdownMenuItem onSelect={() => navigate({ to: '/admin', search: { tab: 'reports' } })}>
             <ShieldCheck /> Admin
           </DropdownMenuItem>
         )}
+        <div className="md:hidden">
+          <DropdownMenuSeparator />
+          <div className="grid grid-cols-2">
+            {INFO_LINKS.filter((l) => l.to !== '/harga' || catalog.data?.paidPlansEnabled).map((l) => (
+              <DropdownMenuItem key={l.to} className="text-slate-600" onSelect={() => navigate({ to: l.to })}>
+                {l.label}
+              </DropdownMenuItem>
+            ))}
+          </div>
+        </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={signOut}>
           <LogOut /> Keluar
@@ -377,6 +401,9 @@ function Footer({ className }: { className?: string }) {
       <div className="container flex flex-col gap-5 py-8 max-md:py-6 sm:flex-row sm:items-center sm:justify-between">
         <Logo />
         <nav aria-label="Tautan footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+          <Link className="hover:text-teal-700 md:hidden" to="/explore">
+            Jelajahi
+          </Link>
           <Link className="hover:text-teal-700" to="/syarat">
             Syarat
           </Link>

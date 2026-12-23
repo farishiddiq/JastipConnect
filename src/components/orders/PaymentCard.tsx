@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Copy, ImagePlus, Wallet } from 'lucide-react';
+import { ChevronDown, Copy, ImagePlus, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { setAmountDueFn, setPaidFn, submitPaymentProofFn } from '@/backend/orders/functions';
 import type { OrderView } from '@/backend/views';
@@ -71,6 +71,7 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
 function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: Catalog; onChange: () => void }) {
   const { order, paymentDetails: pd } = view;
   const paid = order.paymentStatus === 'paid';
+  const [showBank, setShowBank] = React.useState(false);
   const [image, setImage] = React.useState<string | null>(null);
   const [note, setNote] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -94,10 +95,18 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
     }
   }
 
+  // Phones: once paid, the account details fold behind a button.
+  const folded = paid && !showBank;
   return (
-    <div className={cn('mt-4 space-y-4', paid && 'max-md:space-y-0', paid && !order.paymentProofUrl && !order.paymentNote && 'max-md:hidden')}>
+    <>
+      {paid && (
+        <button type="button" className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-teal-700 md:hidden" aria-expanded={showBank} onClick={() => setShowBank(!showBank)}>
+          Rekening penyedia <ChevronDown className={cn('h-4 w-4', showBank && 'rotate-180')} aria-hidden />
+        </button>
+      )}
+    <div className={cn('mt-4 space-y-4', folded && 'max-md:space-y-0', folded && !order.paymentProofUrl && !order.paymentNote && 'max-md:hidden')}>
       {pd ? (
-        <div className={cn('rounded-2xl bg-slate-100 p-4', paid && 'max-md:hidden')}>
+        <div className={cn('rounded-2xl bg-slate-100 p-4', folded && 'max-md:hidden')}>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rekening penyedia</p>
           <p className="mt-1 font-semibold text-navy">{pd.bankName}</p>
           <p className="text-sm text-slate-700">a.n. {pd.accountName}</p>
@@ -114,7 +123,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
           </p>
         </div>
       ) : null}
-      <p className={cn('rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 max-md:font-normal md:ring-1 md:ring-amber-200', paid && 'max-md:hidden')}>{catalog.texts.payment_note_buyer}</p>
+      <p className={cn('rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 max-md:font-normal md:ring-1 md:ring-amber-200', folded && 'max-md:hidden')}>{catalog.texts.payment_note_buyer}</p>
       {order.paymentProofUrl || order.paymentNote ? (
         <div className="text-sm">
           <p className="font-semibold text-navy">Bukti yang Anda kirim</p>
@@ -159,6 +168,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
         </form>
       )}
     </div>
+    </>
   );
 }
 
