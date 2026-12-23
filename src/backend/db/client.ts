@@ -1,12 +1,17 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
+import { env } from '../env';
 import * as schema from './schema';
+import { databaseUrl } from './url';
 
 /** Lazily created so importing this module never needs DATABASE_URL (e.g. at build time). */
 function connect(max: number) {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
-  return drizzle(postgres(url, { max, onnotice: () => {} }), { schema });
+  // On Vercel instances come and go, so idle connections are given back. Its databases sit behind a pooler, where
+  // prepared statements are not always available.
+  const hosted = env.vercel() ? { idle_timeout: 20, prepare: false } : {};
+  return drizzle(postgres(databaseUrl(url), { max, onnotice: () => {}, ...hosted }), { schema });
 }
 
 let instance: ReturnType<typeof connect> | undefined;

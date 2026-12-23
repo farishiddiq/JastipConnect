@@ -12,6 +12,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Badge, Card, Skeleton, Tabs } from '@/components/ui/misc';
 import { useMe } from '@/hooks/useMe';
 import type { Category } from '@/lib/domain/categories';
+import { VIDEO_MAX_LABEL } from '@/lib/domain/uploads';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { categoryInfo, COUNTRY_LABEL, formatMoney, Notice, PlainText, useCatalog, type Country } from './common';
 import { draftErrors, draftToInput, emptyDraft, ItemFields, useScrollToError, type DraftErrors, type ItemDraft } from './ItemFields';
@@ -258,7 +259,7 @@ function BulkItems({ trip, categories, country }: { trip: PublicTrip; categories
             onChange={(image) => update(r.key, { image })}
             label="Foto"
             error={errors[r.key]?.image}
-            hint="Video opsional, MP4 atau WebM, maks. 4 MB."
+            hint={`Video opsional, MP4 atau WebM, maks. ${VIDEO_MAX_LABEL}.`}
             video={{ value: r.video, onChange: (video) => update(r.key, { video }) }}
           />
           <ItemFields draft={r} set={(p) => update(r.key, p)} categories={categories} currency={trip.currency} errors={errors[r.key] ?? {}} idPrefix={`bulk-${r.key}`} />

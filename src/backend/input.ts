@@ -3,6 +3,7 @@
  * function declares a zod schema built from these; nothing from the browser is trusted beyond it.
  */
 import { z } from 'zod';
+import { VIDEO_MAX_BYTES } from '@/lib/domain/uploads';
 
 export const id = z.uuid();
 /** Trimmed text with a length cap; "" is rejected. */
@@ -50,8 +51,6 @@ export const country = z.enum(['SA', 'ID', 'AU']);
 
 /** Largest picture accepted. The browser shrinks pictures to WebP well under this (src/lib/image.ts). */
 export const IMAGE_MAX_BYTES = 400 * 1024;
-/** Largest item video accepted. */
-export const VIDEO_MAX_BYTES = 4 * 1024 * 1024;
 
 const decodedSize = (s: string) => ((s.length - s.indexOf(',') - 1) * 3) / 4;
 /** A picture as a data URL: PNG, JPEG or WebP only (never SVG, which can carry script). */

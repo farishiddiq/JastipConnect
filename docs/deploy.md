@@ -142,3 +142,23 @@ and on `/syarat` that alerts the same address.
 2. Deploy to the test site, click through both Day 0 flows.
 3. Deploy live: build, migrate, restart the service, open the site over HTTPS, request a magic link to yourself.
 4. The live site shows no "Akun demo" in the footer and `/dev/outbox` answers "not found".
+
+## Test site on Vercel
+
+https://jastip-connect.vercel.app deploys every push to `main`. `vercel.json` runs `npm run vercel-build`, which builds
+with nitro's Vercel preset, applies the migrations and, if the database has no users and `DEMO_MODE` is `true`, loads
+the demo data. It never reseeds a database that has users. Preview deployments only build; they do not migrate.
+
+Set up once, in the Vercel project:
+
+1. Storage → create a Neon Postgres database in Singapore (the app runs in `sin1`) and connect it to **Production**.
+   This sets `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Keep it out of Preview, so branches never touch this data.
+2. Settings → Environment Variables, Production: `DEMO_MODE` = `true`. `APP_URL` is only needed for a custom domain.
+3. Redeploy.
+
+Anyone can sign in to the demo accounts there, so never put real data on it. Differences from our own server:
+
+- No timer between requests: expired requests are closed when the next visitor arrives (src/backend/jobs.ts), so the
+  buyer's notice can be late. Kg left is always right.
+- Item videos are capped at 2.5 MB, because Vercel refuses requests over 4.5 MB (src/lib/domain/uploads.ts).
+- `ALERT_EMAIL` is best effort: an instance may be paused before the email goes out. Read errors in Vercel's logs.
