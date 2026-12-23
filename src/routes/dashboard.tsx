@@ -1,7 +1,7 @@
 import type * as React from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, ChevronRight, PlusCircle } from 'lucide-react';
+import { ArrowRight, ChartColumn, CheckCircle2, ChevronRight, PlusCircle } from 'lucide-react';
 import { myOrdersFn } from '@/backend/orders/functions';
 import { myTripsFn } from '@/backend/trips/functions';
 import { EmptyState, PageHeader } from '@/components/listing/display';
@@ -9,8 +9,9 @@ import { formatDateShort, formatKg } from '@/components/listing/format';
 import { SignedIn } from '@/components/listing/SignedIn';
 import { OrderCard } from '@/components/orders/OrderCard';
 import { byTask } from '@/components/orders/task';
+import { usePlan } from '@/components/plans/PlanStrip';
 import { Button } from '@/components/ui/button';
-import { Card, Skeleton } from '@/components/ui/misc';
+import { Badge, Card, Skeleton } from '@/components/ui/misc';
 import { isOpen } from '@/lib/domain/orders';
 
 /**
@@ -27,10 +28,13 @@ export const Route = createFileRoute('/dashboard')({
 });
 
 const SHOWN = 8;
+const ROW =
+  'group flex min-h-12 items-center gap-3 px-4 text-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500';
 
 function Dashboard() {
   const orders = useQuery({ queryKey: ['orders', 'provider'], queryFn: () => myOrdersFn({ data: { as: 'provider' } }), refetchInterval: 30_000 });
   const trips = useQuery({ queryKey: ['trips', 'mine'], queryFn: () => myTripsFn() });
+  const plan = usePlan().data;
   if (orders.isLoading || trips.isLoading)
     return (
       <div className="container py-8">
@@ -116,6 +120,14 @@ function Dashboard() {
               <NumberRow label="Menunggu klien" value={waiting.length} show="open" />
               <NumberRow label="Belum dibayar" value={unpaid} show="open" />
               <NumberRow label="Order selesai" value={delivered} show="all" />
+              {plan?.enabled && (
+                <Link to="/statistik" className={ROW}>
+                  <ChartColumn className="h-[18px] w-[18px] text-teal-700" aria-hidden />
+                  <span className="flex-1 font-semibold text-navy">Statistik</span>
+                  {!plan.proUntil && <Badge>Pro</Badge>}
+                  <ChevronRight className="h-4 w-4 text-slate-400 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                </Link>
+              )}
             </Card>
           </section>
         </div>
@@ -137,7 +149,7 @@ function NumberRow({ label, value, show }: { label: string; value: number; show:
     <Link
       to="/orders"
       search={{ as: 'provider', show: show === 'all' ? 'all' : undefined }}
-      className="group flex min-h-12 items-center gap-3 px-4 text-sm transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500"
+      className={ROW}
     >
       <span className="flex-1 text-slate-600">{label}</span>
       <span className="num text-lg font-bold text-navy">{value}</span>

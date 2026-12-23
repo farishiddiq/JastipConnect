@@ -17,4 +17,5 @@
 | Order sheet | A provider's table of every order on one trip. |
 | Texts | Wording the product owner edits (terms, safety guide, warnings), versioned. |
 | Settings | Numbers the product owner edits (hold hours, limits, categories). |
+| Statistics | Numbers on a provider's own trips and orders at `/statistik`, for Jastiper Pro. Views are counted without who viewed; the provider's own visits do not count. |
 | Test site | The same app with `DEMO_MODE=true`: demo accounts, seed, reset, outbox. |

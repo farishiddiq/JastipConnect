@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Link } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, CreditCard, FlaskConical, Landmark, Loader2, QrCode } from 'lucide-react';
 import { myPlanFn, purchasePlanFn } from '@/backend/plans/functions';
@@ -98,9 +99,18 @@ export function CheckoutDialog({ kind, tripId, onClose }: { kind: PlanKind; trip
         )}
         <DialogFooter>
           {buy.data ? (
-            <Button variant="accent" onClick={onClose}>
-              Selesai
-            </Button>
+            <>
+              {kind === 'pro' && (
+                <Button asChild variant="outline">
+                  <Link to="/statistik" onClick={onClose}>
+                    Lihat statistik
+                  </Link>
+                </Button>
+              )}
+              <Button variant="accent" onClick={onClose}>
+                Selesai
+              </Button>
+            </>
           ) : (
             <>
               <Button variant="outline" onClick={onClose} disabled={buy.isPending}>

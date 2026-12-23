@@ -86,6 +86,7 @@ leads, revenue dashboard, trust score, providers rating clients UI, saved listin
   report, `/admin`: reports, remove listing, block user (signed out at once, cannot sign in or post), ticket reviews,
   leads, revenue, usage numbers (per day, per trip, providers with a first and second trip).
 - Paid plans (`paidPlansEnabled`): pricing page, simulated checkout writing `purchases`, boost, slots, Pro, Promoted.
+  Pro includes `/statistik` (`src/backend/plans/stats.ts`): views, requests, answers and payments of the own trips.
 - Saved listings, trust score, "New" label (fewer than 3 completed orders), "Phone verified" label.
 - Full demo seed port (`src/data/seed.ts` at commit `9482a4b` → `src/backend/db/seed.ts`), `.env.example`, `docs/deploy.md`
   (VPS like Ioudora, HTTPS only, SPF/DKIM, Twilio, ALERT_EMAIL), access tests for every server function C adds.

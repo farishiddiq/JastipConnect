@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export const usePlan = () => useQuery({ queryKey: ['my-plan', null], queryFn: () => myPlanFn({ data: {} }) });
 
 /**
- * A provider's plan in one line, with the way to the pricing page. Amber when the next trip needs a slot or Pro. Renders
+ * A provider's plan in one line, with the way to the pricing page, or to the statistics with Pro. Amber when the next trip needs a slot or Pro. Renders
  * nothing while the `paidPlansEnabled` setting is off.
  */
 export function PlanStrip({ className }: { className?: string }) {
@@ -22,7 +22,7 @@ export function PlanStrip({ className }: { className?: string }) {
       : [`${Math.min(p.openFreeTrips, p.freeActiveTrips)} dari ${p.freeActiveTrips} trip gratis terpakai`, p.credits > 0 && `${p.credits} slot`].filter(Boolean).join(' · ');
   return (
     <Link
-      to="/harga"
+      to={p.proUntil ? '/statistik' : '/harga'}
       className={cn(
         'group flex min-h-14 items-center gap-3 rounded-2xl px-4 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
         full ? 'bg-warn-50 text-warn-700' : 'bg-white text-slate-600 shadow-card',
@@ -38,7 +38,7 @@ export function PlanStrip({ className }: { className?: string }) {
         </span>
       </span>
       <span className="inline-flex shrink-0 items-center gap-1 font-semibold text-teal-700">
-        Lihat paket <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+        {p.proUntil ? 'Lihat statistik' : 'Lihat paket'} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
     </Link>
   );

@@ -62,7 +62,7 @@ export const PLANS: Record<PlanKind, PlanMeta> = {
     unit: 'per bulan',
     days: 30,
     summary: 'Trip aktif tanpa batas untuk jastiper rutin.',
-    perks: ['Trip aktif tanpa batas', 'Badge Pro di profil dan trip', 'Statistik listing dan order'],
+    perks: ['Trip aktif tanpa batas', 'Badge Pro di profil dan trip', 'Statistik: dilihat, request, dan pembayaran'],
   },
   promoted: {
     kind: 'promoted',

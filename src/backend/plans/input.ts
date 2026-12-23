@@ -9,3 +9,7 @@ export const purchaseInput = z.object({
 });
 
 export const leadInput = z.object({ company: str(120), contactName: str(80), contact: str(120), message: optStr(1500) });
+
+/** Days counted back from today. Whole weeks at 84, so every weekly bar covers seven days. */
+export const STATS_PERIODS = [7, 30, 84] as const;
+export const statsInput = z.object({ days: z.literal(STATS_PERIODS) });
