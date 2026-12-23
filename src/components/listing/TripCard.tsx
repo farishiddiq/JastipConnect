@@ -3,7 +3,11 @@ import { BadgeCheck, Briefcase, Clock, Navigation, Plane, ShoppingBag, Star } fr
 import type { ProviderCard, PublicTrip } from '@/backend/views';
 import { Avatar, TripBadges } from '@/components/listing/display';
 import { cityCode, coverFor, formatDateShort, formatKg, formatMoney, KIND_LABEL } from '@/components/listing/format';
+import { SaveButton } from '@/components/profile/SaveButton';
 import { cn } from '@/lib/utils';
+
+/** `savable` puts the heart button on the cover. */
+type TripCardProps = { trip: PublicTrip; provider?: ProviderCard; compact?: boolean; showViews?: boolean; savable?: boolean };
 
 /** Dot, thin line, dot. */
 export function RouteDots() {
@@ -42,7 +46,7 @@ export function KgPill({ left, total, className }: { left: number; total?: numbe
 }
 
 /** Mobile card: cover with date and kind chips, route, deadline, kg left, provider and price. The card links to /t/<code>, its provider row to /p/<id>. */
-function TripCardMobile({ trip, provider, compact, showViews }: { trip: PublicTrip; provider?: ProviderCard; compact?: boolean; showViews?: boolean }) {
+function TripCardMobile({ trip, provider, compact, showViews, savable }: TripCardProps) {
   const cheapest = trip.items.length ? Math.min(...trip.items.map((i) => i.price)) : null;
   const price =
     trip.kind === 'bagasi' ? (
@@ -96,6 +100,7 @@ function TripCardMobile({ trip, provider, compact, showViews }: { trip: PublicTr
           {trip.kind === 'bagasi' ? <Plane className="h-3 w-3 text-teal-600" aria-hidden /> : <ShoppingBag className="h-3 w-3 text-teal-600" aria-hidden />}
           {KIND_LABEL[trip.kind]}
         </span>
+        {savable && <SaveButton tripId={trip.id} className="absolute right-3 top-3 z-10" />}
       </div>
       <div className={cn('flex flex-col', compact ? 'gap-2 p-3' : 'gap-2.5 p-4')}>
         <TripBadges featured={!!trip.featuredUntil} ticketVerified={trip.ticketVerified} />
@@ -153,7 +158,7 @@ function TripCardMobile({ trip, provider, compact, showViews }: { trip: PublicTr
 }
 
 /** Desktop card (unchanged boarding pass). */
-function TripCardDesktop({ trip, provider, compact, showViews }: { trip: PublicTrip; provider?: ProviderCard; compact?: boolean; showViews?: boolean }) {
+function TripCardDesktop({ trip, provider, compact, showViews, savable }: TripCardProps) {
   const from = cityCode(trip.origin.city);
   const to = cityCode(trip.destination.city);
   const cheapest = trip.items.length ? Math.min(...trip.items.map((i) => i.price)) : null;
@@ -170,6 +175,7 @@ function TripCardDesktop({ trip, provider, compact, showViews }: { trip: PublicT
             {trip.kind === 'bagasi' ? <Plane className="h-3 w-3 text-teal-600" aria-hidden /> : <ShoppingBag className="h-3 w-3 text-teal-600" aria-hidden />}
             {KIND_LABEL[trip.kind]}
           </span>
+          {savable && <SaveButton tripId={trip.id} className="absolute right-3 top-3 z-10" />}
         </div>
         <div className={cn('flex-1', compact ? 'px-1 pb-3 pt-2.5' : 'px-1 pb-4 pt-3.5')}>
           <TripBadges featured={!!trip.featuredUntil} ticketVerified={trip.ticketVerified} className="mb-1.5" />
@@ -248,7 +254,7 @@ function TripCardDesktop({ trip, provider, compact, showViews }: { trip: PublicT
 }
 
 /** Phone shows the redesigned card, md and up keeps the boarding pass. */
-export function TripCard(props: { trip: PublicTrip; provider?: ProviderCard; compact?: boolean; showViews?: boolean }) {
+export function TripCard(props: TripCardProps) {
   return (
     <>
       <TripCardMobile {...props} />
@@ -258,12 +264,12 @@ export function TripCard(props: { trip: PublicTrip; provider?: ProviderCard; com
 }
 
 /** `providers`, when given, is in the same order as `trips`. */
-export function TripGrid({ trips, providers, compact, className }: { trips: PublicTrip[]; providers?: ProviderCard[]; compact?: boolean; className?: string }) {
+export function TripGrid({ trips, providers, compact, savable, className }: { trips: PublicTrip[]; providers?: ProviderCard[]; compact?: boolean; savable?: boolean; className?: string }) {
   return (
     <ul className={cn('grid gap-4 sm:grid-cols-2 lg:grid-cols-3', compact && '!grid-cols-1 !gap-3 md:!grid-cols-3 lg:!grid-cols-4', className)}>
       {trips.map((t, i) => (
         <li key={t.id} className="rise flex" style={{ ['--i' as string]: i % 6 }}>
-          <TripCard trip={t} provider={providers?.[i]} compact={compact} />
+          <TripCard trip={t} provider={providers?.[i]} compact={compact} savable={savable} />
         </li>
       ))}
     </ul>

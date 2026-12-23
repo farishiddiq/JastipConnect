@@ -11,6 +11,7 @@ import { LuggageMeter } from '@/components/listing/LuggageMeter';
 import { RouteLine } from '@/components/listing/TripCard';
 import { ShareTripButton } from '@/components/listing/ShareTrip';
 import { useCatalog, type Catalog } from '@/components/listing/useCatalog';
+import { SaveButton } from '@/components/profile/SaveButton';
 import { ReportButton } from '@/components/report/ReportDialog';
 import { Button } from '@/components/ui/button';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
@@ -127,6 +128,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
         <div className="min-w-0 space-y-6 max-md:contents max-md:space-y-0">
           <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-slate-100 max-md:order-[0] max-md:-mx-4 max-md:aspect-[4/3] max-md:rounded-none sm:aspect-[21/9] sm:rounded-3xl">
             <img src={coverFor(trip)} alt="" className="h-full w-full object-cover" />
+            {trip.status !== 'draft' && <SaveButton tripId={trip.id} className="absolute right-3 top-3 h-11 w-11 sm:right-4 sm:top-4" />}
           </div>
           <header className="space-y-2 max-md:order-1">
             <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
