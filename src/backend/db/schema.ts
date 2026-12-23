@@ -301,6 +301,10 @@ export const orders = pgTable(
     boughtAt: ts('bought_at'),
     /** Money, recorded only (backlog 4.1). */
     currency: currencyEnum('currency').notNull(),
+    /** Bagasi: the price per kg when the buyer asked. A later price change on the trip is for new requests only. */
+    pricePerKg: money('price_per_kg'),
+    /** The trip's deadline when the buyer asked: moving it earlier does not take away free cancellation (4.8). */
+    agreedDeadline: date('agreed_deadline').notNull(),
     itemPrice: money('item_price'),
     fee: money('fee'),
     amountDue: money('amount_due'),

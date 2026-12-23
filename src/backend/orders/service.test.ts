@@ -67,7 +67,7 @@ describe('Bagasi: kg left with holds (3.1)', () => {
     const r = (await bagasiRequest(buyer, trip.id, 10)) as { orderId: string };
     await db.update(orders).set({ holdExpiresAt: new Date(Date.now() - 1000) }).where(eq(orders.id, r.orderId));
     expect((await svc.kgLeftForTrip(db, trip)).left).toBe(20);
-    expect(await svc.expireStale(db)).toBeGreaterThanOrEqual(1);
+    expect(await svc.expireStale(db, undefined, () => {})).toBeGreaterThanOrEqual(1);
     const [o] = await db.select().from(orders).where(eq(orders.id, r.orderId));
     expect(o.status).toBe('expired');
     expect((await act(provider, (ctx) => svc.accept(ctx, { orderId: r.orderId }))).ok).toBe(false);

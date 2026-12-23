@@ -360,6 +360,8 @@ export async function resetAndSeed(db: Db) {
         handoverAt: spec.kind === 'bagasi' && o.h !== undefined ? at(o.h) : null,
         boughtAt: spec.kind === 'barang' && o.h !== undefined ? at(o.h) : null,
         currency: spec.currency,
+        pricePerKg: spec.kind === 'bagasi' ? spec.price! : null,
+        agreedDeadline: day(spec.deadline),
         itemPrice,
         fee: spec.kind === 'barang' && accepted ? (o.fee ?? 0) : null,
         amountDue,

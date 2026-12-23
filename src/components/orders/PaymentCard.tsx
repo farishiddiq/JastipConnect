@@ -28,7 +28,7 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
   // Nothing to say about money: the provider answers first (the request shows the estimate), or the order stopped unpaid.
   if (closed && !paid && !order.paymentProofUrl && !order.paymentNote && !(party === 'buyer' && order.status === 'requested')) return null;
   const paidAt = view.events.filter((e) => e.type === 'paid').at(-1)?.at;
-  const byWeight = order.kind === 'bagasi' && order.actualKg != null && trip.pricePerKg != null && Math.abs(order.actualKg * trip.pricePerKg - (order.amountDue ?? 0)) < 0.01;
+  const byWeight = order.kind === 'bagasi' && order.actualKg != null && order.pricePerKg != null && Math.abs(order.actualKg * order.pricePerKg - (order.amountDue ?? 0)) < 0.01;
   return (
     <Card className="p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -43,7 +43,7 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
           </p>
           {paid && <p className="text-[13px] text-slate-500">Dibayar lunas{paidAt ? ` ${formatDateTime(paidAt)}` : ''}.</p>}
           <p className={cn('text-[13px] text-slate-500', paid && 'hidden')}>
-            {byWeight && `Dari berat aktual ${formatKg(order.actualKg)} × ${formatMoney(trip.pricePerKg, order.currency)}. `}
+            {byWeight && `Dari berat aktual ${formatKg(order.actualKg)} × ${formatMoney(order.pricePerKg, order.currency)}. `}
             {order.status === 'requested'
               ? 'Perkiraan. Tagihan final setelah penyedia menerima.'
               : closed

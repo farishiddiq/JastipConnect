@@ -8,13 +8,14 @@
  */
 import { and, eq, inArray, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
-import { buyerCanCancelFreely, holdsKg, kgLeft, oneTapNext, paymentIsDue, round2, STATUS_LABEL, type OrderStatus } from '@/lib/domain/orders';
+import { buyerCancel, holdsKg, kgLeft, oneTapNext, paymentIsDue, round2, STATUS_LABEL, type OrderStatus } from '@/lib/domain/orders';
 import { findCategory } from '@/lib/domain/categories';
+import { formatMoney } from '@/components/listing/format';
 import type { Ctx } from '../action';
 import { lockTrip, orderFor, requireParty } from '../access';
 import { currentPaymentDetails } from '../auth/provider';
 import type { DbOrTx } from '../db/client';
-import { items, messages, orderEvents, orders, trips } from '../db/schema';
+import { items, messages, orderEvents, orders, trips, users } from '../db/schema';
 import { UserError } from '../errors';
 import { id, imageDataUrl, kg, money, optStr, phone, str } from '../input';
 import { saveMedia } from '../media';
@@ -79,7 +80,7 @@ export async function createRequest(ctx: Ctx, input: z.output<typeof requestInpu
   if (trip.ownerId === ctx.user.id) throw new UserError('Ini trip Anda sendiri.');
   if (trip.status !== 'open' || trip.kind !== input.kind) throw new UserError('Trip ini tidak menerima request.');
   if (trip.deadline < today()) throw new UserError('Batas request trip ini sudah lewat.');
-  await expireStale(ctx.db, trip.id);
+  await expireStale(ctx.db, trip.id, ctx.afterCommit);
 
   // New-account limit (4.11): a buyer with no delivered order may have only a few pending requests.
   const [{ delivered }] = await ctx.db
@@ -106,6 +107,7 @@ export async function createRequest(ctx: Ctx, input: z.output<typeof requestInpu
     recipientAddress: input.recipientAddress,
     holdExpiresAt: new Date(Date.now() + holdHours * 3_600_000),
     currency: trip.currency,
+    agreedDeadline: trip.deadline,
   };
 
   let values: typeof orders.$inferInsert;
@@ -119,7 +121,7 @@ export async function createRequest(ctx: Ctx, input: z.output<typeof requestInpu
     }
     const { left } = await kgLeftForTrip(ctx.db, trip);
     if (input.declaredKg > left) throw new UserError(`Sisa bagasi hanya ${left} kg.`, 'over_capacity');
-    values = { ...base, declaredKg: input.declaredKg, contents: [...new Set(input.contents)], amountDue: round2(input.declaredKg * (trip.pricePerKg ?? 0)) };
+    values = { ...base, declaredKg: input.declaredKg, contents: [...new Set(input.contents)], pricePerKg: trip.pricePerKg, amountDue: round2(input.declaredKg * (trip.pricePerKg ?? 0)) };
   } else {
     const [item] = await ctx.db.select().from(items).where(and(eq(items.id, input.itemId), eq(items.tripId, trip.id), isNull(items.removedAt)));
     if (!item) throw new UserError('Barang tidak ditemukan di trip ini.');
@@ -144,7 +146,7 @@ export async function createRequest(ctx: Ctx, input: z.output<typeof requestInpu
  * Marks requests whose hold ran out as expired and tells the buyer (3.1, 4.8). Runs on a timer in the server
  * (src/backend/jobs.ts) and before any action that counts kg, so correctness never waits for the timer.
  */
-export async function expireStale(db: DbOrTx, tripId?: string, afterCommit: (fn: () => Promise<void>) => void = () => {}) {
+export async function expireStale(db: DbOrTx, tripId: string | undefined, afterCommit: (fn: () => Promise<void>) => void) {
   const where = and(eq(orders.status, 'requested'), lt(orders.holdExpiresAt, new Date()), tripId ? eq(orders.tripId, tripId) : undefined);
   const expired = await db
     .update(orders)
@@ -166,6 +168,7 @@ export async function accept(ctx: Ctx, input: z.output<typeof acceptInput>) {
   const { order, trip, party } = await orderFor(ctx.db, ctx.user, input.orderId, { lock: true });
   requireParty(party, 'provider');
   if (order.status !== 'requested') throw new UserError('Request ini sudah dijawab.');
+  if (trip.removedAt) throw new UserError('Listing ini dihapus admin, jadi request baru tidak bisa diterima.');
   if (!holdsKg(order.status, order.holdExpiresAt, new Date())) {
     await expireStale(ctx.db, trip.id, ctx.afterCommit);
     throw new UserError('Request ini sudah kedaluwarsa.', 'expired');
@@ -199,16 +202,18 @@ export async function decline(ctx: Ctx, orderId: string, reason: string | null) 
 
 // ── Cancel (4.8) ────────────────────────────────────────────────────────────────────────────────
 
-/** The buyer cancels: free until the trip's deadline; after it, the provider is asked to approve. */
+/** The buyer cancels: free until the deadline; after it, the provider is asked to approve (rule: `buyerCancel`). */
 export async function cancel(ctx: Ctx, orderId: string) {
   const { order, trip, party } = await orderFor(ctx.db, ctx.user, orderId, { lock: true });
   requireParty(party, 'buyer');
-  if (buyerCanCancelFreely(order.status, trip.deadline, today())) {
+  const [owner] = await ctx.db.select({ blockedAt: users.blockedAt }).from(users).where(eq(users.id, trip.ownerId));
+  const how = buyerCancel({ status: order.status, agreedDeadline: order.agreedDeadline, tripDeadline: trip.deadline, providerBlocked: !!owner?.blockedAt }, today());
+  if (how === 'free') {
     await closeAsCancelled(ctx, order.id, 'cancelled');
     await ctx.notify(trip.ownerId, { title: 'Order dibatalkan', body: `${ctx.user.name} membatalkan order di "${trip.title}".`, link: link(order.id), email: true });
     return { cancelled: true };
   }
-  if (order.status !== 'accepted' && order.status !== 'requested') throw new UserError('Order ini tidak bisa dibatalkan lagi.');
+  if (!how) throw new UserError('Order ini tidak bisa dibatalkan lagi.');
   if (order.cancelRequestedAt) throw new UserError('Permintaan batal sudah dikirim.');
   await ctx.db.update(orders).set({ cancelRequestedAt: new Date(), updatedAt: new Date() }).where(eq(orders.id, order.id));
   await event(ctx.db, order.id, ctx.user.id, 'cancel_requested');
@@ -285,7 +290,7 @@ export async function confirmReceived(ctx: Ctx, orderId: string) {
 
 /** Ships every ready order of a trip in one tap and tells each buyer (flows: "one tap tells every buyer"). */
 export async function shipAll(ctx: Ctx, tripId: string, trackingNumber: string | null) {
-  const trip = await lockTrip(ctx.db, tripId);
+  const trip = await lockTrip(ctx.db, tripId, { allowRemoved: true });
   if (trip.ownerId !== ctx.user.id) throw new UserError('Tidak ditemukan.');
   const ready = trip.kind === 'bagasi' ? 'weighed' : 'bought';
   const list = await ctx.db.select().from(orders).where(and(eq(orders.tripId, trip.id), eq(orders.status, ready))).for('update');
@@ -300,15 +305,15 @@ export const handoverInput = z.object({ orderId: id, actualKg: z.number().finite
 
 /**
  * Bagasi handover (3.4): the weighed kg and an optional photo. Moves the order to Weighed and sets the amount due
- * from the actual weight. It can be corrected until shipping; every change is logged with the old and new value.
+ * from the actual weight and the price agreed at the request. It can be corrected until shipping; every change is logged with the old and new value.
  */
 export async function recordHandover(ctx: Ctx, input: z.output<typeof handoverInput>) {
-  const { order, trip, party } = await orderFor(ctx.db, ctx.user, input.orderId, { lock: true });
+  const { order, party } = await orderFor(ctx.db, ctx.user, input.orderId, { lock: true });
   requireParty(party, 'provider');
   if (order.kind !== 'bagasi') throw new UserError('Hanya untuk Jastip Bagasi.');
   if (!['accepted', 'dropped_off', 'weighed'].includes(order.status)) throw new UserError('Order ini tidak bisa ditimbang sekarang.');
   const photoId = input.photo ? await saveMedia(ctx.db, ctx.user.id, 'handover', input.photo, order.id) : order.handoverPhotoId;
-  const amountDue = round2(input.actualKg * (trip.pricePerKg ?? 0));
+  const amountDue = round2(input.actualKg * (order.pricePerKg ?? 0));
   const correction = order.status === 'weighed';
   await ctx.db
     .update(orders)
@@ -359,12 +364,20 @@ export async function updateSheetRow(ctx: Ctx, input: z.output<typeof sheetRowIn
 
 // ── Money, recorded only (4.1) ──────────────────────────────────────────────────────────────────
 
+/** The provider sets the amount due by hand; the buyer is told the old and the new amount. */
 export async function setAmountDue(ctx: Ctx, orderId: string, amount: number) {
-  const { order, party } = await orderFor(ctx.db, ctx.user, orderId, { lock: true });
+  const { order, trip, party } = await orderFor(ctx.db, ctx.user, orderId, { lock: true });
   requireParty(party, 'provider');
   if (['declined', 'cancelled', 'expired'].includes(order.status)) throw new UserError('Order ini sudah ditutup.');
   await ctx.db.update(orders).set({ amountDue: amount, updatedAt: new Date() }).where(eq(orders.id, order.id));
   await event(ctx.db, order.id, ctx.user.id, 'amount_due', { from: order.amountDue, to: amount });
+  if (amount !== order.amountDue)
+    await ctx.notify(order.buyerId, {
+      title: 'Tagihan berubah',
+      body: `Tagihan untuk "${trip.title}" sekarang ${formatMoney(amount, order.currency)}, sebelumnya ${formatMoney(order.amountDue, order.currency)}.`,
+      link: link(order.id),
+      email: true,
+    });
 }
 
 export const proofInput = z.object({ orderId: id, image: imageDataUrl.nullable().optional(), note: optStr(500) }).refine((p) => p.image || p.note, 'Unggah bukti atau tulis catatan.');

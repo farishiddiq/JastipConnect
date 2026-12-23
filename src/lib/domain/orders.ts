@@ -101,9 +101,18 @@ export function paymentIsDue(kind: TripKind, due: 'after_handover' | 'after_ship
   return i >= 0 && i >= steps.indexOf(from);
 }
 
-/** A buyer cancels freely until the trip's deadline; after it, the provider must approve (backlog 4.8). */
-export function buyerCanCancelFreely(status: OrderStatus, deadline: string, today: string) {
-  return (status === 'requested' || status === 'accepted') && today <= deadline;
+/**
+ * How a buyer may cancel (backlog 4.8): 'free' until the deadline, then 'ask' (the provider must approve), null once
+ * the goods are handed over or bought. The deadline is the later of the one agreed at the request and the trip's own.
+ * A blocked provider cannot answer or finish an order, so then the buyer may always end it.
+ */
+export function buyerCancel(
+  o: { status: OrderStatus; agreedDeadline: string; tripDeadline: string; providerBlocked: boolean },
+  today: string,
+): 'free' | 'ask' | null {
+  if (o.providerBlocked && isOpen(o.status)) return 'free';
+  if (o.status !== 'requested' && o.status !== 'accepted') return null;
+  return today <= o.agreedDeadline || today <= o.tripDeadline ? 'free' : 'ask';
 }
 
 export const round1 = (n: number) => Math.round(n * 10) / 10;

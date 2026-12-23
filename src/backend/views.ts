@@ -5,7 +5,7 @@
  *   that buyer's accepted order; the buyer's phone reaches the provider (WhatsApp button, 3.3).
  */
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
-import { kgLeft } from '@/lib/domain/orders';
+import { buyerCancel, kgLeft } from '@/lib/domain/orders';
 import { activePurchase, featuredUntil } from '@/lib/domain/plans';
 import type { SessionUser } from './auth/session';
 import type { DbOrTx } from './db/client';
@@ -131,6 +131,9 @@ export async function providerProfile(db: DbOrTx, userId: string) {
 export async function orderView(db: DbOrTx, user: SessionUser, orderId: string) {
   const { order, trip, party } = await orderFor(db, user, orderId, { allowAdmin: true });
   const [buyer] = await db.select({ id: users.id, name: users.name, city: users.city, phone: users.phone }).from(users).where(eq(users.id, order.buyerId));
+  const [owner] = await db.select({ blockedAt: users.blockedAt }).from(users).where(eq(users.id, trip.ownerId));
+  const providerBlocked = !!owner?.blockedAt;
+  const today = new Date().toISOString().slice(0, 10);
   const [item] = order.itemId ? await db.select().from(items).where(eq(items.id, order.itemId)) : [];
   const accepted = !['requested', 'declined', 'cancelled', 'expired'].includes(order.status);
   // Bank details: the provider sees their own; the buyer only once the request is accepted (1.4).
@@ -158,6 +161,9 @@ export async function orderView(db: DbOrTx, user: SessionUser, orderId: string) 
       // Provider-only working fields.
       providerNotes: party === 'buyer' ? null : order.providerNotes,
     },
+    /** How the buyer may cancel now, by the rule the server applies; null for the others. */
+    cancel: party === 'buyer' ? buyerCancel({ status: order.status, agreedDeadline: order.agreedDeadline, tripDeadline: trip.deadline, providerBlocked }, today) : null,
+    providerBlocked,
     trip: await publicTrip(db, trip),
     provider: await providerCard(db, trip.ownerId),
     buyer: { id: buyer.id, name: buyer.name, city: buyer.city, phone: party === 'buyer' ? null : buyer.phone },

@@ -183,7 +183,7 @@ function Sheet() {
             )}
             <tbody className="md:divide-y md:divide-border">
               {shown.map((o, i) => (
-                <SheetRow key={o.id} row={o} kind={trip.kind} pricePerKg={trip.pricePerKg} paymentDue={trip.paymentDue} mobile={mobile} defaultOpen={i === 0} onChange={refresh} />
+                <SheetRow key={o.id} row={o} kind={trip.kind} paymentDue={trip.paymentDue} mobile={mobile} defaultOpen={i === 0} onChange={refresh} />
               ))}
             </tbody>
           </table>
@@ -206,7 +206,7 @@ function Total({ label, value }: { label: string; value: string }) {
   );
 }
 
-function SheetRow({ row: o, kind, pricePerKg, paymentDue, mobile, defaultOpen, onChange }: { row: Row; mobile: boolean; defaultOpen: boolean; kind: 'bagasi' | 'barang'; pricePerKg: number | null; paymentDue: SheetData['trip']['paymentDue']; onChange: () => void }) {
+function SheetRow({ row: o, kind, paymentDue, mobile, defaultOpen, onChange }: { row: Row; mobile: boolean; defaultOpen: boolean; kind: 'bagasi' | 'barang'; paymentDue: SheetData['trip']['paymentDue']; onChange: () => void }) {
   const [tracking, setTracking] = React.useState(o.trackingNumber ?? '');
   const [notes, setNotes] = React.useState(o.providerNotes ?? '');
   const [busy, setBusy] = React.useState(false);
@@ -347,7 +347,7 @@ function SheetRow({ row: o, kind, pricePerKg, paymentDue, mobile, defaultOpen, o
           )}
             </div>
         {weigh && (
-          <HandoverDialog orderId={o.id} declaredKg={o.declaredKg} actualKg={o.actualKg} pricePerKg={pricePerKg} currency={o.currency} open onOpenChange={setWeigh} onDone={onChange} />
+          <HandoverDialog orderId={o.id} declaredKg={o.declaredKg} actualKg={o.actualKg} pricePerKg={o.pricePerKg} currency={o.currency} open onOpenChange={setWeigh} onDone={onChange} />
         )}
           </td>
         </tr>
@@ -441,7 +441,7 @@ function SheetRow({ row: o, kind, pricePerKg, paymentDue, mobile, defaultOpen, o
           )}
         </div>
         {weigh && (
-          <HandoverDialog orderId={o.id} declaredKg={o.declaredKg} actualKg={o.actualKg} pricePerKg={pricePerKg} currency={o.currency} open onOpenChange={setWeigh} onDone={onChange} />
+          <HandoverDialog orderId={o.id} declaredKg={o.declaredKg} actualKg={o.actualKg} pricePerKg={o.pricePerKg} currency={o.currency} open onOpenChange={setWeigh} onDone={onChange} />
         )}
       </td>
       <td className="px-3 py-3">

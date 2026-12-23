@@ -3,7 +3,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { eq } from 'drizzle-orm';
 import { runAs } from './action';
 import { useDbForTests, type Db } from './db/client';
-import { orders } from './db/schema';
+import { loginTokens, orders } from './db/schema';
 import { databaseUrl } from './db/url';
 import { env } from './env';
 import { runDueJobs } from './jobs';
@@ -43,6 +43,13 @@ describe('runDueJobs', () => {
     expect(await second()).toBe('requested');
     await runDueJobs(start + 61_000);
     expect(await second()).toBe('expired');
+  });
+
+  it('deletes sign-in links a day after they expired, and keeps newer ones', async () => {
+    const link = (id: string, hours: number) => ({ id, purpose: 'login' as const, channel: 'email' as const, target: `${id}@test.local`, expiresAt: new Date(Date.now() + hours * 3_600_000) });
+    await db.insert(loginTokens).values([link('old', -25), link('recent', -1), link('live', 1)]);
+    await runDueJobs(start + 130_000);
+    expect((await db.select().from(loginTokens)).map((t) => t.id).sort()).toEqual(['live', 'recent']);
   });
 
   it('never fails the request it runs before', async () => {

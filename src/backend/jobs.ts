@@ -1,5 +1,6 @@
 /**
- * Background jobs. Every minute: expire requests whose hold ran out and tell the buyers (backlog 3.1, 4.8).
+ * Background jobs. Every minute: expire requests whose hold ran out and tell the buyers (backlog 3.1, 4.8), and
+ * delete old sign-in links and codes, which hold personal data.
  * On our own server a timer runs them, started once when the database pool is first opened (never in tests). Vercel
  * runs nothing between requests, so there src/start.ts calls `runDueJobs` before a request is answered.
  */
@@ -17,6 +18,12 @@ async function runJobs() {
     for (const fn of queued) await fn().catch((e) => reportError(e, 'jobs.expire.mail'));
   } catch (e) {
     reportError(e, 'jobs.expire');
+  }
+  try {
+    const { sweepLoginTokens } = await import('./auth/login');
+    await sweepLoginTokens(getDb());
+  } catch (e) {
+    reportError(e, 'jobs.sweepLoginTokens');
   }
 }
 

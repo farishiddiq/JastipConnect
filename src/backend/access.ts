@@ -22,10 +22,13 @@ export async function ownTrip(db: DbOrTx, user: SessionUser, tripId: string) {
   return trip;
 }
 
-/** Any trip, locked (to count kg left before adding a request). Removed trips are not found. */
-export async function lockTrip(db: DbOrTx, tripId: string) {
+/**
+ * Any trip, locked (to count kg left before adding a request). Removed trips are not found, except for work on orders
+ * that already exist (`allowRemoved`): the admin takes down the listing, not the agreements made on it.
+ */
+export async function lockTrip(db: DbOrTx, tripId: string, opts: { allowRemoved?: boolean } = {}) {
   const [trip] = await db.select().from(trips).where(eq(trips.id, tripId)).for('update');
-  if (!trip || trip.removedAt) throw notFound();
+  if (!trip || (trip.removedAt && !opts.allowRemoved)) throw notFound();
   return trip;
 }
 
@@ -46,7 +49,7 @@ export async function orderFor(db: DbOrTx, user: SessionUser, orderId: string, o
     row.order.buyerId === user.id ? 'buyer' : row.trip.ownerId === user.id ? 'provider' : opts.allowAdmin && user.role === 'admin' ? 'admin' : null;
   if (!party) throw notFound();
   if (!opts.lock) return { ...row, party };
-  const trip = await lockTrip(db, row.trip.id);
+  const trip = await lockTrip(db, row.trip.id, { allowRemoved: true });
   const [order] = await db.select().from(orders).where(eq(orders.id, orderId)).for('update');
   return { order, trip, party };
 }
