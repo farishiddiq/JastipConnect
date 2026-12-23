@@ -4,14 +4,16 @@
  * which a bought slot or Pro lifts while paid plans are on (src/lib/domain/plans.ts).
  */
 import { randomBytes } from 'node:crypto';
-import { and, count, eq, isNull } from 'drizzle-orm';
+import { and, count, eq, isNull, notInArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { isValidPair } from '@/lib/domain/categories';
+import { formatDate } from '@/components/listing/format';
+import { ENDED } from '@/lib/domain/orders';
 import { activePurchase, slotCredits } from '@/lib/domain/plans';
 import type { Ctx } from '../action';
 import { ownTrip } from '../access';
 import { providerGaps } from '../auth/provider';
-import { items, purchases, trips } from '../db/schema';
+import { items, orders, purchases, trips } from '../db/schema';
 import { UserError } from '../errors';
 import { country, currency, day, imageDataUrl, kg, money, optStr, str, videoDataUrl } from '../input';
 import { saveMedia } from '../media';
@@ -108,7 +110,11 @@ export async function createTrip(ctx: Ctx, input: z.output<typeof tripInput>) {
   return t;
 }
 
-/** Edits a trip. Kind cannot change; total kg cannot drop below what is already accepted or held. */
+/**
+ * Edits a trip. Kind cannot change; total kg cannot drop below what is already accepted or held. Orders keep the price,
+ * currency and deadline they were requested with (orders.pricePerKg, currency, agreedDeadline); new dates are told to
+ * every buyer with an order in progress.
+ */
 export async function updateTrip(ctx: Ctx, tripId: string, input: z.output<typeof tripInput>, kgTaken: number) {
   const trip = await ownTrip(ctx.db, ctx.user, tripId);
   if (trip.kind !== input.kind) throw new UserError('Jenis trip tidak bisa diubah.');
@@ -117,6 +123,19 @@ export async function updateTrip(ctx: Ctx, tripId: string, input: z.output<typeo
   await checkCategories(ctx, input.acceptedCategories);
   const coverImageId = input.coverImage ? await saveMedia(ctx.db, ctx.user.id, 'trip', input.coverImage) : trip.coverImageId;
   await ctx.db.update(trips).set({ ...columns(input), coverImageId, prohibitedAckAt: new Date(), updatedAt: new Date() }).where(eq(trips.id, trip.id));
+
+  if (trip.deadline === input.deadline && trip.departureDate === input.departureDate && trip.arrivalDate === input.arrivalDate) return;
+  const running = await ctx.db
+    .select({ id: orders.id, buyerId: orders.buyerId })
+    .from(orders)
+    .where(and(eq(orders.tripId, trip.id), notInArray(orders.status, [...ENDED])));
+  for (const o of running)
+    await ctx.notify(o.buyerId, {
+      title: 'Tanggal trip berubah',
+      body: `"${input.title}": batas ${formatDate(input.deadline)}, berangkat ${formatDate(input.departureDate)}, tiba ${formatDate(input.arrivalDate)}.`,
+      link: `/orders/${o.id}`,
+      email: true,
+    });
 }
 
 /**

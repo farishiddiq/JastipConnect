@@ -93,6 +93,7 @@ export const tripSheetFn = createServerFn({ method: 'GET' })
         buyerPhone: users.phone,
         declaredKg: orders.declaredKg,
         actualKg: orders.actualKg,
+        pricePerKg: orders.pricePerKg,
         itemTitle: items.title,
         quantity: orders.quantity,
         amountDue: orders.amountDue,

@@ -3,8 +3,9 @@
  * admin role itself (besides the `admin` gate of userAction), and every change is written to the audit log.
  * Server-only.
  */
-import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, ilike, inArray, isNotNull, isNull, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
+import { ENDED, type OrderStatus } from '@/lib/domain/orders';
 import { SETTINGS, type SettingKey } from '@/lib/domain/settings';
 import { TEXT_KEYS, type TextKey } from '@/lib/domain/texts';
 import type { Ctx } from '../action';
@@ -226,6 +227,17 @@ export async function setReportStatus(ctx: Ctx, reportId: string, status: 'open'
 }
 
 /** Removes a listing: it vanishes from search and from its public page (owner and admin still see it). */
+/** Tells every buyer with an order in progress on these trips what the admin's action means for it. */
+async function tellBuyers(ctx: Ctx, where: SQL, body: (o: { status: OrderStatus; title: string }) => string) {
+  const rows = await ctx.db
+    .select({ id: orders.id, buyerId: orders.buyerId, status: orders.status, title: trips.title })
+    .from(orders)
+    .innerJoin(trips, eq(trips.id, orders.tripId))
+    .where(and(where, notInArray(orders.status, [...ENDED])));
+  for (const o of rows) await ctx.notify(o.buyerId, { title: 'Listing dihapus admin', body: body(o), link: `/orders/${o.id}`, email: true });
+}
+
+/** Takes a listing down. No new requests; orders already accepted go on, and their buyers are told. */
 export async function removeTrip(ctx: Ctx, tripId: string, reason: string) {
   requireAdmin(ctx.user);
   const [t] = await ctx.db
@@ -236,6 +248,11 @@ export async function removeTrip(ctx: Ctx, tripId: string, reason: string) {
   if (!t) throw new UserError('Listing tidak ditemukan atau sudah dihapus.');
   await ctx.audit('trip.removed', { type: 'trip', id: tripId }, { reason });
   await ctx.notify(t.ownerId, { title: 'Listing dihapus admin', body: `"${t.title}" dihapus. Alasan: ${reason}`, link: '/trips', email: true });
+  await tellBuyers(ctx, eq(trips.id, tripId), (o) =>
+    o.status === 'requested'
+      ? `"${o.title}" dihapus admin, jadi request Anda tidak bisa diterima lagi.`
+      : `"${o.title}" dihapus admin. Order Anda tetap berjalan seperti biasa.`,
+  );
 }
 
 export async function restoreTrip(ctx: Ctx, tripId: string) {
@@ -251,7 +268,8 @@ export async function restoreTrip(ctx: Ctx, tripId: string) {
 
 /**
  * Blocks an account: it is signed out everywhere at once, cannot sign in (auth/login.ts) and cannot act (sessions of
- * blocked users resolve to no user, auth/session.ts). Its listings are removed from view too.
+ * blocked users resolve to no user, auth/session.ts). Its listings are removed from view too, and its buyers are told
+ * they may cancel at any step (lib/domain/orders.ts `buyerCancel`), because nobody can finish those orders.
  */
 export async function blockUser(ctx: Ctx, userId: string, reason: string) {
   requireAdmin(ctx.user);
@@ -268,6 +286,7 @@ export async function blockUser(ctx: Ctx, userId: string, reason: string) {
     .set({ removedAt: new Date(), removedReason: 'Akun diblokir', updatedAt: new Date() })
     .where(and(eq(trips.ownerId, userId), isNull(trips.removedAt), inArray(trips.status, ['draft', 'open'])))
     .returning({ id: trips.id });
+  await tellBuyers(ctx, eq(trips.ownerId, userId), (o) => `Akun penyedia "${o.title}" diblokir. Order Anda bisa dibatalkan kapan saja.`);
   await ctx.audit('user.blocked', { type: 'user', id: userId }, { reason, tripsRemoved: removed.length });
 }
 

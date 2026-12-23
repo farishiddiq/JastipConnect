@@ -11,7 +11,7 @@
  * One verified phone belongs to one account (unique index users_verified_phone_key).
  */
 import { randomInt, timingSafeEqual } from 'node:crypto';
-import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import type { DbOrTx } from '../db/client';
 import { loginTokens, users } from '../db/schema';
 import { env } from '../env';
@@ -103,6 +103,11 @@ export async function completeMagicLink(db: DbOrTx, token: string, signup?: Sign
     await track(db, 'sign_up');
   }
   return { userId: user.id, next: row.next ?? '/', draft: row.draft };
+}
+
+/** Links and codes hold a contact, a name and sometimes a request draft (an address): gone a day after they expire. */
+export async function sweepLoginTokens(db: DbOrTx, now = new Date()) {
+  await db.delete(loginTokens).where(lt(loginTokens.expiresAt, new Date(now.getTime() - 86_400_000)));
 }
 
 async function liveToken(db: DbOrTx, token: string) {

@@ -8,7 +8,7 @@ import type { OrderView } from '@/backend/views';
 import { BarangOrderPanel } from '@/components/barang/BarangOrderPanel';
 import { Avatar, EmptyState, IconFact, SafetyReminder, StarInput, StarRating } from '@/components/listing/display';
 import { RouteLine } from '@/components/listing/TripCard';
-import { formatDate, formatDateTime, formatKg, formatMoney, KIND_LABEL, todayKey, waDigits } from '@/components/listing/format';
+import { formatDate, formatDateTime, formatKg, formatMoney, KIND_LABEL, waDigits } from '@/components/listing/format';
 import { SignedIn } from '@/components/listing/SignedIn';
 import { useCatalog, type Catalog } from '@/components/listing/useCatalog';
 import { ChatThread } from '@/components/orders/ChatThread';
@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm';
 import { Field, Textarea } from '@/components/ui/form';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
-import { buyerCanCancelFreely, oneTapNext, paymentIsDue, STATUS_LABEL, STEPS } from '@/lib/domain/orders';
+import { oneTapNext, paymentIsDue, STATUS_LABEL, STEPS } from '@/lib/domain/orders';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 
@@ -586,7 +586,7 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
           orderId={order.id}
           declaredKg={order.declaredKg}
           actualKg={order.actualKg}
-          pricePerKg={trip.pricePerKg}
+          pricePerKg={order.pricePerKg}
           currency={order.currency}
           open
           onOpenChange={setWeigh}
@@ -627,15 +627,15 @@ function RatingCard({ view, onChange }: { view: OrderView; onChange: () => void 
   );
 }
 
-/** Buyer cancels: free until the deadline; after it, the request goes to the provider (backlog 4.8). */
+/** Buyer cancels: free until the deadline; after it, the request goes to the provider (backlog 4.8). The server says which. */
 function CancelCard({ view, onChange }: { view: OrderView; onChange: () => void }) {
-  const { order, trip, party } = view;
+  const { order, cancel, providerBlocked } = view;
   const { busy, run } = useRun(onChange);
-  if (party !== 'buyer' || !['requested', 'accepted'].includes(order.status) || order.cancelRequestedAt) return null;
-  const free = buyerCanCancelFreely(order.status, trip.deadline, todayKey());
+  if (!cancel || (cancel === 'ask' && order.cancelRequestedAt)) return null;
+  const free = cancel === 'free';
   return (
     <div className="rounded-3xl border border-border p-4">
-      <p className="text-sm text-slate-600">{free ? 'Bisa dibatalkan gratis sampai batas trip.' : 'Batas sudah lewat. Pembatalan perlu persetujuan penyedia.'}</p>
+      <p className="text-sm text-slate-600">{providerBlocked ? 'Akun penyedia diblokir, jadi order ini bisa dibatalkan kapan saja.' : free ? 'Bisa dibatalkan gratis sampai batas trip.' : 'Batas sudah lewat. Pembatalan perlu persetujuan penyedia.'}</p>
       <ConfirmButton
         variant="destructive-outline"
         className="mt-2"

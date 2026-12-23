@@ -22,7 +22,7 @@ const pro = (u: SessionUser, expires = 10) =>
   db.insert(purchases).values({ userId: u.id, kind: 'pro', amountIdr: 99_000, method: 'qris', expiresAt: at(expires) });
 const order = (tripId: string, buyerId: string, o: Partial<typeof orders.$inferInsert>) =>
   db.insert(orders).values({
-    tripId, buyerId, kind: 'bagasi', declaredKg: 2, contents: ['makanan'], currency: 'SAR', amountDue: 60,
+    tripId, buyerId, kind: 'bagasi', declaredKg: 2, contents: ['makanan'], currency: 'SAR', amountDue: 60, agreedDeadline: key(8),
     recipientName: 'Ibu Sari', recipientPhone: '+6281311112222', recipientAddress: 'Jl. Melati 1', ...o,
   });
 

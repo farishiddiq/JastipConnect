@@ -224,7 +224,8 @@ export async function applyPaymentToOpenOrders(ctx: Ctx) {
 
 /**
  * Refused while any order as buyer, or on the user's trips, is open. Otherwise removes the personal data and ends
- * every session; orders stay (without the person's details) for the other party's record.
+ * every session; orders stay (without the person's details) for the other party's record. That covers sign-in links
+ * sent to their email or phone, the recipients on orders they placed, and their ticket pictures.
  */
 export async function deleteAccount(ctx: Ctx) {
   const uid = ctx.user.id;
@@ -242,8 +243,17 @@ export async function deleteAccount(ctx: Ctx) {
   const pdIds = ctx.db.select({ id: paymentDetails.id }).from(paymentDetails).where(eq(paymentDetails.userId, uid));
   await ctx.db.update(orders).set({ paymentDetailId: null }).where(inArray(orders.paymentDetailId, pdIds));
   await ctx.db.delete(paymentDetails).where(eq(paymentDetails.userId, uid));
-  const [u] = await ctx.db.select({ avatarId: users.avatarId }).from(users).where(eq(users.id, uid));
+  const [u] = await ctx.db
+    .select({ avatarId: users.avatarId, email: users.email, phone: users.phone, phoneVerifiedAt: users.phoneVerifiedAt })
+    .from(users)
+    .where(eq(users.id, uid));
   if (u.avatarId) await ctx.db.delete(media).where(eq(media.id, u.avatarId));
+  await ctx.db.update(trips).set({ ticketProofId: null }).where(eq(trips.ownerId, uid));
+  await ctx.db.delete(media).where(and(eq(media.ownerId, uid), eq(media.kind, 'ticket')));
+  await ctx.db
+    .update(orders)
+    .set({ recipientName: 'Dihapus', recipientPhone: '-', recipientAddress: '-', note: null, paymentNote: null })
+    .where(eq(orders.buyerId, uid));
   await ctx.db
     .update(trips)
     .set({ status: sql`case when ${trips.status} = 'open' then 'closed'::trip_status else ${trips.status} end`, removedAt: now, removedReason: 'Akun dihapus', updatedAt: now })
@@ -263,7 +273,14 @@ export async function deleteAccount(ctx: Ctx) {
       deletedAt: now,
     })
     .where(eq(users.id, uid));
-  await ctx.db.delete(loginTokens).where(eq(loginTokens.userId, uid));
+  // Sign-in links are kept by address, not by user (they are sent before anyone is signed in).
+  await ctx.db.delete(loginTokens).where(
+    or(
+      eq(loginTokens.userId, uid),
+      u.email ? and(eq(loginTokens.channel, 'email'), eq(loginTokens.target, u.email)) : undefined,
+      u.phone && u.phoneVerifiedAt ? and(eq(loginTokens.channel, 'phone'), eq(loginTokens.target, u.phone)) : undefined,
+    ),
+  );
   await ctx.db.delete(savedTrips).where(eq(savedTrips.userId, uid));
   await ctx.db.delete(notifications).where(eq(notifications.userId, uid));
   await endAllSessions(ctx.db, uid);

@@ -5,9 +5,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { and, eq } from 'drizzle-orm';
 import { runAs, type Ctx } from '../action';
 import { providerGaps } from '../auth/provider';
+import { requestMagicLink } from '../auth/login';
 import { loadSessionUser, type SessionUser } from '../auth/session';
 import type { Db } from '../db/client';
-import { auditLog, devOutbox, notifications, orders, paymentDetails, savedTrips, sessions, trips, users } from '../db/schema';
+import { auditLog, devOutbox, loginTokens, media, notifications, orders, paymentDetails, savedTrips, sessions, trips, users } from '../db/schema';
 import * as orderSvc from '../orders/service';
 import { makeTrip, makeUser, testDb } from '../testing/db';
 import { orderView } from '../views';
@@ -140,6 +141,37 @@ describe('delete account (4.7)', () => {
     expect(await loadSessionUser(db, provider.id)).toBeNull();
     expect(await db.select().from(orders).where(eq(orders.id, orderId))).toHaveLength(1);
     expect((await db.select().from(trips).where(eq(trips.ownerId, provider.id)))[0].removedAt).not.toBeNull();
+  });
+});
+
+describe('delete account: what is left behind (4.7)', () => {
+  it('removes sign-in links with their drafts, recipients and tickets of that person, and nobody else’s', async () => {
+    const provider = await makeUser(db, { provider: true });
+    const buyer = await makeUser(db);
+    const { trip, orderId } = await acceptedOrder(provider, buyer);
+    const other = await acceptedOrder(provider, await makeUser(db));
+    await db.update(orders).set({ status: 'delivered', note: 'Titip ke tetangga' }).where(eq(orders.tripId, trip.id));
+    await db.update(orders).set({ status: 'delivered' }).where(eq(orders.id, other.orderId));
+    const ask = (channel: 'email' | 'phone', target: string) =>
+      requestMagicLink(db, { channel, target, signup: { name: 'Nama', acceptTerms: true }, draft: { recipientAddress: 'Jl. Rahasia 9' } }, () => {});
+    await ask('email', buyer.email!);
+    await ask('email', 'orang.lain@test.local');
+    await ask('phone', provider.phone!);
+    const links = async (target: string) => (await db.select().from(loginTokens).where(eq(loginTokens.target, target))).length;
+
+    expect((await act(buyer, (ctx) => svc.deleteAccount(ctx))).ok).toBe(true);
+    expect(await links(buyer.email!)).toBe(0);
+    expect(await links('orang.lain@test.local')).toBe(1);
+    expect(await links(provider.phone!)).toBe(1);
+    const one = async (id: string) => (await db.select().from(orders).where(eq(orders.id, id)))[0];
+    expect(await one(orderId)).toMatchObject({ recipientName: 'Dihapus', recipientPhone: '-', recipientAddress: '-', note: null });
+    expect(await one(other.orderId)).toMatchObject(recipient);
+
+    expect((await act(provider, (ctx) => svc.uploadTicket(ctx, trip.id, PNG))).ok).toBe(true);
+    expect((await act(provider, (ctx) => svc.deleteAccount(ctx))).ok).toBe(true);
+    expect(await links(provider.phone!)).toBe(0);
+    expect(await db.select().from(media).where(eq(media.ownerId, provider.id))).toHaveLength(0);
+    expect(await one(other.orderId)).toMatchObject(recipient);
   });
 });
 
