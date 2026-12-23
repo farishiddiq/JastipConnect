@@ -43,7 +43,7 @@ function ProfilePage() {
 
   return (
     <div className="container max-w-2xl space-y-5 py-8 lg:max-w-5xl">
-      <h1 className="text-[2rem] font-bold leading-tight text-navy sm:text-3xl">Profil</h1>
+      <h1 className="text-[1.75rem] font-bold leading-tight text-navy sm:text-3xl">Profil</h1>
       {emailToken && <ConfirmEmail token={emailToken} />}
       {loading ? null : !user ? (
         <Card className="p-6">

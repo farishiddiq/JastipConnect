@@ -106,7 +106,7 @@ function Home() {
       <section className="container py-14 max-md:pb-0 max-md:pt-8" aria-labelledby="cta-title">
         <div className="grid gap-6 rounded-3xl bg-navy px-6 py-10 max-md:py-6 text-white sm:px-10 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <h2 id="cta-title" className="text-3xl font-semibold leading-tight max-md:max-w-[15rem] max-md:text-lg max-md:leading-6">
+            <h2 id="cta-title" className="text-3xl font-semibold leading-tight max-md:max-w-[15rem] max-md:text-[1rem]/[1.375rem] max-md:leading-6">
               Pulang kampung dengan bagasi longgar?
             </h2>
             <p className="mt-2 text-base text-white/75 md:hidden">Gratis, tanpa batas order.</p>

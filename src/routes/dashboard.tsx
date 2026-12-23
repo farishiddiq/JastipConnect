@@ -64,7 +64,7 @@ function Dashboard() {
         <Kpi label="Order selesai" value={String(delivered)} />
       </dl>
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-lg">Perlu tindakan</h2>
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-[1rem]/[1.375rem]">Perlu tindakan</h2>
       <div className="grid gap-4 max-md:grid-cols-1 md:grid-cols-3">
         <ActionList title="Request menunggu jawaban" empty="Tidak ada request baru." rows={pending} />
         <ActionList title="Bukti bayar untuk dicek" empty="Tidak ada bukti baru." rows={proofs} />
@@ -73,7 +73,7 @@ function Dashboard() {
 
       {open.length > 0 && (
         <>
-          <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-lg">Lembar order</h2>
+          <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-[1rem]/[1.375rem]">Lembar order</h2>
           <ul className="grid gap-3 max-sm:grid-cols-1 sm:grid-cols-2">
             {open.map((t) => (
               <li key={t.id}>

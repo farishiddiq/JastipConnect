@@ -56,7 +56,7 @@ function PricingPage() {
             <PlanCard kind="promoted" onBuy={() => start('promoted')} />
           </section>
           <section className="mx-auto mt-10 max-w-6xl" aria-labelledby="per-listing">
-            <h2 id="per-listing" className="text-xl font-bold text-navy max-md:text-lg">
+            <h2 id="per-listing" className="text-xl font-bold text-navy max-md:text-[1rem]/[1.375rem]">
               Bayar per listing
             </h2>
             <p className="mt-1 text-sm text-slate-500">Untuk yang jarang terbang, tanpa langganan.</p>
@@ -127,7 +127,7 @@ function PartnerSection() {
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-teal-700 md:bg-teal-50">
           <Handshake className="h-5 w-5" aria-hidden />
         </span>
-        <h2 id="partner-title" className="mt-4 text-2xl font-bold text-navy max-md:text-lg">
+        <h2 id="partner-title" className="mt-4 text-2xl font-bold text-navy max-md:text-[1rem]/[1.375rem]">
           Kerja sama brand
         </h2>
         <p className="mt-2 text-[15px] text-slate-600">

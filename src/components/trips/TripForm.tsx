@@ -159,7 +159,7 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
           <p className="num text-sm text-slate-500">
             Langkah {index + 1} dari {steps.length}
           </p>
-          <h2 className="text-xl font-bold text-navy max-md:text-lg">{STEP_TITLES[step]}</h2>
+          <h2 className="text-xl font-bold text-navy max-md:text-[1rem]/[1.375rem]">{STEP_TITLES[step]}</h2>
         </div>
         <div className="mt-2 flex gap-1" aria-hidden>
           {steps.map((x, i) => (

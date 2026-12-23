@@ -65,7 +65,7 @@ function BecomeProvider() {
   return (
     <div className="container max-w-2xl py-8">
       <h1 className="text-[1.75rem] font-bold leading-tight text-navy sm:text-3xl">Jadi penyedia</h1>
-      <p className="mt-2 text-slate-600 max-md:text-base">
+      <p className="mt-2 text-slate-600 max-md:text-sm">
         <span className="max-md:hidden">Tiga langkah sebelum memasang trip. Data ini tidak tampil di halaman publik.</span>
         <span className="md:hidden">3 langkah. Data ini privat.</span>
       </p>
@@ -125,7 +125,7 @@ function Step({ n, title, done, active, summary, children }: { n: number; title:
           {done ? <CheckCircle2 className="h-6 w-6 shrink-0 text-teal-600" aria-label="Selesai" /> : <Circle className="h-6 w-6 shrink-0 text-slate-300" aria-label="Belum" />}
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Langkah {n}</p>
-            <h2 className="font-bold text-navy max-md:text-lg max-md:leading-6">{title}</h2>
+            <h2 className="font-bold text-navy max-md:text-[1rem]/[1.375rem] max-md:leading-6">{title}</h2>
             {done && summary && <p className="text-sm text-slate-500">{summary}</p>}
           </div>
         </div>
