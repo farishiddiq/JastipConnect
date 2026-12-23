@@ -49,9 +49,10 @@ function Explore() {
             <span className="md:hidden">Paling cepat berangkat di atas.</span>
           </>
         } />
+      <div className="lg:flex lg:items-center lg:gap-3">
       <form
         role="search"
-        className="flex gap-2"
+        className="flex gap-2 lg:flex-1"
         onSubmit={(e) => {
           e.preventDefault();
           set({ q: text.trim() || undefined });
@@ -60,22 +61,22 @@ function Explore() {
         <label htmlFor="explore-q" className="sr-only">
           Kata kunci
         </label>
-        <div className="contents max-md:flex max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:rounded-2xl max-md:bg-white max-md:p-1.5 max-md:shadow-card">
+        <div className="flex min-w-0 flex-1 items-center rounded-2xl bg-white p-1.5 shadow-card">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
-          <Input id="explore-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Kota atau judul trip" className="pl-11 max-md:h-10 max-md:border-0 max-md:pr-2" />
+          <Input id="explore-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Kota atau judul trip" className="h-10 border-0 pl-11 pr-2" />
         </div>
-        <Button type="submit" className="max-md:h-10">
+        <Button type="submit" className="h-10">
           Cari
         </Button>
         </div>
-        <Button type="button" variant="outline" size="icon" className="max-md:h-12 max-md:w-12 max-md:shrink-0 max-md:self-center max-md:rounded-2xl max-md:border-0 max-md:shadow-card" aria-label="Filter rute dan kg" aria-expanded={more} onClick={() => setMore(!more)}>
+        <Button type="button" variant="outline" size="icon" className="h-[52px] w-[52px] shrink-0 rounded-2xl border-0 shadow-card max-md:h-12 max-md:w-12 max-md:self-center" aria-label="Filter rute dan kg" aria-expanded={more} onClick={() => setMore(!more)}>
           <SlidersHorizontal />
         </Button>
       </form>
 
       <Tabs
-        className="mt-3 max-w-md"
+        className="mt-3 max-w-md lg:mt-0 lg:w-80 lg:p-1.5"
         label="Jenis jastip"
         value={s.kind ?? 'all'}
         onChange={(v) => set({ kind: v === 'all' ? undefined : v, minKg: v === 'barang' ? undefined : s.minKg })}
@@ -85,6 +86,7 @@ function Explore() {
           { value: 'barang', label: 'Barang' },
         ]}
       />
+      </div>
 
       {more && (
         <div key={`${s.origin}|${s.destination}|${s.minKg}`} className="mt-3 grid gap-3 rounded-3xl bg-white p-4 shadow-card sm:grid-cols-3">

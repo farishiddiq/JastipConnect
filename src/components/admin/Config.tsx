@@ -122,7 +122,7 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
   if (!q.data) return null;
   const s = q.data;
   return (
-    <div className="space-y-6">
+    <div className="grid gap-6 max-lg:grid-cols-1 lg:grid-cols-2 lg:items-start">
       <Card className="space-y-4 p-5">
         <h3 className="font-bold text-navy">Angka</h3>
         {NUMBER_SETTINGS.map(({ key, label, unit }) => {
@@ -130,13 +130,13 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
           return (
             <form
               key={key}
-              className="flex flex-wrap items-end gap-2 max-md:flex-nowrap"
+              className="flex items-end gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
                 save.mutate({ key, value: Number(value) });
               }}
             >
-              <Field id={`set-${key}`} label={`${label} (${unit})`} className="w-56 max-md:w-auto max-md:flex-1">
+              <Field id={`set-${key}`} label={`${label} (${unit})`} className="min-w-0 flex-1">
                 <Input type="number" min={0} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} />
               </Field>
               <Button type="submit" variant="outline" disabled={value === String(s[key]) || save.isPending}>
@@ -155,18 +155,18 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
       </Card>
       <Card className="space-y-3 p-5">
         <h3 className="font-bold text-navy">Batas percobaan (per pengguna dan per IP)</h3>
-        <p className="!mb-[-4px] flex justify-end gap-2 text-sm text-slate-500 md:hidden" aria-hidden>
-          <span className="w-16">Maks.</span>
-          <span className="w-[72px]">per menit</span>
+        <p className="!mb-[-4px] flex justify-end gap-2 text-sm text-slate-500" aria-hidden>
+          <span className="w-16 md:w-20">Maks.</span>
+          <span className="w-[72px] md:w-24">per menit</span>
         </p>
         {rates &&
           (Object.keys(RATE_LABEL) as RateAction[]).map((k) => (
-            <div key={k} className="flex flex-wrap items-end gap-2 max-md:flex-nowrap max-md:items-center max-md:!mt-2 max-md:[&_input]:h-9 max-md:[&_input]:px-2.5 max-md:[&_label]:sr-only">
-              <span className="w-48 pb-3 text-sm font-semibold text-navy max-md:min-w-0 max-md:flex-1 max-md:pb-0 max-md:font-normal">{RATE_LABEL[k]}</span>
-              <Field id={`rate-${k}-max`} label="Maks." className="w-24 max-md:w-16">
+            <div key={k} className="!mt-2 flex items-center gap-2 [&_input]:h-9 [&_input]:px-2.5 [&_label]:sr-only">
+              <span className="min-w-0 flex-1 text-sm text-navy">{RATE_LABEL[k]}</span>
+              <Field id={`rate-${k}-max`} label="Maks." className="w-16 md:w-20">
                 <Input type="number" min={1} value={rates[k]?.max ?? 1} onChange={(e) => setRates({ ...rates, [k]: { ...rates[k], max: Number(e.target.value) } })} />
               </Field>
-              <Field id={`rate-${k}-win`} label="per menit" className="w-28 max-md:w-[72px]">
+              <Field id={`rate-${k}-win`} label="per menit" className="w-[72px] md:w-24">
                 <Input
                   type="number"
                   min={1}
@@ -180,7 +180,7 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
           Simpan batas
         </Button>
       </Card>
-      <Card className="p-5">
+      <Card className="p-5 lg:col-span-2">
         <h3 className="font-bold text-navy">Kategori</h3>
         {categoryEditor ?? <Empty>Editor kategori dipasang dari workstream Barang (CategoryEditor).</Empty>}
       </Card>

@@ -46,17 +46,17 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
 
   return (
     <section aria-label="Barang" className="space-y-3">
-      <h2 className="text-base font-bold text-navy md:hidden">{trip.items.length} barang di trip ini</h2>
+      <h2 className="text-base font-bold text-navy md:text-xl">{trip.items.length} barang di trip ini</h2>
       <ul className="grid grid-cols-2 gap-3 max-md:grid-cols-1 sm:grid-cols-3 max-md:sm:grid-cols-2">
         {trip.items.map((it) => {
           const cat = categoryInfo(catalog.data?.categories, it.category, it.subcategory);
           const soldOut = it.left === 0;
           return (
             <li key={it.id}>
-              <Card className={cn('flex h-full flex-col overflow-hidden max-md:gap-3 max-md:p-3', soldOut && 'opacity-70')}>
+              <Card className={cn('flex h-full flex-col gap-3 overflow-hidden p-3', soldOut && 'opacity-70')}>
                 <div className="max-md:flex max-md:gap-3 md:contents">
                 <ItemMedia item={it} />
-                <div className="flex min-w-0 flex-col gap-1.5 p-3 max-md:flex-1 max-md:p-0 md:pb-0">
+                <div className="flex min-w-0 flex-col gap-1.5 max-md:flex-1">
                   <p className="line-clamp-2 text-sm font-semibold leading-snug text-navy">{it.title}</p>
                   <p className="text-base font-extrabold text-navy max-md:[font-variant-numeric:tabular-nums]">{formatMoney(it.price, trip.currency)}</p>
                   <div className="flex flex-wrap gap-1">
@@ -74,7 +74,7 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
                   </p>
                 </div>
                 </div>
-                <div className="flex flex-1 flex-col gap-1.5 p-3 pt-1.5 max-md:p-0">
+                <div className="flex flex-col gap-3 md:-mt-1.5 md:flex-1">
                   <p className="text-xs text-slate-500 max-md:hidden">
                     {cat.label} · dibeli di {COUNTRY_LABEL[it.boughtIn as Country] ?? it.boughtIn}
                   </p>
@@ -97,9 +97,9 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
 function ItemMedia({ item }: { item: Item }) {
   const [playing, setPlaying] = React.useState(false);
   if (playing && item.videoUrl)
-    return <video src={item.videoUrl} controls autoPlay playsInline className="aspect-square w-full bg-black object-contain max-md:w-[5.5rem] max-md:shrink-0 max-md:self-start max-md:rounded-2xl" />;
+    return <video src={item.videoUrl} controls autoPlay playsInline className="aspect-square w-full bg-black object-contain max-md:w-[5.5rem] max-md:shrink-0 max-md:self-start rounded-2xl" />;
   return (
-    <div className="relative aspect-square w-full bg-slate-100 max-md:w-[5.5rem] max-md:shrink-0 max-md:self-start max-md:overflow-hidden max-md:rounded-2xl">
+    <div className="relative aspect-square w-full bg-slate-100 max-md:w-[5.5rem] max-md:shrink-0 max-md:self-start overflow-hidden rounded-2xl">
       {item.imageUrl ? (
         <img src={item.imageUrl} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (

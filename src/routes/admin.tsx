@@ -40,8 +40,8 @@ function AdminPage() {
       </div>
     );
   return (
-    <div className="container py-6 sm:py-10">
-      <h1 className="text-[2rem] font-bold leading-tight text-navy max-md:text-[1.75rem] max-md:leading-9">Admin</h1>
+    <div className="container py-6 sm:py-8">
+      <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-3xl">Admin</h1>
       <Tabs
         label="Bagian admin"
         value={tab}

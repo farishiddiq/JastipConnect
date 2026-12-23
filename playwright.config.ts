@@ -15,7 +15,9 @@ export default defineConfig({
   use: { baseURL: 'http://localhost:5174', actionTimeout: 30_000, navigationTimeout: 60_000, trace: 'retain-on-failure', locale: 'id-ID', timezoneId: 'Asia/Jakarta' },
   projects: [
     { name: 'warmup', testMatch: /warmup\.setup\.ts/ },
-    { name: 'flows', dependencies: ['warmup'], use: { ...devices['Pixel 7'] } },
+    { name: 'flows', dependencies: ['warmup'], testIgnore: /desktop\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+    // The same flows at desktop size, plus desktop.spec.ts. The concurrency spec has no screen.
+    { name: 'desktop', dependencies: ['warmup'], testIgnore: /concurrency\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
   ],
   // Wait for the port, not a page: an HTTP probe that lands while nitro is still starting gets a 503 and the
   // readiness check never recovers. The warmup project then loads every route before the flows run.

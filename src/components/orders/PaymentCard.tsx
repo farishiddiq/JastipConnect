@@ -29,23 +29,19 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
   const byWeight = order.kind === 'bagasi' && order.actualKg != null && trip.pricePerKg != null && Math.abs(order.actualKg * trip.pricePerKg - (order.amountDue ?? 0)) < 0.01;
   return (
     <Card className="p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3 max-md:flex-wrap">
-        <div className="max-md:contents">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="contents">
           <h2 className="flex items-center gap-2 text-lg font-bold text-navy">
             <Wallet className="h-5 w-5 text-teal-700" aria-hidden /> Pembayaran
           </h2>
-          <div className={cn('max-md:order-3 max-md:-mt-2 max-md:w-full', party === 'provider' && 'max-md:mt-0 max-md:rounded-xl max-md:bg-slate-50 max-md:px-3 max-md:py-2')}>
-          {party === 'provider' && <p className="text-xs text-slate-500 md:hidden">Tagihan</p>}
-          <p className="num mt-1 text-2xl font-bold text-navy max-md:mt-0 max-md:text-[1.75rem] max-md:leading-9" data-testid="amount-due">
+          <div className={cn('order-3 -mt-2 w-full', party === 'provider' && 'mt-0 rounded-xl bg-slate-50 px-3 py-2')}>
+          {party === 'provider' && <p className="text-xs text-slate-500">Tagihan</p>}
+          <p className="num text-[1.75rem] font-bold leading-9 text-navy" data-testid="amount-due">
             {formatMoney(order.amountDue, order.currency)}
           </p>
-          {paid && <p className="text-[13px] text-slate-500 md:hidden">Dibayar lunas{paidAt ? ` ${formatDateTime(paidAt)}` : ''}.</p>}
-          <p className={cn('text-[13px] text-slate-500', paid && 'max-md:hidden')}>
-            {byWeight && (
-              <span className="md:hidden">
-                Dari berat aktual {formatKg(order.actualKg)} × {formatMoney(trip.pricePerKg, order.currency)}.{' '}
-              </span>
-            )}
+          {paid && <p className="text-[13px] text-slate-500">Dibayar lunas{paidAt ? ` ${formatDateTime(paidAt)}` : ''}.</p>}
+          <p className={cn('text-[13px] text-slate-500', paid && 'hidden')}>
+            {byWeight && `Dari berat aktual ${formatKg(order.actualKg)} × ${formatMoney(trip.pricePerKg, order.currency)}. `}
             {order.status === 'requested'
               ? 'Perkiraan. Tagihan final setelah penyedia menerima.'
               : due
@@ -58,7 +54,7 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
           </p>
           </div>
         </div>
-        <PaymentBadge status={order.paymentStatus} className={cn('max-md:order-2', paid && 'max-md:gap-1.5 max-md:bg-teal-50 max-md:text-teal-700 max-md:before:h-1.5 max-md:before:w-1.5 max-md:before:rounded-full max-md:before:bg-teal-500 max-md:before:content-[""]')} />
+        <PaymentBadge status={order.paymentStatus} className={cn('order-2', paid && 'gap-1.5 bg-teal-50 text-teal-700 before:h-1.5 before:w-1.5 before:rounded-full before:bg-teal-500 before:content-[""]')} />
       </div>
 
       {party === 'buyer' && !closed && <BuyerPayment view={view} catalog={catalog} onChange={onChange} />}
@@ -95,18 +91,18 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
     }
   }
 
-  // Phones: once paid, the account details fold behind a button.
+  // Once paid, the account details fold behind a button.
   const folded = paid && !showBank;
   return (
     <>
       {paid && (
-        <button type="button" className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-teal-700 md:hidden" aria-expanded={showBank} onClick={() => setShowBank(!showBank)}>
+        <button type="button" className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-teal-700" aria-expanded={showBank} onClick={() => setShowBank(!showBank)}>
           Rekening penyedia <ChevronDown className={cn('h-4 w-4', showBank && 'rotate-180')} aria-hidden />
         </button>
       )}
-    <div className={cn('mt-4 space-y-4', folded && 'max-md:space-y-0', folded && !order.paymentProofUrl && !order.paymentNote && 'max-md:hidden')}>
+    <div className={cn('mt-4 space-y-4', folded && 'space-y-0', folded && !order.paymentProofUrl && !order.paymentNote && 'hidden')}>
       {pd ? (
-        <div className={cn('rounded-2xl bg-slate-100 p-4', folded && 'max-md:hidden')}>
+        <div className={cn('rounded-2xl bg-slate-100 p-4', folded && 'hidden')}>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rekening penyedia</p>
           <p className="mt-1 font-semibold text-navy">{pd.bankName}</p>
           <p className="text-sm text-slate-700">a.n. {pd.accountName}</p>
@@ -123,7 +119,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
           </p>
         </div>
       ) : null}
-      <p className={cn('rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 max-md:font-normal md:ring-1 md:ring-amber-200', folded && 'max-md:hidden')}>{catalog.texts.payment_note_buyer}</p>
+      <p className={cn('rounded-2xl bg-amber-50 p-3 text-[13px] text-amber-900', folded && 'hidden')}>{catalog.texts.payment_note_buyer}</p>
       {order.paymentProofUrl || order.paymentNote ? (
         <div className="text-sm">
           <p className="font-semibold text-navy">Bukti yang Anda kirim</p>
@@ -193,7 +189,7 @@ function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog
   }
 
   return (
-    <div className="mt-4 space-y-4 max-md:mt-3 max-md:space-y-3 empty:hidden">
+    <div className="mt-3 space-y-3 empty:hidden">
       {(order.paymentProofUrl || order.paymentNote) && (
         <div className="rounded-2xl bg-slate-100 p-3 text-sm">
           <p className="font-semibold text-navy">Bukti dari klien</p>
@@ -207,13 +203,13 @@ function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog
       )}
       {!closed && (
         <>
-          <p className="rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 max-md:rounded-xl max-md:bg-teal-50 max-md:font-normal max-md:text-teal-700 md:ring-1 md:ring-amber-200">{catalog.texts.payment_note_provider}</p>
+          <p className="rounded-xl bg-teal-50 p-3 text-[13px] text-teal-700">{catalog.texts.payment_note_provider}</p>
           {order.paymentStatus === 'paid' ? (
-            <Button variant="outline" className="max-md:w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: false } }), 'Ditandai belum bayar')}>
+            <Button variant="outline" className="w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: false } }), 'Ditandai belum bayar')}>
               Tandai belum bayar
             </Button>
           ) : (
-            <Button className="max-md:w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: true } }), 'Ditandai lunas')}>
+            <Button className="w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: true } }), 'Ditandai lunas')}>
               Tandai lunas
             </Button>
           )}

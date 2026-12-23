@@ -23,8 +23,8 @@ function SavedPage() {
   const signIn = useSignIn();
   const saved = useQuery({ queryKey: ['saved'], queryFn: () => mySavedFn(), enabled: !!user });
   return (
-    <div className="container max-w-3xl py-8 sm:py-12">
-      <h1 className="text-[2rem] font-bold leading-tight max-md:text-[1.75rem] text-navy">Tersimpan</h1>
+    <div className="container max-w-5xl py-8">
+      <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-3xl">Tersimpan</h1>
       {loading ? null : !user ? (
         <Card className="mt-6 p-6">
           <p className="text-slate-600">Masuk untuk melihat listing yang Anda simpan.</p>
@@ -42,61 +42,45 @@ function SavedPage() {
           </Button>
         </Card>
       ) : (
-        <ul className="mt-6 space-y-3">
+        <ul className="mt-6 grid gap-3 max-lg:grid-cols-1 lg:grid-cols-2">
           {saved.data?.map(({ trip, provider }) => (
-            <li key={trip.id}>
-              <Card className="relative flex items-start gap-3 p-4">
+            <li key={trip.id} className="min-w-0">
+              <Card className="relative flex h-full items-start gap-3 p-4">
                 <Link to={route(`/t/${trip.code}`)} className="min-w-0 flex-1">
-                  <div className="max-md:hidden">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{trip.kind === 'bagasi' ? 'Jastip Bagasi' : 'Jastip Barang'}</p>
-                    <p className="font-bold text-navy">{trip.title}</p>
-                    <p className="text-sm text-slate-600">
-                      {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)}
-                      {trip.kg ? ` · sisa ${trip.kg.left} kg` : ''}
-                    </p>
-                    {trip.status !== 'open' && <p className="mt-1 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
-                    {provider && (
-                      <p className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                        {provider.name} <ProviderLabels provider={provider} />
-                      </p>
-                    )}
-                  </div>
-                  <div className="md:hidden">
-                    <p className="pr-12 text-xs font-semibold uppercase tracking-wide text-slate-500">{trip.kind === 'bagasi' ? 'Jastip Bagasi' : 'Jastip Barang'}</p>
-                    <p className="mt-0.5 pr-12 text-base font-bold text-navy">{trip.title}</p>
-                    <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-1.5" />
-                    <dl className="mt-2.5 divide-y divide-teal-100 rounded-xl bg-teal-50 px-2.5 text-sm">
+                  <p className="pr-12 text-xs font-semibold uppercase tracking-wide text-slate-500">{trip.kind === 'bagasi' ? 'Jastip Bagasi' : 'Jastip Barang'}</p>
+                  <p className="mt-0.5 pr-12 text-base font-bold text-navy">{trip.title}</p>
+                  <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-1.5" />
+                  <dl className="mt-2.5 divide-y divide-teal-100 rounded-xl bg-teal-50 px-2.5 text-sm">
+                    <div className="flex min-h-9 items-center gap-2.5">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
+                        <Navigation className="h-3 w-3 fill-current" aria-hidden />
+                      </span>
+                      <dt className="flex-1 text-slate-600">Berangkat</dt>
+                      <dd className="num font-bold text-navy">{formatDate(trip.departureDate)}</dd>
+                    </div>
+                    {trip.kg && (
                       <div className="flex min-h-9 items-center gap-2.5">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-                          <Navigation className="h-3 w-3 fill-current" aria-hidden />
+                          <Briefcase className="h-3 w-3 fill-current" aria-hidden />
                         </span>
-                        <dt className="flex-1 text-slate-600">Berangkat</dt>
-                        <dd className="num font-bold text-navy">{formatDate(trip.departureDate)}</dd>
-                      </div>
-                      {trip.kg && (
-                        <div className="flex min-h-9 items-center gap-2.5">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-                            <Briefcase className="h-3 w-3 fill-current" aria-hidden />
+                        <dt className="flex-1 text-slate-600">Sisa bagasi</dt>
+                        <dd className="num flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-navy">
+                          <span className="h-1.5 w-7 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+                            <span className="block h-full rounded-full bg-teal-500" style={{ width: `${trip.totalKg ? Math.max(6, Math.min(100, (trip.kg.left / trip.totalKg) * 100)) : 50}%` }} />
                           </span>
-                          <dt className="flex-1 text-slate-600">Sisa bagasi</dt>
-                          <dd className="num flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-navy">
-                            <span className="h-1.5 w-7 overflow-hidden rounded-full bg-slate-200" aria-hidden>
-                              <span className="block h-full rounded-full bg-teal-500" style={{ width: `${trip.totalKg ? Math.max(6, Math.min(100, (trip.kg.left / trip.totalKg) * 100)) : 50}%` }} />
-                            </span>
-                            {trip.kg.left} kg
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-                    {trip.status !== 'open' && <p className="mt-2 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
-                    {provider && (
-                      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                        {provider.name} <ProviderLabels provider={provider} />
-                      </p>
+                          {trip.kg.left} kg
+                        </dd>
+                      </div>
                     )}
-                  </div>
+                  </dl>
+                  {trip.status !== 'open' && <p className="mt-2 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
+                  {provider && (
+                    <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                      {provider.name} <ProviderLabels provider={provider} />
+                    </p>
+                  )}
                 </Link>
-                <SaveButton tripId={trip.id} className="max-md:absolute max-md:right-3 max-md:top-3" />
+                <SaveButton tripId={trip.id} className="absolute right-3 top-3" />
               </Card>
             </li>
           ))}

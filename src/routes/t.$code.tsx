@@ -5,7 +5,7 @@ import { getTripByCodeFn } from '@/backend/trips/functions';
 import type { PublicTrip } from '@/backend/views';
 import { TripItems } from '@/components/barang/TripItems';
 import { BagasiRequestDialog, emptyDraft, type BagasiDraft } from '@/components/listing/BagasiRequestForm';
-import { EmptyState, Fact, FactRows, HowItWorks, PlainText, ProviderSummary, SafetyReminder, TripBadges, ViewCount } from '@/components/listing/display';
+import { EmptyState, FactRows, HowItWorks, PlainText, ProviderSummary, SafetyReminder, TripBadges, ViewCount } from '@/components/listing/display';
 import { coverFor, countryName, formatCountdown, formatDate, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
 import { LuggageMeter } from '@/components/listing/LuggageMeter';
 import { RouteLine } from '@/components/listing/TripCard';
@@ -107,7 +107,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
   const cats = catalog.data?.categories ?? [];
 
   const howCard = catalog.data && !mine && (
-    <Card className="p-4 max-md:order-6 md:hidden">
+    <Card className="p-4 max-lg:order-6 md:hidden">
       <h2 className="mb-3 text-sm font-bold text-navy">Cara kerja</h2>
       <HowItWorks text={catalog.data.texts.how_it_works} className="gap-2.5 text-sm" />
     </Card>
@@ -124,27 +124,24 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
       {trip.status === 'draft' && (
         <p className="mb-4 rounded-2xl bg-slate-100 p-4 max-md:mt-4 text-sm text-navy">Draf: hanya Anda yang bisa melihat halaman ini. Terbitkan dari Trip saya.</p>
       )}
-      <div className="grid gap-6 max-md:flex max-md:flex-col max-md:gap-5 lg:grid-cols-[1fr_380px] lg:gap-8">
-        <div className="min-w-0 space-y-6 max-md:contents max-md:space-y-0">
-          <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-slate-100 max-md:order-[0] max-md:-mx-4 max-md:aspect-[4/3] max-md:rounded-none sm:aspect-[21/9] sm:rounded-3xl">
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-[1fr_380px] lg:gap-8">
+        <div className="min-w-0 max-lg:contents lg:space-y-5">
+          <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-slate-100 max-md:-mx-4 max-md:aspect-[4/3] max-md:rounded-none sm:aspect-[21/9] sm:rounded-3xl">
             <img src={coverFor(trip)} alt="" className="h-full w-full object-cover" />
             {trip.status !== 'draft' && <SaveButton tripId={trip.id} className="absolute right-3 top-3 h-11 w-11 sm:right-4 sm:top-4" />}
           </div>
-          <header className="space-y-2 max-md:order-1">
+          <header className="space-y-2 max-lg:order-1">
             <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
               {KIND_LABEL[trip.kind]}
               {trip.status !== 'open' && <Badge tone="muted">{TRIP_STATUS_LABEL[trip.status]}</Badge>}
               <TripBadges featured={!!trip.featuredUntil} ticketVerified={trip.ticketVerified} />
             </p>
-            <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-4xl sm:leading-10">{trip.title}</h1>
-            <p className="text-slate-600 max-md:hidden">
-              {trip.origin.city}, {countryName(trip.origin.country)} → {trip.destination.city}, {countryName(trip.destination.country)}
-            </p>
-            <RouteLine from={`${trip.origin.city}, ${countryName(trip.origin.country)}`} to={`${trip.destination.city}, ${countryName(trip.destination.country)}`} className="md:hidden" />
+            <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-3xl sm:leading-10">{trip.title}</h1>
+            <RouteLine from={`${trip.origin.city}, ${countryName(trip.origin.country)}`} to={`${trip.destination.city}, ${countryName(trip.destination.country)}`} className="md:max-w-lg md:text-base" />
           </header>
 
           <FactRows
-            className="max-md:order-2 md:hidden"
+            className="max-lg:order-2"
             rows={[
               { icon: <Navigation className="fill-current" />, label: 'Berangkat', value: formatDate(trip.departureDate), sub: formatCountdown(trip.departureDate) },
               { icon: <Navigation className="-rotate-90 fill-current" />, label: 'Tiba', value: formatDate(trip.arrivalDate) },
@@ -152,26 +149,20 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
             ]}
           />
 
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-border py-4 max-md:hidden sm:grid-cols-3">
-            <Fact label="Berangkat" value={formatDate(trip.departureDate)} sub={formatCountdown(trip.departureDate)} />
-            <Fact label="Tiba" value={formatDate(trip.arrivalDate)} />
-            <Fact label={trip.kind === 'bagasi' ? 'Batas drop-off' : 'Batas pesan'} value={formatDate(trip.deadline)} sub={formatCountdown(trip.deadline)} highlight={trip.status === 'open'} />
-          </dl>
-
           {trip.kg && trip.totalKg != null && (
-            <section aria-label="Sisa bagasi" className="max-md:order-3">
+            <section aria-label="Sisa bagasi" className="max-lg:order-3">
               <LuggageMeter total={trip.totalKg} accepted={trip.kg.accepted} held={trip.kg.held} plain={mine} />
             </section>
           )}
 
           {trip.kind === 'barang' && (
-            <div className="max-md:order-7">
+            <div className="max-lg:order-7">
               <TripItems trip={trip} />
             </div>
           )}
 
           {trip.kind === 'bagasi' && cats.length > 0 && (
-            <section aria-labelledby="cats-title" className="grid gap-4 max-md:order-4 max-md:rounded-3xl max-md:bg-white max-md:p-4 max-md:shadow-card sm:grid-cols-2">
+            <section aria-labelledby="cats-title" className="grid gap-4 rounded-3xl bg-white p-4 shadow-card max-lg:order-4 sm:grid-cols-2 md:p-5">
               <h2 id="cats-title" className="sr-only">
                 Isi yang diterima
               </h2>
@@ -206,7 +197,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
             </section>
           )}
 
-          <section aria-labelledby="detail-title" className={cn('divide-y divide-border border-y border-border max-md:order-7', mine && 'max-md:space-y-3 max-md:divide-y-0 max-md:border-y-0')}>
+          <section aria-labelledby="detail-title" className={cn('max-lg:order-7 md:grid md:grid-cols-2 md:gap-4', mine ? 'max-md:space-y-3' : 'max-md:divide-y max-md:divide-border max-md:border-y max-md:border-border')}>
             <h2 id="detail-title" className="sr-only">
               Detail
             </h2>
@@ -215,28 +206,28 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
                 <p className="whitespace-pre-line">{trip.notes}</p>
               </InfoBlock>
             )}
-            <InfoBlock title="Pembayaran" icon={<Check />} card={mine} bullets={mine ? payment.split(/(?<=\.)\s+/) : undefined}>
+            <InfoBlock title="Pembayaran" icon={<Check />} card={mine} wide={!trip.notes} bullets={payment.split(/(?<=\.)\s+/)}>
               {payment}
             </InfoBlock>
-            <InfoBlock title="Barang terlarang" icon={<Ban />} tone="red" card={mine} bullets={mine ? catalog.data?.texts.prohibited_items.split('\n') : undefined}>
+            <InfoBlock title="Barang terlarang" icon={<Ban />} tone="red" card={mine} wide bullets={catalog.data?.texts.prohibited_items.split('\n')}>
               {catalog.data ? <PlainText text={catalog.data.texts.prohibited_items} /> : <Skeleton className="h-10" />}
             </InfoBlock>
           </section>
 
-          {catalog.data && <SafetyReminder text={catalog.data.texts.safety_reminder} className="max-md:order-8" />}
+          {catalog.data && <SafetyReminder text={catalog.data.texts.safety_reminder} className="max-lg:order-8" />}
 
-          <div className="flex flex-wrap items-center gap-2 max-md:order-9">
+          <div className="flex flex-wrap items-center gap-2 max-lg:order-9">
             <ShareTripButton trip={trip} variant={mine ? 'accent' : 'outline'} />
             {!mine && <ReportButton targetType="trip" targetId={trip.id} />}
             <ViewCount n={trip.viewCount} className="ml-auto" />
           </div>
         </div>
 
-        <aside className="space-y-4 max-md:contents max-md:space-y-0 lg:sticky lg:top-24 lg:self-start">
+        <aside className="max-lg:contents lg:sticky lg:top-[5.5rem] lg:space-y-4 lg:self-start">
           <Card
             className={cn(
               'p-4 sm:p-5',
-              mine && 'max-md:order-6',
+              mine ? 'max-lg:order-6' : 'md:max-lg:order-2',
               !mine && trip.kind === 'bagasi' && 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:rounded-none max-md:border-t max-md:border-border max-md:pb-[calc(1rem+env(safe-area-inset-bottom))]',
               !mine && trip.kind === 'barang' && 'max-md:hidden',
             )}
@@ -244,17 +235,17 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
             {trip.kind === 'bagasi' ? (
               <p className={cn('text-navy', !mine && 'max-md:hidden')}>{price}</p>
             ) : (
-              <p className="font-semibold text-navy max-md:hidden">{trip.items.length} barang di trip ini</p>
+              !mine && <h2 className="text-lg font-bold text-navy">Cara kerja</h2>
             )}
             {mine ? (
               <OwnerActions trip={trip} />
             ) : trip.kind === 'bagasi' ? (
               <BuyerCta price={price} catalog={catalog.data} canRequest={canRequest} blocked={blocked} onRequest={() => setOpen(true)} />
             ) : (
-              catalog.data && <HowItWorks text={catalog.data.texts.how_it_works} className="mt-4 max-md:hidden" />
+              catalog.data && <HowItWorks text={catalog.data.texts.how_it_works} className="mt-3 gap-2.5 text-sm" />
             )}
           </Card>
-          <ProviderSummary provider={provider} className="max-md:order-5" />
+          <ProviderSummary provider={provider} className="max-lg:order-5" />
           {howCard}
         </aside>
       </div>
@@ -310,24 +301,29 @@ function OwnerActions({ trip }: { trip: PublicTrip }) {
   );
 }
 
-/** A titled text. `card` (the owner's view on phones) puts it in its own card with an icon, `bullets` as a list with dots. */
-function InfoBlock({ title, icon, tone, card, bullets, children }: { title: string; icon: React.ReactNode; tone?: 'red'; card?: boolean; bullets?: string[]; children: React.ReactNode }) {
+/**
+ * A titled text as a list with dots, in its own card with an icon. On phones the card is for the owner's view
+ * (`card`); a visitor gets a plain text there. `wide` spans both columns from md up.
+ */
+function InfoBlock({ title, icon, tone, card, wide, bullets, children }: { title: string; icon: React.ReactNode; tone?: 'red'; card?: boolean; wide?: boolean; bullets?: string[]; children: React.ReactNode }) {
   const red = tone === 'red';
   return (
-    <div className={cn('grid gap-1 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6 max-md:block', card && 'max-md:rounded-3xl max-md:p-4', card && (red ? 'max-md:bg-red-50' : 'max-md:bg-white max-md:shadow-card'))}>
-      <h3 className={cn('text-sm font-semibold text-navy', card ? 'max-md:mb-3 max-md:flex max-md:items-center max-md:gap-2' : 'max-md:mb-1')}>
-        {card && <span className={cn('hidden h-7 w-7 items-center justify-center rounded-full max-md:flex [&_svg]:h-4 [&_svg]:w-4', red ? 'bg-red-100 text-red-600' : 'bg-teal-100 text-teal-700')}>{icon}</span>}
+    <div className={cn('md:rounded-3xl md:p-5', card ? 'rounded-3xl p-4' : 'max-md:py-4', card ? (red ? 'bg-red-50' : 'bg-white shadow-card') : red ? 'md:bg-red-50' : 'md:bg-white md:shadow-card', wide && 'md:col-span-2')}>
+      <h3 className={cn('text-sm font-semibold text-navy md:mb-3 md:flex md:items-center md:gap-2 md:text-base', card ? 'mb-3 flex items-center gap-2' : 'max-md:mb-1')}>
+        <span className={cn('h-7 w-7 shrink-0 items-center justify-center rounded-full md:flex [&_svg]:h-4 [&_svg]:w-4', card ? 'flex' : 'hidden', red ? 'bg-red-100 text-red-600' : 'bg-teal-100 text-teal-700')}>{icon}</span>
         {title}
       </h3>
-      <div className={cn('text-sm leading-relaxed text-slate-600', bullets && 'max-md:hidden')}>{children}</div>
+      <div className={cn('text-sm leading-relaxed text-slate-600', bullets && (card ? 'hidden' : 'md:hidden'))}>{children}</div>
       {bullets && (
-        <ul className="grid gap-1.5 text-sm leading-relaxed text-slate-600 md:hidden">
+        <ul className={cn('grid gap-1.5 text-sm leading-relaxed text-slate-600', !card && 'max-md:hidden', wide && red && 'md:grid-cols-2 md:gap-x-8')}>
           {bullets
             .map((l) => l.trim())
             .filter(Boolean)
             .map((l, i) =>
               red && !l.startsWith('- ') ? (
-                <li key={i}>{l}</li>
+                <li key={i} className={cn(wide && 'md:col-span-2')}>
+                  {l}
+                </li>
               ) : (
                 <li key={i} className="flex gap-2.5">
                   <span className={cn('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', red ? 'bg-red-500' : 'bg-teal-500')} aria-hidden />

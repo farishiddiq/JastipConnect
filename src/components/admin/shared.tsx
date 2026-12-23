@@ -34,10 +34,10 @@ export function Table({ head, children, className, dense }: { dense?: boolean; h
   return (
     <div className={cn('overflow-x-auto rounded-2xl bg-white shadow-card', dense ? 'max-md:overflow-hidden' : 'max-md:overflow-visible max-md:bg-transparent max-md:shadow-none', className)}>
       <table className={cn('w-full min-w-[640px] text-left text-sm max-md:min-w-0', dense ? 'max-md:table-fixed' : 'max-md:block')}>
-        <thead className={cn('border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500', dense ? 'max-md:text-[10.5px] max-md:normal-case max-md:tracking-normal' : 'max-md:sr-only')}>
+        <thead className={cn('border-b border-border bg-slate-50 text-xs text-slate-500', dense ? 'max-md:text-[10.5px]' : 'max-md:sr-only')}>
           <tr>
             {head.map((h, i) => (
-              <th key={i} className={cn('px-3 py-2 font-semibold', dense && 'max-md:px-0 max-md:py-2.5', dense && i === 0 && 'max-md:w-[23%] max-md:pl-3')}>
+              <th key={i} className={cn('px-3 py-3 font-semibold md:first:pl-5 md:last:pr-5', dense && 'max-md:px-0 max-md:py-2.5', dense && i === 0 && 'max-md:w-[23%] max-md:pl-3')}>
                 {h}
               </th>
             ))}
@@ -45,7 +45,7 @@ export function Table({ head, children, className, dense }: { dense?: boolean; h
         </thead>
         <tbody
           className={cn(
-            'divide-y divide-border align-top [&_td]:px-3 [&_td]:py-2.5',
+            'divide-y divide-border align-top [&_td]:px-3 [&_td]:py-2.5 md:[&_td]:py-3 md:[&_td:first-child]:pl-5 md:[&_td:last-child]:pr-5',
             dense
               ? 'max-md:[&_td]:px-0 max-md:[&_td]:py-2 max-md:[&_td:first-child]:pl-3 max-md:[&_td:first-child]:pr-2'
               : [

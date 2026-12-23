@@ -33,7 +33,7 @@ export const route = (path: string) => path as '/';
 const FOOTER_PAGES = ['/', '/harga', '/safety', '/syarat', '/privasi', '/profile', '/admin'];
 
 /**
- * Phones only (2.0 design): the footer shows on the landing, info, profile and admin pages; pages with one task (an
+ * Phones only: the footer shows on the landing, info, profile and admin pages; pages with one task (an
  * order, a trip being edited, a Bagasi trip with its request bar, admin) go without the tab bar. Everything the
  * desktop header and footer link to stays reachable: guests get the footer everywhere, members have the links in the
  * account menu.
@@ -123,10 +123,16 @@ function Header() {
     ? [
         { to: '/trips', label: 'Trip saya', icon: LayoutList },
         { to: '/orders', label: 'Request', icon: Inbox },
+        { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       ]
     : [
         { to: '/explore', label: 'Jelajahi', icon: Compass },
-        ...(user ? [{ to: '/orders', label: 'Order', icon: Package }] : []),
+        ...(user
+          ? [
+              { to: '/orders', label: 'Order', icon: Package },
+              { to: '/saved', label: 'Tersimpan', icon: Bookmark },
+            ]
+          : []),
       ];
   return (
     <header
@@ -136,7 +142,7 @@ function Header() {
       <div className="container flex h-14 items-center gap-2 md:h-16 lg:gap-6">
         <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" aria-label="JastipConnect beranda">
           <Logo light={pro} />
-          {pro && <span className="hidden rounded-md bg-teal-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-deep sm:inline">Provider</span>}
+          {pro && <span className="hidden rounded-md bg-teal-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-deep sm:inline md:max-lg:hidden">Provider</span>}
         </Link>
         <nav aria-label="Navigasi utama" className="hidden items-center gap-1 md:flex">
           {nav.map((n) => (
@@ -147,8 +153,9 @@ function Header() {
                 'flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
                 pro ? 'text-white/70 hover:bg-white/10 hover:text-white' : 'text-slate-500 hover:bg-slate-100 hover:text-navy',
               )}
-              activeProps={{ className: pro ? '!bg-white/10 !text-white' : '!bg-slate-100 !text-navy' }}
+              activeProps={{ className: pro ? '!bg-white/10 !text-white [&_svg]:text-teal-400' : '!bg-teal-50 !text-teal-700' }}
             >
+              <n.icon className="h-[18px] w-[18px] max-lg:hidden" aria-hidden />
               {n.label}
             </Link>
           ))}
@@ -171,8 +178,9 @@ export function ModeToggle({ className, dark }: { className?: string; dark?: boo
   const set = useMutation({
     mutationFn: async (mode: 'client' | 'provider') => unwrap(await setModeFn({ data: { mode } })),
     onSuccess: async (_r, mode) => {
+      // Go first: refreshing shows the new menu, and a click on it must not be overridden by this navigation.
+      await navigate({ to: route(mode === 'provider' ? '/trips' : '/') });
       await refresh();
-      navigate({ to: route(mode === 'provider' ? '/trips' : '/') });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
@@ -421,8 +429,10 @@ function Footer({ className }: { className?: string }) {
           {demoMode && <DemoSwitcher />}
         </nav>
       </div>
-      <div className="border-t border-border py-4 text-xs text-slate-500 max-md:px-4 max-md:py-6 md:container">
-        © {new Date().getFullYear()} JastipConnect<span className="max-md:hidden"> · Marketplace jastip untuk diaspora</span>
+      <div className="md:container">
+        <p className="border-t border-border py-4 text-xs text-slate-500 max-md:px-4 max-md:py-6">
+          © {new Date().getFullYear()} JastipConnect<span className="max-md:hidden"> · Marketplace jastip untuk diaspora</span>
+        </p>
       </div>
     </footer>
   );

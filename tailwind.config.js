@@ -79,6 +79,8 @@ colors.teal.DEFAULT = ref('teal-500');
 
 /** @type {import('tailwindcss').Config} */
 export default {
+  // Hover styles only where there is a real pointer, so a tap on a phone does not leave them stuck.
+  future: { hoverOnlyWhenSupported: true },
   content: ['./src/**/*.{ts,tsx}'],
   theme: {
     container: { center: true, padding: '1rem', screens: { '2xl': '1280px' } },
@@ -97,7 +99,7 @@ export default {
         card: 'var(--shadow-card)',
         lift: '0 2px 6px rgb(var(--c-shadow) / 0.06), 0 18px 40px -12px rgb(var(--c-shadow) / 0.22)',
       },
-      transitionTimingFunction: { spring: 'cubic-bezier(0.32, 0.72, 0, 1)' },
+      transitionTimingFunction: { spring: 'cubic-bezier(0.32, 0.72, 0, 1)', snap: 'cubic-bezier(0.23, 1, 0.32, 1)' },
       borderRadius: { xl: '0.875rem', '2xl': 'var(--radius-2xl)', '3xl': 'var(--radius-3xl)' },
     },
   },

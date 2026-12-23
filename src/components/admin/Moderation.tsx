@@ -556,7 +556,8 @@ function Stat({ label, value }: { label: string; value: number }) {
 export function AuditPanel() {
   const q = useQuery({ queryKey: ['admin', 'audit'], queryFn: () => adminAuditFn() });
   const mobile = useIsMobile();
-  if (mobile && q.data && !q.data.length)
+  if (!mobile && q.data && !q.data.length) return <Empty>Belum ada catatan.</Empty>;
+  if (q.data && !q.data.length)
     return (
       <div className="overflow-hidden rounded-2xl bg-white text-sm shadow-card">
         <p className="flex justify-between border-b border-border bg-slate-50 px-4 py-4 font-semibold text-slate-500" aria-hidden>

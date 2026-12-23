@@ -122,10 +122,10 @@ export function BagasiRequestDialog({
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           <DialogHeader>
             <DialogTitle>Request titip bagasi</DialogTitle>
-            <DialogDescription className="max-md:sr-only">
+            <DialogDescription className="sr-only">
               {trip.origin.city} → {trip.destination.city} · {formatMoney(trip.pricePerKg, trip.currency)}/kg · sisa {formatKg(left)}
             </DialogDescription>
-            <div className="-mr-9 mt-1.5 space-y-2 md:hidden" aria-hidden>
+            <div className="mt-1.5 space-y-2 max-sm:-mr-9" aria-hidden>
               <RouteLine from={trip.origin.city} to={trip.destination.city} />
               <div className="flex items-center justify-between gap-2">
                 <span className="num text-sm text-slate-600">{formatMoney(trip.pricePerKg, trip.currency)}/kg</span>

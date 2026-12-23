@@ -35,7 +35,7 @@ export function TextBlock({ body, className }: { body: string; className?: strin
 
 type Section = { title: string; n?: string; blocks: string[] };
 
-/** Phones: the same text with every titled part ("1. Judul" or a line right before a list) as a numbered card. */
+/** The pages /syarat, /privasi and /safety: the same text with every titled part ("1. Judul" or a line right before a list) as a numbered card. */
 export function TextCards({ body, className }: { body: string; className?: string }) {
   const parts: (string | Section)[] = [];
   let numbered: Section | null = null;
@@ -56,7 +56,7 @@ export function TextCards({ body, className }: { body: string; className?: strin
         typeof p === 'string' ? (
           <TextPart key={i} text={p} className={p.startsWith('DRAFT') ? 'rounded-lg bg-[#FEF3E0] px-3 py-2.5' : undefined} />
         ) : (
-          <section key={i} className="rounded-2xl border border-border bg-white p-4">
+          <section key={i} className="rounded-2xl border border-border bg-white p-4 md:p-5">
             <h2 className="flex items-center gap-3 font-bold text-navy">
               <span className="num flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-800">{p.n ?? ++n}</span>
               <span className="whitespace-pre-line">{p.title}</span>
