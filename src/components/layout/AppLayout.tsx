@@ -178,8 +178,9 @@ export function ModeToggle({ className, dark }: { className?: string; dark?: boo
   const set = useMutation({
     mutationFn: async (mode: 'client' | 'provider') => unwrap(await setModeFn({ data: { mode } })),
     onSuccess: async (_r, mode) => {
+      // Go first: refreshing shows the new menu, and a click on it must not be overridden by this navigation.
+      await navigate({ to: route(mode === 'provider' ? '/trips' : '/') });
       await refresh();
-      navigate({ to: route(mode === 'provider' ? '/trips' : '/') });
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
