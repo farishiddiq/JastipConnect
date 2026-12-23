@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { acceptFn, advanceFn, answerCancelFn, cancelFn, confirmReceivedFn, declineFn, getOrderFn, rateFn } from '@/backend/orders/functions';
 import type { OrderView } from '@/backend/views';
 import { BarangOrderPanel } from '@/components/barang/BarangOrderPanel';
-import { Avatar, EmptyState, SafetyReminder, StarInput, StarRating } from '@/components/listing/display';
+import { Avatar, EmptyState, IconFact, SafetyReminder, StarInput, StarRating } from '@/components/listing/display';
 import { RouteLine } from '@/components/listing/TripCard';
 import { formatDate, formatDateTime, formatKg, formatMoney, KIND_LABEL, todayKey, waDigits } from '@/components/listing/format';
 import { SignedIn } from '@/components/listing/SignedIn';
@@ -21,7 +21,6 @@ import { ConfirmButton } from '@/components/ui/confirm';
 import { Field, Textarea } from '@/components/ui/form';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
 import { buyerCanCancelFreely, oneTapNext, STATUS_LABEL, STEPS } from '@/lib/domain/orders';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { cn } from '@/lib/utils';
 
@@ -74,10 +73,9 @@ function OrderPage() {
 
 function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog; onChange: () => void }) {
   const { order, trip, party } = view;
-  const mobile = useIsMobile();
   const step = STEPS[order.kind].indexOf(order.status);
-  // Phones: the buyer sees the item and its price inside "Detail request"; the provider keeps its card with the answer form.
-  const itemInDetail = mobile && party !== 'provider' && order.kind === 'barang';
+  // The buyer sees the item and its price inside "Detail request"; the provider keeps its card with the answer form.
+  const itemInDetail = party !== 'provider' && order.kind === 'barang';
   const cats = catalog.categories;
   const label = (k: string) => cats.find((c) => c.key === k)?.label ?? k;
   const resi = order.trackingNumber && (
@@ -93,75 +91,44 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
       <Link to="/orders" className="mb-3 inline-flex h-10 items-center gap-1.5 rounded-lg pr-2 text-sm font-semibold text-slate-500 hover:text-navy">
         <ArrowLeft className="h-4 w-4" aria-hidden /> Semua order
       </Link>
-      {mobile ? (
-      <header className="mb-4 rounded-3xl bg-white p-4 shadow-card">
-        <p className="flex items-center justify-between gap-2 text-sm text-slate-500">
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">{KIND_LABEL[order.kind]}</span>
-          <span>{party === 'buyer' ? 'Order Anda' : `Dari ${view.buyer.name}`}</span>
-        </p>
-        <h1 className="mt-3 text-lg font-bold leading-6 tracking-tight text-navy sm:text-2xl">
-          <Link to="/t/$code" params={{ code: trip.code }} className="hover:underline">
-            {trip.title}
-          </Link>
-        </h1>
-        <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-3" />
-        <dl className="mt-3 grid grid-cols-2 divide-x divide-border rounded-xl bg-slate-50 py-3">
-          <div className="flex items-center gap-2.5 px-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
-              <Navigation className="h-3.5 w-3.5 fill-current" aria-hidden />
-            </span>
-            <div>
-              <dt className="text-xs text-slate-500">Berangkat</dt>
-              <dd className="num text-sm font-bold text-navy">{formatDate(trip.departureDate)}</dd>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5 px-3">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
-              <Clock className="h-3.5 w-3.5 !stroke-2" aria-hidden />
-            </span>
-            <div>
-              <dt className="text-xs text-slate-500">Batas</dt>
-              <dd className="num text-sm font-bold text-navy">{formatDate(trip.deadline)}</dd>
-            </div>
-          </div>
+      <header className="mb-4 rounded-3xl bg-white p-4 shadow-card md:mb-5 md:grid md:grid-cols-[1fr_auto] md:items-end md:gap-x-8 md:p-5">
+        <div className="min-w-0">
+          <p className="flex items-center justify-between gap-2 text-sm text-slate-500 md:justify-start md:gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">{KIND_LABEL[order.kind]}</span>
+            <span>{party === 'buyer' ? 'Order Anda' : `Dari ${view.buyer.name}`}</span>
+            <OrderStatusBadge status={order.status} className="max-md:hidden" />
+          </p>
+          <h1 className="mt-3 text-lg font-bold leading-6 tracking-tight text-navy sm:text-2xl sm:leading-8">
+            <Link to="/t/$code" params={{ code: trip.code }} className="hover:underline">
+              {trip.title}
+            </Link>
+          </h1>
+          <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-3 md:max-w-md" />
+        </div>
+        <dl className="mt-3 grid grid-cols-2 divide-x divide-border rounded-xl bg-slate-50 py-3 md:mt-0 md:px-1">
+          <IconFact icon={<Navigation className="fill-current" aria-hidden />} label="Berangkat" value={formatDate(trip.departureDate)} />
+          <IconFact icon={<Clock className="!stroke-2" aria-hidden />} label="Batas" value={formatDate(trip.deadline)} />
         </dl>
       </header>
-      ) : (
-      <header className="mb-5">
-        <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
-          {KIND_LABEL[order.kind]} · {party === 'buyer' ? 'Order Anda' : `Dari ${view.buyer.name}`}
-          <OrderStatusBadge status={order.status} />
-        </p>
-        <h1 className="mt-1 text-2xl font-bold text-navy sm:text-3xl">
-          <Link to="/t/$code" params={{ code: trip.code }} className="hover:underline">
-            {trip.title}
-          </Link>
-        </h1>
-        <p className="text-sm text-slate-600">
-          {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)} · batas {formatDate(trip.deadline)}
-        </p>
-      </header>
-      )}
 
-      <div className="grid gap-5 max-md:flex max-md:flex-col max-md:gap-4 lg:grid-cols-[1fr_360px]">
-        <div className="min-w-0 space-y-5 max-md:contents max-md:space-y-0">
-          <div className="max-md:order-1 md:contents">
+      <div className="flex flex-col gap-4 md:gap-5 lg:grid lg:grid-cols-[1fr_360px]">
+        <div className="min-w-0 max-lg:contents lg:space-y-5">
+          <div className="max-lg:order-1">
             {party === 'provider' && <ProviderActions view={view} onChange={onChange} />}
             {party === 'buyer' && <BuyerStatus view={view} onChange={onChange} />}
           </div>
           {order.kind === 'barang' && !itemInDetail && (
-            <div className="max-md:order-3">
+            <div className="max-lg:order-3">
               <BarangOrderPanel view={view} />
             </div>
           )}
 
-          <Card className={cn('p-4 sm:p-5', party === 'provider' ? 'max-md:order-2' : 'max-md:order-5')}>
+          <Card className={cn('p-4 sm:p-5', party === 'provider' ? 'max-lg:order-2' : 'max-lg:order-5')}>
             <h2 className="text-lg font-bold text-navy">Detail request</h2>
-            {mobile ? (
-            <div className="mt-3 space-y-3 text-sm">
+            <div className="mt-3 space-y-3 text-sm md:grid md:grid-cols-2 md:gap-3 md:space-y-0">
               {order.kind === 'bagasi' ? (
                 <>
-                  <dl className="grid grid-cols-2 gap-2">
+                  <dl className="grid grid-cols-2 gap-2 md:col-span-2 md:gap-3">
                     <Tile label="Berat perkiraan">{formatKg(order.declaredKg)}</Tile>
                     <Tile label="Berat aktual" className="relative">
                       <span
@@ -199,7 +166,9 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
                   )}
                 </>
               ) : itemInDetail ? (
-                <BarangOrderPanel view={view} bare />
+                <div className="md:col-span-2">
+                  <BarangOrderPanel view={view} bare />
+                </div>
               ) : (
                 <Tile label="Barang">
                   {view.item?.title ?? '-'} × {order.quantity}
@@ -215,7 +184,7 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
               ) : (
               <>
               {resi}
-              <div className="border-t border-border pt-3">
+              <div className={cn('border-t border-border pt-3', order.kind === 'bagasi' && 'md:border-0 md:pt-0', order.kind === 'barang' && 'md:col-span-2')}>
                 <p className="mb-2 text-[13px] text-slate-500">Penerima</p>
                 <ul className="space-y-1.5 text-navy">
                   <li className="flex items-center gap-2.5">
@@ -247,41 +216,6 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
                 </div>
               )}
             </div>
-            ) : (
-            <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-              {order.kind === 'bagasi' ? (
-                <>
-                  <RowDesktop label="Berat perkiraan">{formatKg(order.declaredKg)}</RowDesktop>
-                  <RowDesktop label="Berat aktual">
-                    <span data-testid="actual-kg">{order.actualKg != null ? formatKg(order.actualKg) : 'Belum ditimbang'}</span>
-                    {diff != null && diff !== 0 && (
-                      <span className="block text-xs text-slate-500">
-                        Selisih {diff > 0 ? '+' : ''}
-                        {formatKg(diff)}
-                      </span>
-                    )}
-                  </RowDesktop>
-                  <RowDesktop label="Isi titipan">{(order.contents ?? []).map(label).join(', ') || '-'}</RowDesktop>
-                </>
-              ) : (
-                <RowDesktop label="Barang">
-                  {view.item?.title ?? '-'} × {order.quantity}
-                </RowDesktop>
-              )}
-              <RowDesktop label="Penerima">
-                {order.recipientName}
-                <span className="block text-slate-600">{order.recipientPhone}</span>
-                <span className="block whitespace-pre-line text-slate-600">{order.recipientAddress}</span>
-              </RowDesktop>
-              {order.note && <RowDesktop label="Catatan klien">{order.note}</RowDesktop>}
-              {order.trackingNumber && (
-                <RowDesktop label="Nomor resi">
-                  <span className="num font-semibold">{order.trackingNumber}</span>
-                </RowDesktop>
-              )}
-              {party === 'provider' && order.providerNotes && <RowDesktop label="Catatan Anda">{order.providerNotes}</RowDesktop>}
-            </dl>
-            )}
             {order.handoverPhotoUrl && (
               <figure className="mt-4">
                 <img src={order.handoverPhotoUrl} alt="Foto serah terima" className="h-40 rounded-xl object-cover" />
@@ -303,11 +237,11 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
             )}
           </Card>
 
-          <Card className="p-4 max-md:order-4 sm:p-5">
+          <Card className="p-4 max-lg:order-4 sm:p-5">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 className="text-lg font-bold text-navy">Status</h2>
               {party === 'provider' && step >= 0 && (
-                <p className="text-sm font-bold text-teal-700 md:hidden">
+                <p className="text-sm font-bold text-teal-700">
                   Langkah {step + 1} dari {STEPS[order.kind].length}
                 </p>
               )}
@@ -315,23 +249,23 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
             <OrderTimeline kind={order.kind} status={order.status} events={view.events} />
           </Card>
 
-          <div id="chat" className="scroll-mt-20 max-md:order-6">
+          <div id="chat" className="scroll-mt-20 max-lg:order-6">
             <ChatThread view={view} onChange={onChange} />
           </div>
         </div>
 
-        <aside className="space-y-5 max-md:contents max-md:space-y-0">
-          <div className={party === 'provider' ? 'max-md:order-3' : 'max-md:order-2'}>
+        <aside className="max-lg:contents lg:space-y-5">
+          <div className={party === 'provider' ? 'max-lg:order-3' : 'max-lg:order-2'}>
             <PaymentCard view={view} catalog={catalog} onChange={onChange} />
           </div>
-          <div className="max-md:order-3 empty:hidden">
+          <div className="max-lg:order-3 empty:hidden">
             <RatingCard view={view} onChange={onChange} />
           </div>
-          <div className="max-md:order-7 empty:hidden">
+          <div className="max-lg:order-7 empty:hidden">
             <CancelCard view={view} onChange={onChange} />
           </div>
-          <SafetyReminder text={catalog.texts.safety_reminder} className="max-md:order-8" />
-          <div className="flex justify-end max-md:order-9">
+          <SafetyReminder text={catalog.texts.safety_reminder} className="max-lg:order-8" />
+          <div className="flex justify-end max-lg:order-9">
             <ReportButton targetType="order" targetId={order.id} />
           </div>
         </aside>
@@ -340,18 +274,9 @@ function Order({ view, catalog, onChange }: { view: OrderView; catalog: Catalog;
   );
 }
 
-function RowDesktop({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <dt className="text-[13px] text-slate-500">{label}</dt>
-      <dd className="mt-0.5 font-medium text-navy">{children}</dd>
-    </div>
-  );
-}
-
 function Tile({ label, className, children }: { label: string; className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn('rounded-xl bg-slate-50 px-3 py-2', className)}>
+    <div className={cn('rounded-xl bg-slate-50 px-3 py-2 md:px-4 md:py-2.5', className)}>
       <dt className="text-xs text-slate-500">{label}</dt>
       <dd className="mt-0.5 text-sm font-bold text-navy">{children}</dd>
     </div>
@@ -381,15 +306,12 @@ function HoldNote({ until, box }: { until: Date | string | null; box?: boolean }
   if (!until) return null;
   if (box)
     return (
-      <p className="flex items-center gap-1.5 text-[13px] text-slate-600 max-md:gap-3 max-md:rounded-xl max-md:bg-[#FEF3E0] max-md:p-2.5 max-md:text-[#7A4A00]">
-        <span className="flex shrink-0 items-center justify-center max-md:h-7 max-md:w-7 max-md:rounded-full max-md:bg-[#FBD992]">
+      <p className="flex items-center gap-3 rounded-xl bg-[#FEF3E0] p-2.5 text-[13px] text-[#7A4A00]">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#FBD992]">
           <Clock className="h-4 w-4" aria-hidden />
         </span>
         <span>
-          <span className="max-md:block max-md:font-bold">
-            Ditahan sampai {formatDateTime(until)}
-            <span className="max-md:hidden">.</span>
-          </span>{' '}
+          <b className="block">Ditahan sampai {formatDateTime(until)}</b>
           Setelah itu request kedaluwarsa.
         </span>
       </p>
@@ -421,15 +343,15 @@ function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void
   const idx = steps.indexOf(order.status);
   const provider = view.provider;
   return (
-    <Card className="space-y-2 bg-teal-50 p-4 shadow-none ring-1 ring-teal-100 max-md:space-y-3 max-md:bg-white max-md:shadow-card max-md:ring-0">
+    <Card className="space-y-3 p-4 sm:p-5">
       {idx >= 0 && (
-        <p className="text-xs font-semibold text-teal-700 md:hidden">
+        <p className="text-xs font-semibold text-teal-700">
           {STATUS_LABEL[order.status]} · langkah {idx + 1} dari {steps.length}
         </p>
       )}
-      <p className="font-semibold text-navy max-md:text-lg max-md:font-bold max-md:leading-6 md:!mt-0">{text[order.status]}</p>
+      <p className="text-lg font-bold leading-6 text-navy md:text-xl">{text[order.status]}</p>
       {idx >= 0 && (
-        <div className="flex gap-1.5 md:hidden" aria-hidden>
+        <div className="flex gap-1.5" aria-hidden>
           {steps.map((st, i) => (
             <span key={st} className={cn('h-1.5 flex-1 rounded-full', i <= idx ? 'bg-teal-500' : 'bg-slate-200')} />
           ))}
@@ -451,7 +373,7 @@ function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void
       )}
       {order.cancelRequestedAt && <p className="text-[13px] text-slate-700">Permintaan batal Anda menunggu persetujuan penyedia.</p>}
       {provider && (
-        <div className="flex items-center gap-3 border-t border-border pt-3 md:hidden">
+        <div className="flex items-center gap-3 border-t border-border pt-3">
           <Avatar name={provider.name} seed={provider.id} url={provider.avatarUrl} size={40} />
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-navy">{provider.name}</p>
@@ -469,7 +391,6 @@ function BuyerStatus({ view, onChange }: { view: OrderView; onChange: () => void
 /** The provider works the order here: answer the request, one-tap next, weigh, answer a late cancellation. */
 function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => void }) {
   const { order, trip, buyer } = view;
-  const mobile = useIsMobile();
   const { busy, run } = useRun(onChange);
   const [declining, setDeclining] = React.useState(false);
   const [reason, setReason] = React.useState('');
@@ -478,7 +399,7 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
   const canWeigh = order.kind === 'bagasi' && ['accepted', 'dropped_off', 'weighed'].includes(order.status);
 
   return (
-    <Card className="space-y-3 p-4 sm:p-5 md:ring-2 md:ring-teal-500/40">
+    <Card className="space-y-3 p-4 sm:p-5">
       <div className={cn('flex flex-wrap items-center justify-between gap-2', order.status !== 'requested' && 'max-md:grid')}>
         <h2 className="text-lg font-bold text-navy">{order.status === 'requested' ? 'Request baru' : 'Langkah berikutnya'}</h2>
         {buyer.phone && (
@@ -492,12 +413,12 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
 
       {order.status === 'requested' && (
         <>
-          <p className={cn('text-sm text-slate-700', order.kind === 'bagasi' && 'max-md:sr-only')}>
+          <p className={cn('text-sm text-slate-700', order.kind === 'bagasi' && 'sr-only')}>
             {order.kind === 'bagasi'
               ? `${buyer.name} ingin titip ${formatKg(order.declaredKg)} · perkiraan ${formatMoney(order.amountDue, order.currency)}. Sisa bagasi ${formatKg(trip.kg?.left)}.`
               : `${buyer.name} meminta ${view.item?.title ?? 'barang'} × ${order.quantity}.`}
           </p>
-          {mobile && order.kind === 'bagasi' && (
+          {order.kind === 'bagasi' && (
             <dl className="grid grid-cols-3 gap-2.5" aria-hidden>
               <Tile label="Titip">{formatKg(order.declaredKg)}</Tile>
               <Tile label="Perkiraan">{formatMoney(order.amountDue, order.currency)}</Tile>
@@ -506,7 +427,7 @@ function ProviderActions({ view, onChange }: { view: OrderView; onChange: () => 
           )}
           <HoldNote until={order.holdExpiresAt} box />
           {order.kind === 'bagasi' && (
-            <div className="flex flex-wrap gap-2 max-md:grid max-md:grid-cols-2">
+            <div className="flex flex-wrap gap-2 max-md:grid max-md:grid-cols-2 md:[&>button]:min-w-36">
               <ConfirmButton
                 size="lg"
                 disabled={busy}

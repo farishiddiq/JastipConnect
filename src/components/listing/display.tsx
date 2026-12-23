@@ -9,12 +9,12 @@ const AVATAR_COLORS = ['bg-teal-100 text-teal-800', 'bg-navy-100 text-navy-700',
 
 export function Avatar({ name, seed, url, size = 40, className }: { name: string; seed?: string; url?: string | null; size?: number; className?: string }) {
   const style = { width: size, height: size, fontSize: Math.max(11, size * 0.38) };
-  if (url) return <img src={url} alt="" style={style} className={cn('shrink-0 rounded-[32%] object-cover ring-2 ring-white max-md:rounded-full max-md:ring-0', className)} />;
+  if (url) return <img src={url} alt="" style={style} className={cn('shrink-0 rounded-full object-cover', className)} />;
   return (
     <span
       aria-hidden
       style={style}
-      className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-[32%] font-bold ring-2 ring-white max-md:rounded-full max-md:ring-0', pickBySeed(seed ?? name, AVATAR_COLORS), className)}
+      className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-full font-bold', pickBySeed(seed ?? name, AVATAR_COLORS), className)}
     >
       {initials(name || '?')}
     </span>
@@ -212,16 +212,6 @@ export function ProviderSummary({ provider, link = true, className }: { provider
   );
 }
 
-export function Fact({ label, value, sub, highlight }: { label: string; value: React.ReactNode; sub?: string; highlight?: boolean }) {
-  return (
-    <div>
-      <dt className="text-[13px] text-slate-500">{label}</dt>
-      <dd className="num mt-0.5 text-base font-semibold text-navy">{value}</dd>
-      {sub && <dd className={cn('text-[13px]', highlight ? 'font-semibold text-amber-700' : 'text-slate-500')}>{sub}</dd>}
-    </div>
-  );
-}
-
 export function Notice({ children, tone = 'info', className }: { children: React.ReactNode; tone?: 'info' | 'warn'; className?: string }) {
   return (
     <div role={tone === 'warn' ? 'note' : undefined} className={cn('rounded-2xl p-3 text-[13px] leading-snug', tone === 'warn' ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : 'bg-teal-50 text-teal-900', className)}>
@@ -230,20 +220,33 @@ export function Notice({ children, tone = 'info', className }: { children: React
   );
 }
 
-/** Dates as icon rows in one card: icon tile, label (and countdown) left, value right. */
+/** Dates in one card with a round icon each: rows on phones (value on the right), three columns from md up. */
 export function FactRows({ rows, className }: { rows: { icon: React.ReactNode; label: string; value: string; sub?: string; highlight?: boolean }[]; className?: string }) {
   return (
-    <dl className={cn('divide-y divide-border rounded-3xl bg-white px-4 py-1.5 shadow-card', className)}>
+    <dl className={cn('divide-y divide-border rounded-3xl bg-white px-4 py-1.5 shadow-card md:grid md:grid-cols-3 md:divide-x md:divide-y-0 md:px-0 md:py-4', className)}>
       {rows.map((r) => (
-        <div key={r.label} className="flex min-h-12 items-center gap-3 py-1.5">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700 [&_svg]:h-3.5 [&_svg]:w-3.5">{r.icon}</span>
-          <div className="min-w-0 flex-1">
-            <dt className="text-sm text-slate-500">{r.label}</dt>
-            {r.sub && <dd className={cn('text-[12px] leading-[1.1rem]', r.highlight ? 'font-semibold text-teal-700' : 'text-slate-500')}>{r.sub}</dd>}
+        <div key={r.label} className="flex min-h-12 items-center gap-3 py-1.5 md:grid md:grid-cols-[auto_1fr] md:content-start md:gap-y-0 md:px-5 md:py-0">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700 md:row-span-3 md:h-9 md:w-9 md:self-start [&_svg]:h-3.5 [&_svg]:w-3.5 md:[&_svg]:h-4 md:[&_svg]:w-4">{r.icon}</span>
+          <div className="min-w-0 flex-1 md:contents">
+            <dt className="text-sm text-slate-500 md:col-start-2">{r.label}</dt>
+            {r.sub && <dd className={cn('text-[12px] leading-[1.1rem] md:order-2 md:col-start-2 md:mt-0.5 md:text-[13px]', r.highlight ? 'font-semibold text-teal-700' : 'text-slate-500')}>{r.sub}</dd>}
           </div>
-          <dd className="num shrink-0 text-base font-bold text-navy">{r.value}</dd>
+          <dd className="num shrink-0 text-base font-bold text-navy md:order-1 md:col-start-2">{r.value}</dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+/** One fact with a round icon, for the two-up date strip on order and trip cards. */
+export function IconFact({ icon, label, value }: { icon: React.ReactNode; label: string; value: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-2.5 px-3">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 [&_svg]:h-3.5 [&_svg]:w-3.5">{icon}</span>
+      <div>
+        <dt className="text-xs text-slate-500">{label}</dt>
+        <dd className="num text-sm font-bold text-navy">{value}</dd>
+      </div>
+    </div>
   );
 }

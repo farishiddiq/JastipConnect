@@ -155,7 +155,7 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
   return (
     <form onSubmit={next} noValidate className={cn(!editing && 'max-md:pb-20')}>
       <div ref={top} className="mb-4 scroll-mt-24">
-        <div className={cn(!editing && 'max-md:flex max-md:flex-row-reverse max-md:items-baseline max-md:justify-between')}>
+        <div className={cn(editing ? 'md:flex md:flex-row-reverse md:items-baseline md:justify-between' : 'flex flex-row-reverse items-baseline justify-between')}>
           <p className="num text-sm text-slate-500">
             Langkah {index + 1} dari {steps.length}
           </p>
@@ -184,20 +184,20 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
                 aria-checked={s.kind === k}
                 onClick={() => set({ kind: k })}
                 className={cn(
-                  'flex flex-col items-start gap-2 rounded-2xl border p-4 text-left max-md:flex-row max-md:items-center max-md:gap-3.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
+                  'flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
                   s.kind === k ? 'border-teal-500 bg-teal-50 ring-1 ring-teal-500' : 'border-border bg-white hover:bg-slate-50',
                 )}
               >
-                <span className={cn('flex shrink-0 items-center justify-center text-teal-700 max-md:h-11 max-md:w-11 max-md:rounded-xl', s.kind === k ? 'max-md:bg-white' : 'max-md:bg-teal-50')}>
+                <span className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-teal-700', s.kind === k ? 'bg-white' : 'bg-teal-50')}>
                   <Icon className="h-6 w-6" aria-hidden />
                 </span>
-                <span className="min-w-0 md:contents max-md:flex-1">
-                  <span className="font-bold text-navy max-md:block max-md:text-[15px]">{label}</span>
-                  <span className="text-sm text-slate-600 max-md:hidden">{text}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-bold text-navy">{label}</span>
+                  <span className="mt-0.5 block text-sm text-slate-600 max-md:hidden">{text}</span>
                   <span className="mt-0.5 block text-sm text-slate-600 md:hidden">{short}</span>
                 </span>
                 <span
-                  className={cn('flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 md:hidden', s.kind === k ? 'border-teal-500' : 'border-slate-200 bg-white')}
+                  className={cn('flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2', s.kind === k ? 'border-teal-500' : 'border-slate-200 bg-white')}
                   aria-hidden
                 >
                   {s.kind === k && <span className="h-2.5 w-2.5 rounded-full bg-teal-500" />}

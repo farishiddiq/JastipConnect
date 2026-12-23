@@ -14,6 +14,7 @@ import { useMe } from '@/hooks/useMe';
 import type { Category } from '@/lib/domain/categories';
 import { VIDEO_MAX_LABEL } from '@/lib/domain/uploads';
 import { errorMessage, unwrap } from '@/lib/errors';
+import { cn } from '@/lib/utils';
 import { categoryInfo, COUNTRY_LABEL, formatMoney, Notice, PlainText, useCatalog, type Country } from './common';
 import { draftErrors, draftToInput, emptyDraft, ItemFields, useScrollToError, type DraftErrors, type ItemDraft } from './ItemFields';
 import { PhotoField } from './PhotoField';
@@ -61,16 +62,15 @@ export function ItemsPage({ tripId }: { tripId: string }) {
   const closed = trip.status === 'completed' || !!trip.removedAt;
 
   return (
-    <div className="container max-w-2xl space-y-5 py-6 pb-24">
-      <header className="space-y-1">
+    <div className="container max-w-2xl py-6 pb-24 lg:max-w-6xl">
+      <header className="mb-5 space-y-1">
         <p className="text-sm font-semibold text-teal-700">Jastip Barang</p>
-        <h1 className="text-2xl font-extrabold text-navy max-md:text-[28px] max-md:leading-9 max-md:tracking-tight">{trip.title}</h1>
-        <p className="text-sm text-slate-500 max-md:hidden">
-          {trip.origin.city} → {trip.destination.city} · batas pesan {trip.deadline}
-        </p>
-        <RouteLine from={trip.origin.city} to={trip.destination.city} className="pt-1 md:hidden" />
+        <h1 className="text-[28px] font-extrabold leading-9 tracking-tight text-navy sm:text-3xl sm:leading-10">{trip.title}</h1>
+        <RouteLine from={trip.origin.city} to={trip.destination.city} className="pt-1 md:max-w-md" />
       </header>
-      <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card md:hidden">
+      <div className={cn('flex flex-col gap-5', !closed && 'lg:grid lg:grid-cols-[1fr_400px] lg:items-start lg:gap-8')}>
+      <div className="flex min-w-0 flex-col gap-5 max-lg:contents lg:order-2">
+      <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card">
         <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
           <Clock className="h-3.5 w-3.5" aria-hidden />
         </span>
@@ -83,10 +83,16 @@ export function ItemsPage({ tripId }: { tripId: string }) {
 
       <SharePanel trip={trip} />
       {trip.status === 'draft' && <Notice tone="amber">Trip masih draf. Barang baru terlihat oleh klien setelah trip dipublikasikan.</Notice>}
-      <Notice className="max-md:bg-white/70">
+      <Notice className="bg-white/70">
         <PlainText text={catalog.data.texts.barang_not_reserved} />
       </Notice>
 
+      <div className="max-lg:order-last">
+        <PostedItems trip={trip} categories={catalog.data.categories} readOnly={closed} />
+      </div>
+      </div>
+
+      <div className="min-w-0">
       {!closed && (
         <section className="space-y-4">
           <Tabs
@@ -105,8 +111,8 @@ export function ItemsPage({ tripId }: { tripId: string }) {
           )}
         </section>
       )}
-
-      <PostedItems trip={trip} categories={catalog.data.categories} readOnly={closed} />
+      </div>
+      </div>
     </div>
   );
 }
@@ -124,12 +130,12 @@ function SharePanel({ trip }: { trip: PublicTrip }) {
   const wa = `https://wa.me/?text=${encodeURIComponent(`${trip.title}\nLihat barang dan pesan di sini: ${url}`)}`;
   const tapped = () => void shareClickedFn({ data: { tripId: trip.id } }).catch(() => {});
   return (
-    <Card className="flex flex-wrap items-center gap-2 p-4 max-md:grid max-md:grid-cols-2">
-      <p className="w-full text-sm text-slate-600 max-md:col-span-2">
+    <Card className="grid grid-cols-2 items-center gap-2 p-4">
+      <p className="col-span-2 text-sm text-slate-600">
         <span className="max-md:hidden">Semua barang ada di satu halaman. Bagikan link-nya ke grup WhatsApp; barang baru langsung muncul di sana.</span>
         <span className="md:hidden">Satu halaman untuk semua barang.</span>
       </p>
-      <Button asChild variant="accent" className="max-md:col-span-2">
+      <Button asChild variant="accent" className="col-span-2">
         <a href={wa} target="_blank" rel="noopener noreferrer" onClick={tapped}>
           <Share2 /> Bagikan ke grup WhatsApp
         </a>
@@ -149,7 +155,7 @@ function SharePanel({ trip }: { trip: PublicTrip }) {
       >
         {copied ? <Check /> : <Copy />} {copied ? 'Tersalin' : 'Salin link'}
       </Button>
-      <Button asChild variant="ghost" className="max-md:border max-md:border-border">
+      <Button asChild variant="ghost" className="border border-border">
         <a href={`/t/${trip.code}`}>
           <ExternalLink /> Lihat halaman
         </a>
@@ -329,8 +335,7 @@ function PostedItems({ trip, categories, readOnly }: { trip: PublicTrip; categor
                   <p className="text-sm font-bold text-navy">{formatMoney(it.price, trip.currency)}</p>
                   <p className="text-xs text-slate-500">
                     {cat.label}
-                    <span className="max-md:hidden"> · </span>
-                    <br className="md:hidden" />
+                    <br />
                     {COUNTRY_LABEL[it.boughtIn as Country]}
                     {it.quantity != null && ` · ${it.left ? `tersisa ${it.left}` : 'habis'} (${it.sold} diterima)`}
                   </p>

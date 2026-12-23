@@ -43,19 +43,18 @@ export function OrderTimeline({ kind, status, events }: { kind: TripKind; status
           {at(status === 'cancelled' ? 'cancelled' : status) && <span className="ml-2 font-normal text-slate-500">{formatDateTime(at(status)!)}</span>}
         </p>
       )}
-      <ol className="grid gap-0" aria-label="Status order">
+      <ol className="grid gap-0 md:auto-cols-fr md:grid-flow-col" aria-label="Status order">
         {steps.map((s, i) => {
           const done = i <= reached;
           const current = i === reached;
           const t = at(s);
           return (
-            <li key={s} className="relative flex gap-3 pb-4 last:pb-0" aria-current={current ? 'step' : undefined}>
-              {i < steps.length - 1 && <span className={cn('absolute left-[11px] top-6 h-[calc(100%-1.25rem)] w-0.5', i < reached ? 'bg-teal-500' : 'bg-slate-200')} aria-hidden />}
+            <li key={s} className="relative flex gap-3 pb-4 last:pb-0 md:flex-col md:gap-2 md:pb-0 md:pr-2" aria-current={current ? 'step' : undefined}>
+              {i < steps.length - 1 && <span className={cn('absolute left-[11px] top-6 h-[calc(100%-1.25rem)] w-0.5 md:left-7 md:right-1 md:top-[11px] md:h-0.5 md:w-auto md:rounded-full', i < reached ? 'bg-teal-500' : 'bg-slate-200')} aria-hidden />}
               <span
                 className={cn(
                   'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
                   done ? 'bg-teal-500 text-deep' : 'bg-slate-200 text-slate-500',
-                  current && 'md:ring-4 md:ring-teal-100',
                 )}
               >
                 {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}

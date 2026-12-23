@@ -37,7 +37,7 @@ function Orders() {
   const list = show === 'open' ? all.filter((o) => isOpen(o.status)) : all;
 
   return (
-    <div className="container max-w-3xl py-6 sm:py-8">
+    <div className="container max-w-5xl py-6 sm:py-8">
       <PageHeader
         title={side === 'provider' ? 'Request masuk' : 'Order saya'}
         actions={
@@ -71,29 +71,11 @@ function Orders() {
       {q.isLoading ? (
         <Skeleton className="h-48" />
       ) : list.length ? (
-        <ul className="space-y-3">
+        <ul className="grid gap-3 max-lg:grid-cols-1 lg:grid-cols-2">
           {list.map((o) => (
-            <li key={o.id}>
-              <Link to="/orders/$id" params={{ id: o.id }} className="block rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-                <Card className="flex items-start justify-between gap-3 p-4 transition hover:shadow-lift max-md:hidden">
-                  <div className="min-w-0">
-                    <p className="truncate font-semibold text-navy">{side === 'provider' ? o.buyerName : o.tripTitle}</p>
-                    <p className="truncate text-sm text-slate-600">
-                      {side === 'provider' ? `${o.tripTitle} · ` : ''}
-                      {o.kind === 'bagasi' ? formatKg(o.actualKg ?? o.declaredKg) : `${o.itemTitle ?? 'Barang'} × ${o.quantity}`}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {formatDateTime(o.updatedAt)}
-                      {o.cancelRequestedAt && ' · minta batal'}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 flex-col items-end gap-1.5">
-                    <OrderStatusBadge status={o.status} />
-                    {!['requested', 'declined', 'cancelled', 'expired'].includes(o.status) && <PaymentBadge status={o.paymentStatus} />}
-                    <span className="num text-xs text-slate-600">{formatMoney(o.amountDue, o.currency)}</span>
-                  </div>
-                </Card>
-                <Card className="p-4 transition hover:shadow-lift md:hidden">
+            <li key={o.id} className="min-w-0">
+              <Link to="/orders/$id" params={{ id: o.id }} className="block h-full rounded-3xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+                <Card className="flex h-full flex-col p-4 transition-shadow hover:shadow-lift">
                   <div className="flex gap-3">
                     {side === 'provider' ? (
                       <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-100 text-sm font-bold text-teal-800">
@@ -120,7 +102,8 @@ function Orders() {
                       </div>
                     </div>
                   </div>
-                  <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border pt-2.5">
+                  <div className="mt-auto pt-2.5">
+                    <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
                     <span className="num inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">
                       <Clock className="h-3.5 w-3.5" aria-hidden />
                       {(() => {
@@ -133,6 +116,7 @@ function Orders() {
                       })()}
                     </span>
                     <span className="num text-base font-bold text-navy">{formatMoney(o.amountDue, o.currency)}</span>
+                    </div>
                   </div>
                 </Card>
               </Link>

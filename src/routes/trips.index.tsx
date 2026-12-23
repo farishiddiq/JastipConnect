@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Clock, ExternalLink, FileSpreadsheet, Package, Pencil, Navigation, PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { closeTripFn, completeTripFn, myTripsFn } from '@/backend/trips/functions';
-import { EmptyState, PageHeader, ViewCount } from '@/components/listing/display';
+import { EmptyState, IconFact, PageHeader, ViewCount } from '@/components/listing/display';
 import { coverFor, formatDate, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
 import { RouteLine } from '@/components/listing/TripCard';
 import { ShareTripButton } from '@/components/listing/ShareTrip';
@@ -15,7 +15,6 @@ import { PublishProblemNote, usePublish } from '@/components/trips/publish';
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
-import { useIsMobile } from '@/hooks/useIsMobile';
 import { cn } from '@/lib/utils';
 import { errorMessage, unwrap } from '@/lib/errors';
 
@@ -34,7 +33,7 @@ type MyTrip = Awaited<ReturnType<typeof myTripsFn>>[number];
 function MyTrips() {
   const q = useQuery({ queryKey: ['trips', 'mine'], queryFn: () => myTripsFn() });
   return (
-    <div className="container max-w-4xl py-6 sm:py-8">
+    <div className="container max-w-5xl py-6 sm:py-8">
       <PageHeader
         title="Trip saya"
         actions={
@@ -76,7 +75,6 @@ function TripRow({ trip }: { trip: MyTrip }) {
   const { publish, busy, problem } = usePublish();
   const [working, setWorking] = React.useState(false);
   const removed = !!trip.removedAt;
-  const mobile = useIsMobile();
   const live = trip.status !== 'draft' && trip.status !== 'completed';
 
   async function run(fn: typeof closeTripFn | typeof completeTripFn, done: string) {
@@ -95,29 +93,9 @@ function TripRow({ trip }: { trip: MyTrip }) {
   return (
     <>
     <Card className="p-4 sm:p-5">
-      <div className="flex gap-4 max-md:hidden">
-        <img src={coverFor(trip)} alt="" className="hidden h-24 w-32 shrink-0 rounded-2xl object-cover sm:block" />
-        <div className="min-w-0 flex-1">
-          <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            {KIND_LABEL[trip.kind]}
-            <Badge tone={trip.status === 'open' ? 'teal' : 'muted'}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
-            {removed && <Badge tone="red">Dihapus admin{trip.removedReason ? `: ${trip.removedReason}` : ''}</Badge>}
-            {trip.ticketStatus === 'pending' && <Badge tone="amber">Tiket diperiksa</Badge>}
-            {trip.ticketVerified && <Badge tone="teal">Tiket terverifikasi</Badge>}
-          </p>
-          <h2 className="mt-1 truncate text-lg font-bold text-navy">{trip.title}</h2>
-          <p className="num text-sm text-slate-600">
-            {trip.origin.city} → {trip.destination.city} · berangkat {formatDate(trip.departureDate)} · batas {formatDate(trip.deadline)}
-          </p>
-          <p className="num mt-1 text-sm text-slate-600">
-            {trip.kg ? `Sisa ${formatKg(trip.kg.left)} dari ${formatKg(trip.totalKg)} · ${formatMoney(trip.pricePerKg, trip.currency)}/kg` : `${trip.items.length} barang`}
-            {' · '}
-            <ViewCount n={trip.viewCount} />
-          </p>
-        </div>
-      </div>
-
-      <div className="min-w-0 md:hidden">
+      <div className="md:flex md:gap-5">
+      <img src={coverFor(trip)} alt="" className="w-40 shrink-0 self-stretch rounded-2xl object-cover max-md:hidden lg:w-48" />
+      <div className="min-w-0 flex-1">
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
           <span className="mr-0.5">{KIND_LABEL[trip.kind]}</span>
           <Badge tone={trip.status === 'open' ? 'teal' : 'muted'}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
@@ -128,24 +106,8 @@ function TripRow({ trip }: { trip: MyTrip }) {
         <h2 className="mt-2 text-lg font-bold leading-snug text-navy">{trip.title}</h2>
         <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-2" />
         <dl className="mt-3 grid grid-cols-2 divide-x divide-border rounded-xl bg-slate-50 py-3">
-          <div className="flex items-center gap-2.5 px-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-              <Navigation className="h-3.5 w-3.5 fill-current" aria-hidden />
-            </span>
-            <div>
-              <dt className="text-xs text-slate-500">Berangkat</dt>
-              <dd className="num text-sm font-bold text-navy">{formatDate(trip.departureDate)}</dd>
-            </div>
-          </div>
-          <div className="flex items-center gap-2.5 px-3">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-              <Clock className="h-3.5 w-3.5" aria-hidden />
-            </span>
-            <div>
-              <dt className="text-xs text-slate-500">Batas</dt>
-              <dd className="num text-sm font-bold text-navy">{formatDate(trip.deadline)}</dd>
-            </div>
-          </div>
+          <IconFact icon={<Navigation className="fill-current" aria-hidden />} label="Berangkat" value={formatDate(trip.departureDate)} />
+          <IconFact icon={<Clock aria-hidden />} label="Batas" value={formatDate(trip.deadline)} />
         </dl>
         {trip.kg && trip.totalKg ? (
           <div className="mt-3">
@@ -169,8 +131,9 @@ function TripRow({ trip }: { trip: MyTrip }) {
           </span>
         </p>
       </div>
+      </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-4 max-md:border-t max-md:border-border max-md:pt-4 max-md:[&>*]:w-full max-md:[&>*]:px-2 max-md:[&>*:nth-child(-n+2)]:col-span-2 max-md:[&>*:nth-child(-n+2)]:px-4 max-md:[&>*:nth-child(n+3)]:border-0 max-md:[&>*:nth-child(n+3)]:bg-slate-100 max-md:[&>*:nth-child(n+3)]:shadow-none">
+      <div className="mt-4 flex flex-wrap gap-2 border-t border-border pt-4 max-md:grid max-md:grid-cols-4 max-md:[&>*]:w-full max-md:[&>*]:px-2 max-md:[&>*:nth-child(-n+2)]:col-span-2 max-md:[&>*:nth-child(-n+2)]:px-4 max-md:[&>*:nth-child(n+3)]:border-0 max-md:[&>*:nth-child(n+3)]:bg-slate-100 max-md:[&>*:nth-child(n+3)]:shadow-none">
         {trip.status === 'draft' && !removed && (
           trip.kind === 'barang' && !trip.items.length ? (
             <Button asChild>
@@ -240,12 +203,11 @@ function TripRow({ trip }: { trip: MyTrip }) {
       <PublishProblemNote problem={problem} />
       {live && (
         <div className="empty:hidden mt-4 space-y-3">
-          {!mobile && <PromotePanel tripId={trip.id} />}
-          {!(mobile && trip.ticketVerified) && <TicketUpload tripId={trip.id} />}
+          {!trip.ticketVerified && <TicketUpload tripId={trip.id} />}
         </div>
       )}
     </Card>
-    {live && mobile && <PromotePanel tripId={trip.id} className="mt-3" />}
+    {live && <PromotePanel tripId={trip.id} className="mt-3" />}
     </>
   );
 }

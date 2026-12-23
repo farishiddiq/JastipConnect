@@ -158,7 +158,7 @@ function Sheet() {
       </div>
 
       {shown.length ? (
-        <Card className="relative md:overflow-x-auto">
+        <Card className="relative md:overflow-x-auto md:[&_td:first-child]:pl-5 md:[&_td:last-child]:pr-5 md:[&_th:first-child]:pl-5 md:[&_th:last-child]:pr-5">
           <table className="w-full text-left text-sm max-md:table-fixed md:min-w-[1100px]">
             {mobile ? (
               <thead className="border-b border-border text-[11px] uppercase tracking-wide text-slate-500">
@@ -169,7 +169,7 @@ function Sheet() {
                 </tr>
               </thead>
             ) : (
-            <thead className="border-b border-border text-xs uppercase tracking-wide text-slate-500">
+            <thead className="border-b border-border bg-slate-50 text-xs text-slate-500 [&_th]:font-semibold">
               <tr>
                 <th scope="col" className="px-3 py-3">Klien</th>
                 <th scope="col" className="px-3 py-3">{trip.kind === 'bagasi' ? 'Kg perkiraan / aktual' : 'Barang'}</th>
@@ -198,9 +198,9 @@ function Sheet() {
 
 function Total({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-2xl bg-white p-3 shadow-card">
+    <div className="rounded-2xl bg-white p-3 shadow-card md:p-4">
       <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="num text-xl font-bold text-navy">{value}</dd>
+      <dd className="num text-xl font-bold text-navy md:text-[28px] md:leading-9">{value}</dd>
     </div>
   );
 }
@@ -365,7 +365,7 @@ function SheetRow({ row: o, kind, pricePerKg, mobile, defaultOpen, onChange }: {
     );
 
   return (
-    <tr className="align-top">
+    <tr className="align-top transition-colors hover:bg-slate-50/60">
       <td className="px-3 py-3">
         <Link to="/orders/$id" params={{ id: o.id }} className="font-semibold text-navy hover:underline">
           {o.buyerName}
@@ -440,8 +440,8 @@ function SheetRow({ row: o, kind, pricePerKg, mobile, defaultOpen, onChange }: {
         )}
       </td>
       <td className="px-3 py-3">
-        <PaymentBadge status={o.paymentStatus} />
-        <span className="num mt-1 block text-xs text-slate-600">{formatMoney(o.amountDue, o.currency)}</span>
+        <PaymentBadge status={o.paymentStatus} className={cn(o.paymentStatus === 'paid' && 'bg-teal-50 text-teal-700')} />
+        <span className="num mt-1.5 block text-sm font-bold text-navy">{formatMoney(o.amountDue, o.currency)}</span>
         {o.paymentProofId && o.paymentStatus !== 'paid' && <span className="block text-xs font-semibold text-amber-700">Ada bukti bayar</span>}
       </td>
       <td className="max-w-[220px] px-3 py-3 text-xs text-slate-600">

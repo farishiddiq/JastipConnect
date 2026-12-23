@@ -42,8 +42,8 @@ function ProfilePage() {
   const profile = useQuery({ queryKey: PROFILE_KEY, queryFn: () => myProfileFn(), enabled: !!user });
 
   return (
-    <div className="container max-w-2xl space-y-5 py-8 sm:py-12">
-      <h1 className="text-[2rem] font-bold leading-tight text-navy">Profil</h1>
+    <div className="container max-w-2xl space-y-5 py-8 lg:max-w-5xl">
+      <h1 className="text-[2rem] font-bold leading-tight text-navy sm:text-3xl">Profil</h1>
       {emailToken && <ConfirmEmail token={emailToken} />}
       {loading ? null : !user ? (
         <Card className="p-6">
@@ -53,12 +53,18 @@ function ProfilePage() {
           </Button>
         </Card>
       ) : profile.data ? (
-        <>
-          <ProfileForm p={profile.data} />
-          <Contact p={profile.data} />
-          <Payment p={profile.data} />
-          <DeleteAccount />
-        </>
+        <div className="flex flex-col gap-5 lg:grid lg:grid-cols-2 lg:items-start">
+          <div className="max-lg:contents lg:space-y-5">
+            <ProfileForm p={profile.data} />
+            <div className="max-lg:order-last">
+              <DeleteAccount />
+            </div>
+          </div>
+          <div className="max-lg:contents lg:space-y-5">
+            <Contact p={profile.data} />
+            <Payment p={profile.data} />
+          </div>
+        </div>
       ) : null}
     </div>
   );

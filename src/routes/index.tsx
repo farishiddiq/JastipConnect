@@ -34,17 +34,17 @@ function Home() {
   return (
     <>
       {user && <ActiveOrders name={user.name.split(' ')[0] ?? ''} />}
-      <section className="container pt-4 max-md:px-0 max-md:pt-0 sm:pt-6">
-        <div className={cn('relative overflow-hidden rounded-[2rem] bg-slate-100 max-md:rounded-none max-md:rounded-b-3xl', user ? 'max-md:bg-white' : 'max-md:bg-gradient-to-b max-md:from-[#E3F8F4] max-md:to-white')}>
+      <section className="container max-md:px-0 md:pt-6">
+        <div className={cn('relative overflow-hidden rounded-b-3xl md:rounded-3xl md:bg-gradient-to-b md:from-[#E3F8F4] md:to-white md:shadow-card', user ? 'max-md:bg-white' : 'max-md:bg-gradient-to-b max-md:from-[#E3F8F4] max-md:to-white')}>
           <div className="grid grid-cols-1 gap-2 px-5 pt-8 max-md:px-4 max-md:pb-6 max-md:pt-6 sm:px-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-10 lg:px-14">
             <div className="min-w-0 lg:pb-14">
               <h1 className="max-md:text-[1.75rem] max-md:leading-9 text-[2.3rem] font-bold leading-[1.06] text-navy sm:text-5xl lg:text-[3.3rem]">
                 Bawa{' '}
-                <Chip i={0} rot={-3} className="bg-teal-200 text-navy">
+                <Chip i={0} rot={-3} className="bg-teal-50 text-teal-700">
                   rumah
                 </Chip>{' '}
                 lebih dekat, lewat{' '}
-                <Chip i={1} rot={2} className="bg-navy text-white">
+                <Chip i={1} rot={2} className="bg-teal-50 text-teal-700">
                   bagasi
                 </Chip>{' '}
                 sesama diaspora.
@@ -62,68 +62,63 @@ function Home() {
       </section>
 
       <section className="container pt-8 sm:pt-12" aria-labelledby="kind-title">
-        <h2 id="kind-title" className="text-xl font-semibold text-navy sm:text-3xl">
+        <h2 id="kind-title" className="text-xl font-semibold text-navy sm:text-2xl">
           Mau titip apa?
         </h2>
-        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[1.5fr_1fr]">
+        <div className="mt-4 grid grid-cols-2 gap-3 md:gap-4">
           <KindTile kind="bagasi" image="/images/luggage.webp" icon={<Plane className="text-teal-600" />} title="Jastip Bagasi" text="Titip lewat sisa bagasi. Bayar per kg, ditimbang saat serah terima." />
           <KindTile kind="barang" image="/images/shopping.webp" icon={<ShoppingBag className="text-teal-600" />} title="Jastip Barang" text="Pesan barang yang dibelikan penyedia selama perjalanan." />
         </div>
       </section>
 
       <section className="container pt-8 sm:pt-12" aria-labelledby="soon-title">
-        <div className="rounded-[2rem] bg-slate-100 p-4 max-md:rounded-none max-md:bg-transparent max-md:p-0 sm:p-7">
-          <div className="mb-4 flex items-end justify-between gap-4">
-            <h2 id="soon-title" className="text-xl font-semibold text-navy sm:text-3xl">
-              Segera berangkat
-            </h2>
-            <Link to="/explore" className="flex shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-teal-700 hover:underline">
-              Lihat semua <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-          {trips.isLoading ? (
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-72" />
-              ))}
-            </div>
-          ) : list.length ? (
-            <>
-              <TripGrid trips={list.slice(0, 4)} compact className="md:hidden" />
-              <TripGrid trips={list} compact className="max-md:hidden" />
-            </>
-          ) : (
-            <EmptyState
-              icon={<Plane />}
-              title="Belum ada trip terbuka"
-              description="Jadilah yang pertama memasang trip."
-              action={
-                <Button asChild>
-                  <Link to="/trips/new">Pasang trip</Link>
-                </Button>
-              }
-            />
-          )}
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <h2 id="soon-title" className="text-xl font-semibold text-navy sm:text-2xl">
+            Segera berangkat
+          </h2>
+          <Link to="/explore" className="flex shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-teal-700 hover:underline">
+            Lihat semua <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
+        {trips.isLoading ? (
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            {[0, 1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-72" />
+            ))}
+          </div>
+        ) : list.length ? (
+          <>
+            <TripGrid trips={list.slice(0, 4)} compact className="md:hidden" />
+            <TripGrid trips={list} compact className="max-md:hidden" />
+          </>
+        ) : (
+          <EmptyState
+            icon={<Plane />}
+            title="Belum ada trip terbuka"
+            description="Jadilah yang pertama memasang trip."
+            action={
+              <Button asChild>
+                <Link to="/trips/new">Pasang trip</Link>
+              </Button>
+            }
+          />
+        )}
       </section>
 
       <section className="container pt-12 sm:pt-16" aria-labelledby="how-title">
-        <h2 id="how-title" className="text-xl font-semibold text-navy sm:text-3xl">
+        <h2 id="how-title" className="text-xl font-semibold text-navy sm:text-2xl">
           Cara kerja
         </h2>
         <p className="mt-1 text-sm text-slate-500">
           Gratis untuk klien.<span className="max-md:hidden"> Daftar cukup dengan link masuk saat request pertama.</span>
         </p>
-        <ol className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-white px-4 shadow-card sm:mt-5 sm:px-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:overflow-visible sm:rounded-none sm:bg-transparent sm:shadow-none lg:grid-cols-5">
+        <ol className="mt-4 divide-y divide-border overflow-hidden rounded-3xl bg-white px-4 shadow-card lg:grid lg:grid-cols-5 lg:divide-x lg:divide-y-0 lg:px-0">
           {HOW_STEPS.map((st, i) => (
-            <li key={st.title} className="rise flex items-start gap-4 py-4 sm:block sm:gap-0 sm:rounded-3xl sm:bg-white sm:p-5 sm:shadow-card" style={{ ['--i' as string]: i }}>
-              <span className="flex items-center gap-2">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                  <st.icon className="h-[18px] w-[18px]" aria-hidden />
-                </span>
-                <span className="num hidden text-xs font-bold text-slate-400 sm:inline">0{i + 1}</span>
+            <li key={st.title} className="rise flex items-start gap-4 py-4 lg:block lg:p-5" style={{ ['--i' as string]: i }}>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
+                <st.icon className="h-[18px] w-[18px]" aria-hidden />
               </span>
-              <span className="min-w-0 sm:mt-3 sm:block">
+              <span className="min-w-0 lg:mt-3 lg:block">
                 <h3 className="text-base font-semibold text-navy">{st.title}</h3>
                 <p className="mt-0.5 text-sm leading-snug text-slate-600">
                   <span className="max-md:hidden">{st.text}</span>
@@ -144,7 +139,7 @@ function Home() {
       <section className="container py-14 max-md:pb-0 max-md:pt-8" aria-labelledby="cta-title">
         <div className="grid gap-6 rounded-3xl bg-navy px-6 py-10 max-md:py-6 text-white sm:px-10 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
-            <h2 id="cta-title" className="text-3xl font-semibold leading-tight max-md:max-w-[15rem] max-md:text-lg max-md:leading-6 sm:text-4xl">
+            <h2 id="cta-title" className="text-3xl font-semibold leading-tight max-md:max-w-[15rem] max-md:text-lg max-md:leading-6">
               Pulang kampung dengan bagasi longgar?
             </h2>
             <p className="mt-2 text-base text-white/75 md:hidden">Gratis, tanpa batas order.</p>
@@ -163,7 +158,7 @@ function Home() {
   );
 }
 
-/** Phone only: the trip behind the hero as a small ticket, as in the 2.0 design. */
+/** Phones: the trip behind the hero as a small ticket. From md up the hero has the animation next to it instead. */
 function HeroTicket({ trip }: { trip?: PublicTrip }) {
   if (!trip) return null;
   return (
@@ -202,7 +197,7 @@ function HeroTicket({ trip }: { trip?: PublicTrip }) {
 
 function Chip({ i, rot, className, children }: { i: number; rot: number; className?: string; children: React.ReactNode }) {
   return (
-    <span className={cn('chip-pop inline-block rounded-2xl px-2.5 pb-0.5 shadow-card max-md:rounded-lg max-md:bg-teal-50 max-md:px-2 max-md:pb-0 max-md:text-teal-700 max-md:[transform:none] max-md:[animation:none]', className)} style={{ ['--i' as string]: i, ['--r' as string]: `${rot}deg` }}>
+    <span className={cn('chip-pop inline-block rounded-lg px-2 max-md:[animation:none] md:rounded-xl md:bg-teal-100 md:px-3', className)} style={{ ['--i' as string]: i, ['--r' as string]: `${rot}deg` }}>
       {children}
     </span>
   );
@@ -214,7 +209,7 @@ function HeroSearch() {
   return (
     <form
       role="search"
-      className="mt-6 flex max-w-md gap-2 max-md:rounded-2xl max-md:bg-slate-100 max-md:p-1 sm:mt-8"
+      className="mt-6 flex max-w-md gap-2 rounded-2xl bg-slate-100 p-1 sm:mt-8 md:max-w-lg md:bg-white md:p-1.5 md:shadow-card"
       onSubmit={(e) => {
         e.preventDefault();
         navigate({ to: '/explore', search: q.trim() ? { q: q.trim() } : {} });
@@ -230,10 +225,10 @@ function HeroSearch() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Riyadh, Jakarta, kurma…"
-          className="h-14 w-full rounded-full bg-white pl-12 pr-4 text-base shadow-card max-md:h-12 max-md:rounded-xl max-md:bg-transparent max-md:pr-2 max-md:shadow-none placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+          className="h-12 w-full rounded-xl bg-transparent pl-12 pr-2 text-base placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
         />
       </div>
-      <Button type="submit" variant="accent" className="h-14 rounded-full px-6 text-base max-md:h-12 max-md:rounded-xl">
+      <Button type="submit" variant="accent" className="h-12 px-6 text-base">
         Cari
       </Button>
     </form>
@@ -245,7 +240,7 @@ function KindTile({ kind, image, icon, title, text }: { kind: 'bagasi' | 'barang
     <Link
       to="/explore"
       search={{ kind }}
-      className="group flex flex-col gap-3 rounded-3xl bg-white p-2 shadow-card sm:flex-row sm:items-center sm:gap-4 transition duration-200 ease-spring hover:shadow-lift active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+      className="group flex flex-col gap-3 rounded-3xl bg-white p-2 shadow-card sm:flex-row sm:items-center sm:gap-4 transition-[transform,box-shadow] duration-200 ease-snap hover:shadow-lift active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
     >
       <img src={image} alt="" loading="lazy" className="h-24 w-full shrink-0 rounded-xl object-cover sm:h-28 sm:w-28 sm:rounded-xl" />
       <span className="min-w-0 flex-1 px-2 pb-2 sm:px-0 sm:py-1 sm:pr-2">
@@ -269,7 +264,7 @@ function ActiveOrders({ name }: { name: string }) {
   if (!active.length) return null;
   return (
     <section className="container pt-4 max-md:pb-2 sm:pt-6" aria-labelledby="mine-title">
-      <div className="rounded-[2rem] bg-teal-50 p-4 max-md:rounded-3xl ring-1 ring-teal-100 sm:p-6">
+      <div className="rounded-3xl bg-teal-50 p-4 ring-1 ring-teal-100 sm:p-5">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-teal-800">Halo, {name}</p>
@@ -284,7 +279,7 @@ function ActiveOrders({ name }: { name: string }) {
         <ul className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
           {active.slice(0, 6).map((o) => (
             <li key={o.id} className="w-[250px] shrink-0">
-              <Link to="/orders/$id" params={{ id: o.id }} className="flex h-full flex-col gap-2 rounded-2xl bg-white p-4 shadow-card transition hover:shadow-lift">
+              <Link to="/orders/$id" params={{ id: o.id }} className="flex h-full flex-col gap-2 rounded-2xl bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
                 <span className="flex items-center justify-between gap-2">
                   <OrderStatusBadge status={o.status} />
                   <span className="num text-xs text-slate-500">{formatMoney(o.amountDue, o.currency)}</span>

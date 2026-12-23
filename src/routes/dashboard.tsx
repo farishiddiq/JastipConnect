@@ -46,7 +46,7 @@ function Dashboard() {
   const kgLeft = open.reduce((s, t) => s + (t.kg?.left ?? 0), 0);
 
   return (
-    <div className="container max-w-4xl py-6 sm:py-8">
+    <div className="container max-w-5xl py-6 sm:py-8">
       <PageHeader
         title="Dasbor penyedia"
         actions={
@@ -77,12 +77,12 @@ function Dashboard() {
           <ul className="grid gap-3 max-sm:grid-cols-1 sm:grid-cols-2">
             {open.map((t) => (
               <li key={t.id}>
-                <Link to="/trips/$id/sheet" params={{ id: t.id }} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card transition hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-                  <FileSpreadsheet className="h-5 w-5 shrink-0 text-teal-700 max-md:h-6 max-md:w-6" aria-hidden />
+                <Link to="/trips/$id/sheet" params={{ id: t.id }} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card transition-shadow hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
+                  <FileSpreadsheet className="h-6 w-6 shrink-0 text-teal-700" aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-navy">{t.title}</span>
-                    {t.kg && <KgPill left={t.kg.left} total={t.totalKg} className="mt-1 py-0.5 md:hidden" />}
-                    <span className={`num text-xs text-slate-500${t.kg ? ' max-md:hidden' : ''}`}>{t.kg ? `sisa ${formatKg(t.kg.left)}` : `${t.items.length} barang`}</span>
+                    {t.kg && <KgPill left={t.kg.left} total={t.totalKg} className="mt-1 py-0.5" />}
+                    {!t.kg && <span className="num text-xs text-slate-500">{t.items.length} barang</span>}
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden />
                 </Link>
@@ -98,8 +98,8 @@ function Dashboard() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-card">
-      <dt className="text-xs text-slate-500  max-md:text-[13px]">{label}</dt>
-      <dd className="num text-2xl font-bold text-navy max-md:text-[28px] max-md:leading-9">{value}</dd>
+      <dt className="text-[13px] text-slate-500">{label}</dt>
+      <dd className="num text-[28px] font-bold leading-9 text-navy">{value}</dd>
     </div>
   );
 }

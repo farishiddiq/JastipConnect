@@ -96,10 +96,11 @@ export function CategoryEditor() {
         </span>
         <span className="md:hidden">Kategori yang dihapus tampil sebagai "Lainnya".</span>
       </p>
+      <div className="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
       {list.map((c, i) => {
         const open = !mobile || c.key === (openKey === undefined ? list[0]?.key : openKey);
         return (
-        <Card key={c.key} className="space-y-3 p-4">
+        <Card key={c.key} className="space-y-3 p-4 lg:border lg:border-border lg:shadow-none">
           <div className="flex items-center gap-2">
             {mobile && (
               <button
@@ -168,6 +169,7 @@ export function CategoryEditor() {
         </Card>
         );
       })}
+      </div>
       <Button variant="soft" className="w-full" onClick={addCategory} disabled={list.length >= 40}>
         <Plus /> Tambah kategori
       </Button>

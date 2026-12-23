@@ -57,12 +57,12 @@ function AuthPage() {
           <p>Memeriksa link…</p>
         ) : !link.data?.valid ? (
           <>
-            <span className="mx-auto mb-5 mt-2 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-teal-50 text-teal-700 md:hidden" aria-hidden>
+            <span className="mx-auto mb-5 mt-2 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-teal-50 text-teal-700" aria-hidden>
               <Clock className="h-9 w-9" />
             </span>
-            <h1 className="text-xl font-extrabold max-md:text-center max-md:text-[1.75rem] max-md:font-bold max-md:leading-9">Link tidak berlaku</h1>
-            <p className="mt-2 text-slate-600 max-md:text-center max-md:text-base">Link sudah kedaluwarsa atau sudah dipakai. Minta link masuk yang baru.</p>
-            <Button asChild className="mt-4 max-md:mb-2 max-md:mt-6 max-md:w-full">
+            <h1 className="text-center text-[1.75rem] font-bold leading-9">Link tidak berlaku</h1>
+            <p className="mt-2 text-center text-base text-slate-600">Link sudah kedaluwarsa atau sudah dipakai. Minta link masuk yang baru.</p>
+            <Button asChild className="mb-2 mt-6 w-full">
               <Link to="/">Ke beranda</Link>
             </Button>
           </>

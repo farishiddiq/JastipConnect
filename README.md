@@ -39,7 +39,7 @@ The production build with the demo tools on, on its own database (`jastipconnect
 | Command | What it does |
 | --- | --- |
 | `npm run check` | Typecheck and unit tests (PGlite, no database needed). Run before committing. |
-| `npm run test:e2e` | Recreates `jastipconnect_e2e` on your local Postgres and runs the Playwright specs. |
+| `npm run test:e2e` | Recreates `jastipconnect_e2e` on your local Postgres and runs the Playwright specs at phone and desktop size. |
 
 ## Changing the database
 

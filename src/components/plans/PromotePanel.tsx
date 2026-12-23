@@ -20,8 +20,8 @@ export function PromotePanel({ tripId, className }: { tripId: string; className?
   if (!p?.enabled) return null;
   const atLimit = !p.proUntil && p.openFreeTrips >= p.freeActiveTrips;
   return (
-    <Card className={cn('overflow-hidden', className)}>
-      <div className="bg-navy p-4 text-white">
+    <Card className={cn('overflow-hidden md:grid md:grid-cols-[16rem_1fr] md:grid-rows-[1fr_auto]', className)}>
+      <div className="bg-navy p-4 text-white md:row-span-2 md:p-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-teal-300">Paket Anda</p>
         <p className="mt-1 font-bold">{p.proUntil ? `Jastiper Pro sampai ${formatDate(p.proUntil)}` : 'Gratis'}</p>
         <p className="mt-0.5 text-[13px] text-white/75">
@@ -30,7 +30,7 @@ export function PromotePanel({ tripId, className }: { tripId: string; className?
         </p>
         {atLimit && p.credits === 0 && <p className="mt-2 rounded-lg bg-amber-400/20 px-2.5 py-1.5 text-[13px] text-amber-100">Trip berikutnya butuh slot listing atau Pro.</p>}
       </div>
-      <ul className="space-y-1 p-2">
+      <ul className="space-y-1 p-2 md:grid md:grid-cols-2 md:gap-1 md:space-y-0">
         <Row icon={<Sparkles />} title={p.featuredUntil ? 'Perpanjang boost' : 'Boost trip ini'} sub="Rp25.000 · teratas 7 hari" onClick={() => setBuying('boost')} />
         <Row icon={<Layers />} title="Slot listing" sub="Rp50.000/listing · atau 5 slot Rp200.000" onClick={() => setBuying('nff_single')} />
         {!p.proUntil && <Row icon={<Crown />} title="Jastiper Pro" sub="Rp99.000/bulan · tanpa batas trip" onClick={() => setBuying('pro')} />}
