@@ -457,11 +457,13 @@ export async function resetAndSeed(db: Db) {
     const id = trip(t.code);
     if (t.created >= -30) usage.push({ name: 'trip_created', tripId: id, day: day(t.created) });
     if (t.status === 'draft') continue;
-    for (let d = Math.max(t.created, -14); d <= 0; d++) {
-      const seed = (t.code.charCodeAt(3) + d * 7) % 6;
-      for (let i = 0; i < seed; i++) usage.push({ name: 'listing_viewed', tripId: id, day: day(d) });
-      if (seed >= 4) usage.push({ name: 'share_clicked', tripId: id, day: day(d) });
+    // As many views as the trip shows, spread unevenly from the day it was posted to its deadline.
+    const span = Math.min(0, t.deadline) - t.created + 1;
+    for (let i = 0; i < t.views; i++) {
+      const wave = Math.abs(Math.sin(i * 12.9898 + t.code.charCodeAt(3)) * 43758.5453) % 1;
+      usage.push({ name: 'listing_viewed', tripId: id, day: day(t.created + Math.floor(wave * span)) });
     }
+    for (let d = t.created; d < t.created + span; d += 3) usage.push({ name: 'share_clicked', tripId: id, day: day(d) });
   }
   await db.insert(usageEvents).values(usage);
 

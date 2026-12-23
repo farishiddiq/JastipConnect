@@ -20,6 +20,7 @@ import { Route as PrivasiRouteImport } from './routes/privasi'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SafetyRouteImport } from './routes/safety'
 import { Route as SavedRouteImport } from './routes/saved'
+import { Route as StatistikRouteImport } from './routes/statistik'
 import { Route as SyaratRouteImport } from './routes/syarat'
 import { Route as DevOutboxRouteImport } from './routes/dev/outbox'
 import { Route as MediaIdRouteImport } from './routes/media.$id'
@@ -86,6 +87,11 @@ const SafetyRoute = SafetyRouteImport.update({
 const SavedRoute = SavedRouteImport.update({
   id: '/saved',
   path: '/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatistikRoute = StatistikRouteImport.update({
+  id: '/statistik',
+  path: '/statistik',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SyaratRoute = SyaratRouteImport.update({
@@ -161,6 +167,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/safety': typeof SafetyRoute
   '/saved': typeof SavedRoute
+  '/statistik': typeof StatistikRoute
   '/syarat': typeof SyaratRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/safety': typeof SafetyRoute
   '/saved': typeof SavedRoute
+  '/statistik': typeof StatistikRoute
   '/syarat': typeof SyaratRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/safety': typeof SafetyRoute
   '/saved': typeof SavedRoute
+  '/statistik': typeof StatistikRoute
   '/syarat': typeof SyaratRoute
   '/dev/outbox': typeof DevOutboxRoute
   '/media/$id': typeof MediaIdRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/safety'
     | '/saved'
+    | '/statistik'
     | '/syarat'
     | '/dev/outbox'
     | '/media/$id'
@@ -264,6 +274,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/safety'
     | '/saved'
+    | '/statistik'
     | '/syarat'
     | '/dev/outbox'
     | '/media/$id'
@@ -289,6 +300,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/safety'
     | '/saved'
+    | '/statistik'
     | '/syarat'
     | '/dev/outbox'
     | '/media/$id'
@@ -315,6 +327,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SafetyRoute: typeof SafetyRoute
   SavedRoute: typeof SavedRoute
+  StatistikRoute: typeof StatistikRoute
   SyaratRoute: typeof SyaratRoute
   DevOutboxRoute: typeof DevOutboxRoute
   MediaIdRoute: typeof MediaIdRoute
@@ -406,6 +419,13 @@ declare module '@tanstack/react-router' {
       path: '/saved'
       fullPath: '/saved'
       preLoaderRoute: typeof SavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/statistik': {
+      id: '/statistik'
+      path: '/statistik'
+      fullPath: '/statistik'
+      preLoaderRoute: typeof StatistikRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/syarat': {
@@ -507,6 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SafetyRoute: SafetyRoute,
   SavedRoute: SavedRoute,
+  StatistikRoute: StatistikRoute,
   SyaratRoute: SyaratRoute,
   DevOutboxRoute: DevOutboxRoute,
   MediaIdRoute: MediaIdRoute,

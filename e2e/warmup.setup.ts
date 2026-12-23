@@ -7,7 +7,7 @@ import { test as setup } from '@playwright/test';
 setup('warm up the dev server', async ({ page }) => {
   setup.setTimeout(240_000);
   for (let round = 0; round < 2; round++)
-    for (const path of ['/', '/explore', '/t/RUHCGK01', '/t/JEDCGK01', '/trips/new', '/trips', '/orders', '/dashboard', '/dev/outbox', '/auth?token=x']) {
+    for (const path of ['/', '/explore', '/t/RUHCGK01', '/t/JEDCGK01', '/trips/new', '/trips', '/orders', '/dashboard', '/statistik', '/dev/outbox', '/auth?token=x']) {
       await page.goto(path);
       await page.waitForLoadState('networkidle');
     }
