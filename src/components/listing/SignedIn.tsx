@@ -21,6 +21,7 @@ export function SignedIn({ children, reason }: { children: React.ReactNode; reas
       <div className="container max-w-lg py-16">
         <EmptyState
           icon={<LogIn />}
+          page
           title="Masuk dulu"
           description={reason}
           action={<Button onClick={() => signIn({ reason })}>Masuk atau daftar</Button>}

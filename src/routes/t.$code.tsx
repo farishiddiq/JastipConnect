@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { Ban, Check, Clock, FileSpreadsheet, Navigation, Package, Pencil, StickyNote } from 'lucide-react';
+import { Ban, CalendarClock, ChevronDown, FileSpreadsheet, Package, Pencil, PlaneLanding, PlaneTakeoff, StickyNote, Wallet } from 'lucide-react';
 import { getTripByCodeFn } from '@/backend/trips/functions';
 import type { PublicTrip } from '@/backend/views';
 import { TripItems } from '@/components/barang/TripItems';
@@ -67,6 +67,7 @@ function TripPage() {
     return (
       <div className="container max-w-lg py-16">
         <EmptyState
+          page
           icon={<Package />}
           title="Trip tidak ditemukan"
           description="Link salah, atau trip sudah dihapus."
@@ -128,7 +129,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
         <div className="min-w-0 max-lg:contents lg:space-y-5">
           <div className="relative aspect-[2/1] overflow-hidden rounded-2xl bg-slate-100 max-md:-mx-4 max-md:aspect-[4/3] max-md:rounded-none sm:aspect-[21/9] sm:rounded-3xl">
             <img src={coverFor(trip)} alt="" className="h-full w-full object-cover" />
-            {trip.status !== 'draft' && <SaveButton tripId={trip.id} className="absolute right-3 top-3 h-11 w-11 sm:right-4 sm:top-4" />}
+            {trip.status !== 'draft' && !mine && <SaveButton tripId={trip.id} className="absolute right-3 top-3 h-11 w-11 sm:right-4 sm:top-4" />}
           </div>
           <header className="space-y-2 max-lg:order-1">
             <p className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
@@ -143,9 +144,9 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
           <FactRows
             className="max-lg:order-2"
             rows={[
-              { icon: <Navigation className="fill-current" />, label: 'Berangkat', value: formatDate(trip.departureDate), sub: formatCountdown(trip.departureDate) },
-              { icon: <Navigation className="-rotate-90 fill-current" />, label: 'Tiba', value: formatDate(trip.arrivalDate) },
-              { icon: <Clock />, label: trip.kind === 'bagasi' ? 'Batas drop-off' : 'Batas pesan', value: formatDate(trip.deadline), sub: formatCountdown(trip.deadline), highlight: trip.status === 'open' },
+              { icon: <CalendarClock />, label: trip.kind === 'bagasi' ? 'Batas drop-off' : 'Batas pesan', value: formatDate(trip.deadline), sub: formatCountdown(trip.deadline), highlight: trip.status === 'open' },
+              { icon: <PlaneTakeoff />, label: 'Berangkat', value: formatDate(trip.departureDate), sub: formatCountdown(trip.departureDate) },
+              { icon: <PlaneLanding />, label: 'Tiba', value: formatDate(trip.arrivalDate) },
             ]}
           />
 
@@ -156,7 +157,7 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
           )}
 
           {trip.kind === 'barang' && (
-            <div className="max-lg:order-7">
+            <div id="barang" className="scroll-mt-20 max-lg:order-3">
               <TripItems trip={trip} />
             </div>
           )}
@@ -206,18 +207,28 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
                 <p className="whitespace-pre-line">{trip.notes}</p>
               </InfoBlock>
             )}
-            <InfoBlock title="Pembayaran" icon={<Check />} card={mine} wide={!trip.notes} bullets={payment.split(/(?<=\.)\s+/)}>
+            <InfoBlock title="Pembayaran" icon={<Wallet />} card={mine} wide={!trip.notes} bullets={payment.split(/(?<=\.)\s+/)}>
               {payment}
             </InfoBlock>
-            <InfoBlock title="Barang terlarang" icon={<Ban />} tone="red" card={mine} wide bullets={catalog.data?.texts.prohibited_items.split('\n')}>
-              {catalog.data ? <PlainText text={catalog.data.texts.prohibited_items} /> : <Skeleton className="h-10" />}
-            </InfoBlock>
+            {/* A long list: folded on phones. */}
+            <details className={cn('group md:hidden', mine ? 'rounded-3xl bg-red-50 px-4' : '')}>
+              <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-navy [&::-webkit-details-marker]:hidden">
+                <Ban className="h-4 w-4 text-red-600" aria-hidden /> Barang terlarang
+                <ChevronDown className="ml-auto h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              {catalog.data && <PlainText text={catalog.data.texts.prohibited_items} className="pb-4 text-sm leading-relaxed text-slate-600" />}
+            </details>
+            <div className="max-md:hidden md:col-span-2">
+              <InfoBlock title="Barang terlarang" icon={<Ban />} tone="red" card={mine} wide bullets={catalog.data?.texts.prohibited_items.split('\n')}>
+                <Skeleton className="h-10" />
+              </InfoBlock>
+            </div>
           </section>
 
           {catalog.data && <SafetyReminder text={catalog.data.texts.safety_reminder} className="max-lg:order-8" />}
 
           <div className="flex flex-wrap items-center gap-2 max-lg:order-9">
-            <ShareTripButton trip={trip} variant={mine ? 'accent' : 'outline'} />
+            <ShareTripButton trip={trip} />
             {!mine && <ReportButton targetType="trip" targetId={trip.id} />}
             <ViewCount n={trip.viewCount} className="ml-auto" />
           </div>
@@ -227,22 +238,22 @@ function TripView({ trip, provider, mine }: { trip: PublicTrip; provider: Data['
           <Card
             className={cn(
               'p-4 sm:p-5',
-              mine ? 'max-lg:order-6' : 'md:max-lg:order-2',
+              mine ? 'max-lg:order-1' : 'md:max-lg:order-2',
               !mine && trip.kind === 'bagasi' && 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:rounded-none max-md:border-t max-md:border-border max-md:pb-[calc(1rem+env(safe-area-inset-bottom))]',
               !mine && trip.kind === 'barang' && 'max-md:hidden',
             )}
           >
             {trip.kind === 'bagasi' ? (
-              <p className={cn('text-navy', !mine && 'max-md:hidden')}>{price}</p>
+              <p className={cn('text-navy', mine ? 'max-lg:hidden' : 'max-md:hidden')}>{price}</p>
             ) : (
-              !mine && <h2 className="text-lg font-bold text-navy">Cara kerja</h2>
+              !mine && trip.items.length > 0 && <BarangCta trip={trip} />
             )}
             {mine ? (
               <OwnerActions trip={trip} />
             ) : trip.kind === 'bagasi' ? (
               <BuyerCta price={price} catalog={catalog.data} canRequest={canRequest} blocked={blocked} onRequest={() => setOpen(true)} />
             ) : (
-              catalog.data && <HowItWorks text={catalog.data.texts.how_it_works} className="mt-3 gap-2.5 text-sm" />
+              catalog.data && <HowItWorks text={catalog.data.texts.how_it_works} className={cn('gap-2.5 text-sm', trip.items.length > 0 && 'mt-4 border-t border-border pt-4')} />
             )}
           </Card>
           <ProviderSummary provider={provider} className="max-lg:order-5" />
@@ -283,10 +294,31 @@ function BuyerCta({ price, catalog, canRequest, blocked, onRequest }: { price: R
   );
 }
 
+/** Beside the items on a wide screen: what the trip costs from, and the way to the items when they scrolled away. */
+function BarangCta({ trip }: { trip: PublicTrip }) {
+  const left = trip.items.filter((i) => i.left !== 0);
+  return (
+    <>
+      <p className="text-navy">
+        <span className="text-sm text-slate-500">mulai </span>
+        <span className="num text-3xl font-bold">{formatMoney(Math.min(...(left.length ? left : trip.items).map((i) => i.price)), trip.currency)}</span>
+      </p>
+      <p className="mt-1 text-sm text-slate-600">
+        {trip.status !== 'open' ? `Trip ini ${TRIP_STATUS_LABEL[trip.status].toLowerCase()}.` : left.length ? `${left.length} dari ${trip.items.length} barang bisa dipesan` : 'Semua barang habis.'}
+      </p>
+      {trip.status === 'open' && left.length > 0 && (
+        <Button asChild size="lg" className="mt-4 w-full">
+          <a href="#barang">Pilih barang</a>
+        </Button>
+      )}
+    </>
+  );
+}
+
 function OwnerActions({ trip }: { trip: PublicTrip }) {
   return (
-    <div className="mt-4 grid gap-2">
-      <p className="text-sm text-slate-600">Ini trip Anda.</p>
+    <div className={cn('grid gap-2 max-lg:grid-cols-2', trip.kind === 'bagasi' && 'lg:mt-4')}>
+      <p className="col-span-full text-sm font-semibold text-navy">Ini trip Anda</p>
       <Button asChild>
         <Link to="/trips/$id/sheet" params={{ id: trip.id }}>
           <FileSpreadsheet /> Lembar order

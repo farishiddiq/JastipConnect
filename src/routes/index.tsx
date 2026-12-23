@@ -4,17 +4,21 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, CreditCard, PackageCheck, Plane, PlusCircle, Scale, Search, ShoppingBag, Star } from 'lucide-react';
 import { myOrdersFn } from '@/backend/orders/functions';
 import { searchTripsFn } from '@/backend/trips/functions';
-import { EmptyState } from '@/components/listing/display';
-import { formatMoney } from '@/components/listing/format';
+import { EmptyState, ProviderSummary } from '@/components/listing/display';
 import { HeroCabin } from '@/components/listing/HeroCabin';
 import { TripGrid } from '@/components/listing/TripCard';
-import { OrderStatusBadge } from '@/components/orders/parts';
+import { OrderCard, type OrderRow } from '@/components/orders/OrderCard';
+import { byTask } from '@/components/orders/task';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/misc';
 import { useMe } from '@/hooks/useMe';
 import { isOpen } from '@/lib/domain/orders';
+import { cn } from '@/lib/utils';
 
-/** Landing (ported from the demo's HomePage): cabin window hero with search, soonest trips, how it works. */
+/**
+ * Landing: orders in progress for a signed-in client, then the cabin window hero with search, open trips, promoted
+ * providers and how it works.
+ */
 export const Route = createFileRoute('/')({ component: Home });
 
 const HOW_STEPS = [
@@ -29,10 +33,13 @@ function Home() {
   const { user } = useMe();
   const trips = useQuery({ queryKey: ['trips', 'search', {}], queryFn: () => searchTripsFn({ data: { limit: 8 } }) });
   const list = trips.data?.map((r) => r.trip) ?? [];
+  const mine = useQuery({ queryKey: ['orders', 'buyer'], queryFn: () => myOrdersFn({ data: { as: 'buyer' } }), enabled: !!user });
+  const active = user ? (mine.data ?? []).filter((o) => isOpen(o.status)) : [];
+  const promoted = [...new Map((trips.data ?? []).filter((r) => r.provider?.promoted).map((r) => [r.provider!.id, r.provider!])).values()].slice(0, 4);
   return (
     <>
-      {user && <ActiveOrders name={user.name.split(' ')[0] ?? ''} />}
-      <HeroCabin trips={list} loading={trips.isLoading} />
+      {user && active.length > 0 && <ActiveOrders name={user.name.split(' ')[0] ?? ''} orders={active} />}
+      <HeroCabin trips={list} loading={trips.isLoading} heading={active.length ? 'h2' : 'h1'} />
 
       <section className="container pt-8 sm:pt-12" aria-labelledby="kind-title">
         <h2 id="kind-title" className="text-xl font-semibold text-navy sm:text-2xl">
@@ -47,23 +54,20 @@ function Home() {
       <section className="container pt-8 sm:pt-12" aria-labelledby="soon-title">
         <div className="mb-4 flex items-end justify-between gap-4">
           <h2 id="soon-title" className="text-xl font-semibold text-navy sm:text-2xl">
-            Segera berangkat
+            Trip yang masih buka
           </h2>
-          <Link to="/explore" className="flex shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-teal-700 hover:underline">
+          <Link to="/explore" className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-teal-700 hover:underline">
             Lihat semua <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         {trips.isLoading ? (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {[0, 1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-72" />
+              <Skeleton key={i} className="h-72 max-md:col-span-2 max-md:h-32" />
             ))}
           </div>
         ) : list.length ? (
-          <>
-            <TripGrid trips={list.slice(0, 4)} compact className="md:hidden" />
-            <TripGrid trips={list} compact className="max-md:hidden" />
-          </>
+          <TripGrid trips={list.slice(0, 4)} compact />
         ) : (
           <EmptyState
             icon={<Plane />}
@@ -78,7 +82,23 @@ function Home() {
         )}
       </section>
 
-      <section className="container pt-12 sm:pt-16" aria-labelledby="how-title">
+      {promoted.length > 0 && (
+        <section className="container pt-8 sm:pt-12" aria-labelledby="promoted-title">
+          <h2 id="promoted-title" className="text-xl font-semibold text-navy sm:text-2xl">
+            Jastiper Pilihan
+          </h2>
+          <p className="mt-1 text-sm text-slate-500">Penempatan berbayar.</p>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {promoted.map((p) => (
+              <li key={p.id}>
+                <ProviderSummary provider={p} className="h-full" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section id="cara-kerja" className="container scroll-mt-16 pt-12 sm:pt-16" aria-labelledby="how-title">
         <h2 id="how-title" className="text-xl font-semibold text-navy sm:text-2xl">
           Cara kerja
         </h2>
@@ -92,7 +112,9 @@ function Home() {
                 <st.icon className="h-[18px] w-[18px]" aria-hidden />
               </span>
               <span className="min-w-0 lg:mt-3 lg:block">
-                <h3 className="text-base font-semibold text-navy">{st.title}</h3>
+                <h3 className="text-base font-semibold text-navy">
+                  <span className="num text-teal-700">{i + 1}.</span> {st.title}
+                </h3>
                 <p className="mt-0.5 text-sm leading-snug text-slate-600">
                   <span className="max-md:hidden">{st.text}</span>
                   <span className="md:hidden">{st.short}</span>
@@ -147,39 +169,30 @@ function KindTile({ kind, image, icon, title, text }: { kind: 'bagasi' | 'barang
   );
 }
 
-/** Signed-in clients see their orders in progress first. */
-function ActiveOrders({ name }: { name: string }) {
-  const q = useQuery({ queryKey: ['orders', 'buyer'], queryFn: () => myOrdersFn({ data: { as: 'buyer' } }) });
-  const active = (q.data ?? []).filter((o) => isOpen(o.status));
-  if (!active.length) return null;
+/** Signed-in clients see their orders in progress first, the ones that wait on them on the left. */
+function ActiveOrders({ name, orders }: { name: string; orders: OrderRow[] }) {
+  const { mine, waiting } = byTask(orders, 'buyer');
+  const shown = [...mine, ...waiting].slice(0, 3);
   return (
-    <section className="container py-4 sm:py-6" aria-labelledby="mine-title">
-      <div className="rounded-3xl bg-teal-50 p-4 ring-1 ring-teal-100 sm:p-5">
-        <div className="mb-3 flex items-end justify-between gap-3">
-          <div>
-            <p className="text-sm font-semibold text-teal-800">Halo, {name}</p>
-            <h2 id="mine-title" className="text-lg font-bold text-navy sm:text-xl">
-              Order aktif ({active.length})
-            </h2>
-          </div>
-          <Link to="/orders" className="shrink-0 text-sm font-semibold text-teal-800 hover:underline">
-            Semua order
-          </Link>
+    <section className="container py-6 md:py-8" aria-labelledby="mine-title">
+      <div className="mb-4 flex items-end justify-between gap-3">
+        <div>
+          <h1 id="mine-title" className="text-xl font-bold text-navy sm:text-2xl">
+            Halo, {name}
+          </h1>
+          <p className="mt-0.5 text-sm text-slate-600">{mine.length ? `${mine.length} order perlu tindakan Anda.` : `${orders.length} order berjalan.`}</p>
         </div>
-        <ul className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
-          {active.slice(0, 6).map((o) => (
-            <li key={o.id} className="w-[250px] shrink-0">
-              <Link to="/orders/$id" params={{ id: o.id }} className="flex h-full flex-col gap-2 rounded-2xl bg-white p-4 shadow-card transition-shadow hover:shadow-lift">
-                <span className="flex items-center justify-between gap-2">
-                  <OrderStatusBadge status={o.status} />
-                  <span className="num text-xs text-slate-500">{formatMoney(o.amountDue, o.currency)}</span>
-                </span>
-                <span className="truncate font-bold text-navy">{o.tripTitle}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Link to="/orders" className="flex min-h-9 shrink-0 items-center gap-1 rounded-lg text-sm font-semibold text-teal-700 hover:underline">
+          Semua order <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
       </div>
+      <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-3 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:p-0 lg:grid-cols-3">
+        {shown.map((o) => (
+          <li key={o.id} className={cn('snap-start max-md:shrink-0', shown.length > 1 ? 'max-md:w-[84%]' : 'max-md:w-full')}>
+            <OrderCard order={o} side="buyer" />
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

@@ -108,33 +108,13 @@ export function PlainText({ text, className }: { text: string | undefined; class
   );
 }
 
-/** The how-it-works text as numbered steps: each line "1 Request" becomes a step. */
-export function Steps({ text }: { text: string | undefined }) {
-  const steps = (text ?? '')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
-    .map((l) => l.replace(/^\d+[.)]?\s*/, ''));
-  if (!steps.length) return null;
-  return (
-    <ol className="grid gap-2 sm:grid-cols-3">
-      {steps.map((s, i) => (
-        <li key={i} className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[13px] font-medium text-navy">
-          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">{i + 1}</span>
-          {s}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 /** A short notice box. */
 export function Notice({ children, tone = 'slate', className }: { children: React.ReactNode; tone?: 'slate' | 'amber'; className?: string }) {
   return (
     <div
       className={cn(
         'rounded-xl px-3.5 py-2.5 text-[13px] leading-snug',
-        tone === 'amber' ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : 'bg-slate-50 text-slate-700',
+        tone === 'amber' ? 'bg-warn-50 text-warn-700' : 'bg-slate-50 text-slate-700',
         className,
       )}
     >

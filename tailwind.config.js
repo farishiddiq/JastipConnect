@@ -42,6 +42,11 @@ const PALETTE = {
     400: ['#34D399', '#25A57C'], 500: ['#10B981', '#34C08F'], 600: ['#059669', '#5BD3A6'], 700: ['#047857', '#8AE2C1'],
     800: ['#065F46', '#B6EED8'], 900: ['#064E3B', '#DBF7EC'],
   },
+  // "Needs you": an action or a deadline waiting on the person looking at the screen. Nothing else is this colour.
+  warn: {
+    50: ['#FEF3E0', '#2A1E08'], 100: ['#FDE8C4', '#3A2A0B'], 200: ['#FBD992', '#5C4210'], 500: ['#D98A00', '#F0A92A'],
+    700: ['#7A4A00', '#F8CD74'],
+  },
   sky: {
     50: ['#F0F9FF', '#0B2233'], 100: ['#E0F2FE', '#0F2E45'], 200: ['#BAE6FD', '#164466'], 300: ['#7DD3FC', '#1F6491'],
     400: ['#38BDF8', '#2B8BC4'], 500: ['#0EA5E9', '#3AA6DE'], 600: ['#0284C7', '#63BCEA'], 700: ['#0369A1', '#8FD0F1'],
@@ -49,7 +54,8 @@ const PALETTE = {
   },
 };
 
-// Three-colour theme: warning and info hues fold into navy, success into turquoise. Red stays for errors.
+// Navy, turquoise, one amber (`warn`) for what needs the reader, red for errors. Info hues fold into navy, success into
+// turquoise.
 PALETTE.amber = PALETTE.navy;
 PALETTE.sky = PALETTE.navy;
 PALETTE.emerald = PALETTE.teal;

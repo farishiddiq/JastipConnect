@@ -202,7 +202,7 @@ function Contact({ p }: { p: P }) {
           <p className="text-sm text-slate-500">Email</p>
           <p className="font-semibold text-navy">{p.email ?? '-'}</p>
           {p.pendingEmail && (
-            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-amber-800">
+            <p className="mt-1 flex items-center gap-1.5 text-[13px] text-warn-700">
               <Clock className="h-4 w-4" aria-hidden /> Menunggu konfirmasi: {p.pendingEmail}. Buka link di email itu.
             </p>
           )}
@@ -293,7 +293,7 @@ function Payment({ p }: { p: P }) {
         </p>
       )}
       {pending && (
-        <div className="mt-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950 ring-1 ring-amber-200">
+        <div className="mt-3 rounded-xl bg-warn-50 p-4 text-sm text-warn-700">
           <p className="flex items-center gap-1.5 font-semibold">
             <Clock className="h-4 w-4" aria-hidden /> Perubahan menunggu
           </p>

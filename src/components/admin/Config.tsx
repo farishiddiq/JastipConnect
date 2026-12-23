@@ -71,7 +71,7 @@ export function TextsPanel() {
         </div>
       </Card>
       <Card className="p-5">
-        <h3 className="font-bold text-navy">Versi</h3>
+        <h2 className="font-bold text-navy">Versi</h2>
         {current?.versions.length ? (
           <ul className="mt-2 space-y-1.5 text-sm">
             {current.versions.map((v) => (
@@ -124,7 +124,7 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
   return (
     <div className="grid gap-6 max-lg:grid-cols-1 lg:grid-cols-2 lg:items-start">
       <Card className="space-y-4 p-5">
-        <h3 className="font-bold text-navy">Angka</h3>
+        <h2 className="font-bold text-navy">Angka</h2>
         {NUMBER_SETTINGS.map(({ key, label, unit }) => {
           const value = draft[key] ?? String(s[key]);
           return (
@@ -154,7 +154,7 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
         />
       </Card>
       <Card className="space-y-3 p-5">
-        <h3 className="font-bold text-navy">Batas percobaan (per pengguna dan per IP)</h3>
+        <h2 className="font-bold text-navy">Batas percobaan (per pengguna dan per IP)</h2>
         <p className="!mb-[-4px] flex justify-end gap-2 text-sm text-slate-500" aria-hidden>
           <span className="w-16 md:w-20">Maks.</span>
           <span className="w-[72px] md:w-24">per menit</span>
@@ -181,7 +181,7 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
         </Button>
       </Card>
       <Card className="p-5 lg:col-span-2">
-        <h3 className="font-bold text-navy">Kategori</h3>
+        <h2 className="font-bold text-navy">Kategori</h2>
         {categoryEditor ?? <Empty>Editor kategori dipasang dari workstream Barang (CategoryEditor).</Empty>}
       </Card>
     </div>

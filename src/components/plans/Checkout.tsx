@@ -92,7 +92,7 @@ export function CheckoutDialog({ kind, tripId, onClose }: { kind: PlanKind; trip
               </span>
               <span className="num text-lg font-extrabold text-navy">{formatIdr(plan.priceIdr)}</span>
             </div>
-            {live && <p className="rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900">Pembayaran belum tersedia. Paket bisa dibeli setelah metode pembayaran resmi dipasang.</p>}
+            {live && <p className="rounded-xl bg-warn-50 px-3 py-2 text-[13px] text-warn-700">Pembayaran belum tersedia. Paket bisa dibeli setelah metode pembayaran resmi dipasang.</p>}
             {buy.error && <p className="text-[13px] font-medium text-red-600" role="alert">{errorMessage(buy.error)}</p>}
           </DialogBody>
         )}

@@ -1,5 +1,5 @@
 import type { PublicTrip } from '@/backend/views';
-import { cityPhoto } from '@/components/listing/format';
+import { cityPhoto, goodsPhotos } from '@/components/listing/format';
 
 /** What one cabin window of the landing hero shows. With seats to spare, one invites providers and the rest show sky. */
 export type HeroWindow = { type: 'trip'; trip: PublicTrip; image: string } | { type: 'offer' } | { type: 'sky' };
@@ -7,29 +7,11 @@ export type HeroWindow = { type: 'trip'; trip: PublicTrip; image: string } | { t
 export const HERO_WINDOWS = 5;
 export const SKY = '/images/hero.webp';
 
-/** Category photos (keys from src/lib/domain/categories.ts), for a Barang trip without photos of its own. */
-const CATEGORY_PHOTOS: Record<string, string> = {
-  'makanan.dates_and_dried_fruit': 'kurma',
-  'makanan.chocolate_and_sweets': 'cokelat',
-  'barang.clothing': 'fashion',
-  'barang.cosmetics_and_perfume': 'wewangian',
-  'barang.worship_supplies': 'ibadah',
-  rempah: 'bumbu',
-};
-const categoryPhoto = (i: PublicTrip['items'][number]) => {
-  const name = CATEGORY_PHOTOS[i.subcategory] ?? CATEGORY_PHOTOS[i.category];
-  return name && `/images/${name}.webp`;
-};
-
 /** Photos that fit the trip, best first: its own, then its goods or its cities. */
 function photosFor(trip: PublicTrip): string[] {
   const own = [trip.coverUrl, ...trip.items.map((i) => i.imageUrl)];
-  // Most of the goods first: a trip with two kinds of dates and a prayer rug shows dates.
-  const all = trip.items.map(categoryPhoto);
-  const times = (p?: string) => all.filter((x) => x === p).length;
-  const goods = [...all].sort((a, b) => times(b) - times(a));
   const cities = [cityPhoto(trip.origin.city), cityPhoto(trip.destination.city)];
-  return [...own, ...goods, ...cities, ...(trip.kind === 'bagasi' ? [SKY, '/images/luggage.webp'] : ['/images/shopping.webp'])].filter((p): p is string => !!p);
+  return [...own, ...goodsPhotos(trip.items), ...cities, ...(trip.kind === 'bagasi' ? [SKY, '/images/luggage.webp'] : ['/images/shopping.webp'])].filter((p): p is string => !!p);
 }
 
 /** Trips a client can still order from, Barang and Bagasi taking turns, each with a photo no other window uses if it has one. */

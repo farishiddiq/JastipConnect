@@ -11,7 +11,7 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Field, Input, Select, Textarea } from '@/components/ui/form';
 import { useMe } from '@/hooks/useMe';
 import { errorMessage, unwrap } from '@/lib/errors';
-import { categoryInfo, formatMoney, Notice, PlainText, Steps, useCatalog } from './common';
+import { categoryInfo, formatMoney, Notice, PlainText, useCatalog } from './common';
 
 type Item = PublicTrip['items'][number];
 
@@ -174,12 +174,6 @@ export function BarangRequestForm({
                 <Stepper value={f.quantity} max={max} onChange={(quantity) => set({ quantity })} />
               </div>
             )}
-            {item && (
-              <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 text-sm">
-                <span className="text-slate-500">Perkiraan harga barang ({f.quantity} pcs)</span>
-                <span className="font-extrabold text-navy">{formatMoney(Math.round(item.price * f.quantity * 100) / 100, trip.currency)}</span>
-              </div>
-            )}
             {cat?.customsWarning && (
               <Notice tone="amber">
                 <PlainText text={texts?.customs_warning} />
@@ -205,7 +199,6 @@ export function BarangRequestForm({
             <Notice>
               <PlainText text={texts?.barang_not_reserved} />
             </Notice>
-            <Steps text={texts?.how_it_works} />
             <p className="flex items-start gap-1.5 text-xs text-slate-500">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>
@@ -221,11 +214,12 @@ export function BarangRequestForm({
               </p>
             )}
           </DialogBody>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => onOpenChange(false)}>
-              Kembali
-            </Button>
-            <Button type="submit" variant="accent" disabled={busy || !item || max === 0}>
+          <DialogFooter className="flex-row items-center justify-between gap-4 sm:justify-between">
+            <p className="shrink-0 text-navy" aria-live="polite">
+              <span className="block text-xs text-slate-500">Perkiraan harga</span>
+              <span className="num text-lg font-bold">{item ? formatMoney(Math.round(item.price * f.quantity * 100) / 100, trip.currency) : '-'}</span>
+            </p>
+            <Button type="submit" className="max-sm:flex-1" disabled={busy || !item || max === 0}>
               {busy ? 'Mengirim…' : user ? 'Kirim request' : 'Lanjut kirim request'}
             </Button>
           </DialogFooter>

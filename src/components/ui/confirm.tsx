@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Button } from './button';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './dialog';
 
-type Props = Omit<React.ComponentProps<typeof Button>, 'onClick' | 'title' | 'type' | 'asChild'> & {
+export type Question = {
   title: string;
   description: React.ReactNode;
   confirmLabel: string;
@@ -11,34 +11,49 @@ type Props = Omit<React.ComponentProps<typeof Button>, 'onClick' | 'title' | 'ty
   onConfirm: () => void;
 };
 
-/** Two steps for an action that is hard to undo: the button only opens the question, the answer runs it. */
-export function ConfirmButton({ title, description, confirmLabel, danger, onConfirm, ...button }: Props) {
-  const [open, setOpen] = React.useState(false);
+type Props = Omit<React.ComponentProps<typeof Button>, 'onClick' | 'title' | 'type' | 'asChild'> & Question;
+
+/** The question before an action that is hard to undo. Open while `question` is set. */
+export function ConfirmDialog({ question, onClose }: { question: Question | null; onClose: () => void }) {
+  // Keep the words while the dialog animates out.
+  const last = React.useRef(question);
+  if (question) last.current = question;
+  const q = question ?? last.current;
   return (
-    <>
-      <Button {...button} type="button" onClick={() => setOpen(true)} />
-      <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={!!question} onOpenChange={(o) => !o && onClose()}>
+      {q && (
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            <DialogTitle>{q.title}</DialogTitle>
+            <DialogDescription>{q.description}</DialogDescription>
           </DialogHeader>
           <DialogFooter className="mt-3">
             <DialogClose asChild>
               <Button variant="outline">Kembali</Button>
             </DialogClose>
             <Button
-              variant={danger ? 'destructive' : 'default'}
+              variant={q.danger ? 'destructive' : 'default'}
               onClick={() => {
-                setOpen(false);
-                onConfirm();
+                onClose();
+                q.onConfirm();
               }}
             >
-              {confirmLabel}
+              {q.confirmLabel}
             </Button>
           </DialogFooter>
         </DialogContent>
-      </Dialog>
+      )}
+    </Dialog>
+  );
+}
+
+/** Two steps for an action that is hard to undo: the button only opens the question, the answer runs it. */
+export function ConfirmButton({ title, description, confirmLabel, danger, onConfirm, ...button }: Props) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <>
+      <Button {...button} type="button" onClick={() => setOpen(true)} />
+      <ConfirmDialog question={open ? { title, description, confirmLabel, danger, onConfirm } : null} onClose={() => setOpen(false)} />
     </>
   );
 }

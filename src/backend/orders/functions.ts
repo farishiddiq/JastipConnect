@@ -30,8 +30,10 @@ export const myOrdersFn = createServerFn({ method: 'GET' })
     const { requireUser } = await import('../action');
     const { getDb } = await import('../db/client');
     const { orders, trips, users, items } = await import('../db/schema');
-    const { and, desc, eq, sql } = await import('drizzle-orm');
+    const { desc, eq, sql } = await import('drizzle-orm');
+    const { alias } = await import('drizzle-orm/pg-core');
     const user = await requireUser();
+    const owners = alias(users, 'owners');
     return getDb()
       .select({
         id: orders.id,
@@ -53,14 +55,18 @@ export const myOrdersFn = createServerFn({ method: 'GET' })
         tripId: trips.id,
         tripCode: trips.code,
         tripTitle: trips.title,
+        deadline: trips.deadline,
+        paymentDue: trips.paymentDue,
         buyerName: users.name,
+        providerName: owners.name,
         itemTitle: items.title,
       })
       .from(orders)
       .innerJoin(trips, eq(trips.id, orders.tripId))
+      .innerJoin(owners, eq(owners.id, trips.ownerId))
       .innerJoin(users, eq(users.id, orders.buyerId))
       .leftJoin(items, eq(items.id, orders.itemId))
-      .where(data.as === 'buyer' ? eq(orders.buyerId, user.id) : and(eq(trips.ownerId, user.id)))
+      .where(data.as === 'buyer' ? eq(orders.buyerId, user.id) : eq(trips.ownerId, user.id))
       .orderBy(desc(orders.updatedAt))
       .limit(500);
   });

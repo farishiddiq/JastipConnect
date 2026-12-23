@@ -41,7 +41,8 @@ test('Bagasi: post, request with sign-up, accept, drop-off, weigh, pay, ship, de
 
   // Close the seeded trip, then publish the new one.
   await provider.goto('/trips');
-  await provider.locator('li', { hasText: 'Produk Australia, PO Melbourne' }).getByRole('button', { name: 'Tutup' }).click();
+  await provider.locator('li', { hasText: 'Produk Australia, PO Melbourne' }).getByRole('button', { name: /^Aksi lain/ }).click();
+  await provider.getByRole('menuitem', { name: 'Tutup trip' }).click();
   await provider.getByRole('button', { name: 'Ya, tutup trip' }).click();
   await toast(provider, 'Trip ditutup');
   const row = provider.locator('li', { hasText: title });
