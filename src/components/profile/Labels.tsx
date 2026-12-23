@@ -1,58 +1,17 @@
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { BadgeCheck, Crown, Megaphone, ShieldCheck, Sparkles } from 'lucide-react';
-import type { ProviderCard } from '@/backend/views';
+import { BadgeCheck, ShieldCheck } from 'lucide-react';
 import { trustFn } from '@/backend/profile/functions';
 import { computeTrust } from '@/lib/domain/trust';
 import { cn } from '@/lib/utils';
 
-/**
- * Labels for people (backlog 1.6, 4.11 and the kept plans). Each renders unconditionally; show it when the fact holds,
- * or use <ProviderLabels provider={card} /> which picks them from a providerCard (src/backend/views.ts).
- */
+/** Labels for the signed-in person. A provider as others see them is <ProviderSummary> (listing/display.tsx). */
 const pill = 'inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold [&_svg]:size-3.5';
 
 export function PhoneVerifiedLabel({ className }: { className?: string }) {
   return (
     <span className={cn(pill, 'bg-teal-50 text-teal-800', className)} title="Nomor WhatsApp dikonfirmasi dengan kode">
       <BadgeCheck aria-hidden /> Nomor terverifikasi
-    </span>
-  );
-}
-
-/** "Baru": fewer than `newProviderBelow` completed orders (providerCard.isNew). */
-export function NewProviderLabel({ className }: { className?: string }) {
-  return (
-    <span className={cn(pill, 'bg-amber-50 text-amber-800', className)} title="Penyedia dengan sedikit order selesai">
-      <Sparkles aria-hidden /> Baru
-    </span>
-  );
-}
-
-export function ProBadge({ className }: { className?: string }) {
-  return (
-    <span className={cn(pill, 'bg-navy text-white', className)}>
-      <Crown aria-hidden /> Pro
-    </span>
-  );
-}
-
-export function PromotedBadge({ className }: { className?: string }) {
-  return (
-    <span className={cn(pill, 'bg-teal-500 text-deep', className)}>
-      <Megaphone aria-hidden /> Pilihan
-    </span>
-  );
-}
-
-/** All labels that apply to a provider. */
-export function ProviderLabels({ provider, className }: { provider: Pick<ProviderCard & object, 'phoneVerified' | 'isNew' | 'pro' | 'promoted'>; className?: string }) {
-  return (
-    <span className={cn('inline-flex flex-wrap items-center gap-1.5', className)}>
-      {provider.phoneVerified && <PhoneVerifiedLabel />}
-      {provider.isNew && <NewProviderLabel />}
-      {provider.pro && <ProBadge />}
-      {provider.promoted && <PromotedBadge />}
     </span>
   );
 }
@@ -77,7 +36,7 @@ export function TrustMeter({ userId, className }: { userId: string; className?: 
           </span>
         </span>
       </button>
-      {t.warning && <p className="mt-2 text-[13px] font-medium text-amber-800">{t.warning}</p>}
+      {t.warning && <p className="mt-2 text-[13px] font-medium text-warn-700">{t.warning}</p>}
       {open && (
         <ul className="mt-3 space-y-1 text-[13px] text-slate-600">
           {t.factors.map((f) => (

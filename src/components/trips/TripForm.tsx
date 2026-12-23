@@ -60,6 +60,9 @@ function fromTrip(t: PublicTrip | undefined): State {
   };
 }
 
+/** The country of a city from the list, so choosing a city fills in its country. */
+const countryOf = (city: string) => COUNTRIES.find((c) => c.cities.some((x) => x.toLowerCase() === city.trim().toLowerCase()))?.code;
+
 type Errors = Partial<Record<keyof State, string>>;
 
 /** The same date rules as the server (deadline ≤ departure, backlog 2.1). */
@@ -209,17 +212,12 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
 
         {step === 1 && (
           <>
-            <datalist id="trip-cities">
-              {cities.map((c) => (
-                <option key={c} value={c} />
-              ))}
-            </datalist>
             <Field id="trip-title" label="Judul" required error={errors.title} hint="Contoh: Bagasi kosong 20 kg Riyadh → Jakarta">
               <Input maxLength={120} value={s.title} onChange={(e) => set({ title: e.target.value })} />
             </Field>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
               <Field id="trip-ocity" label="Kota asal" required error={errors.originCity}>
-                <Input list="trip-cities" maxLength={60} value={s.originCity} onChange={(e) => set({ originCity: e.target.value })} />
+                <Input list="trip-cities" maxLength={60} value={s.originCity} onChange={(e) => set({ originCity: e.target.value, originCountry: countryOf(e.target.value) ?? s.originCountry })} />
               </Field>
               <Field id="trip-ocountry" label="Negara asal" required>
                 <Select value={s.originCountry} onChange={(e) => set({ originCountry: e.target.value as CountryCode })}>
@@ -231,7 +229,7 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
                 </Select>
               </Field>
               <Field id="trip-dcity" label="Kota tujuan" required error={errors.destinationCity}>
-                <Input list="trip-cities" maxLength={60} value={s.destinationCity} onChange={(e) => set({ destinationCity: e.target.value })} />
+                <Input list="trip-cities" maxLength={60} value={s.destinationCity} onChange={(e) => set({ destinationCity: e.target.value, destinationCountry: countryOf(e.target.value) ?? s.destinationCountry })} />
               </Field>
               <Field id="trip-dcountry" label="Negara tujuan" required>
                 <Select value={s.destinationCountry} onChange={(e) => set({ destinationCountry: e.target.value as CountryCode })}>
@@ -243,14 +241,14 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
                 </Select>
               </Field>
             </div>
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-4">
               <Field id="trip-dep" label="Berangkat" required error={errors.departureDate}>
                 <Input type="date" min={editing ? undefined : todayKey()} value={s.departureDate} onChange={(e) => set({ departureDate: e.target.value })} />
               </Field>
               <Field id="trip-arr" label="Tiba" required error={errors.arrivalDate}>
                 <Input type="date" min={s.departureDate || undefined} value={s.arrivalDate} onChange={(e) => set({ arrivalDate: e.target.value })} />
               </Field>
-              <Field id="trip-deadline" label={deadlineLabel} required error={errors.deadline} hint="Paling lambat tanggal berangkat.">
+              <Field id="trip-deadline" className="max-sm:col-span-2" label={deadlineLabel} required error={errors.deadline} hint="Paling lambat tanggal berangkat.">
                 <Input type="date" max={s.departureDate || undefined} value={s.deadline} onChange={(e) => set({ deadline: e.target.value })} />
               </Field>
             </div>
@@ -263,12 +261,17 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
                 ))}
               </Select>
             </Field>
+            <datalist id="trip-cities">
+              {cities.map((c) => (
+                <option key={c} value={c} />
+              ))}
+            </datalist>
           </>
         )}
 
         {step === 2 && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
               <Field id="trip-kg" label="Total kg" required error={errors.totalKg}>
                 <Input type="number" inputMode="decimal" min={0.1} max={1000} step={0.1} value={s.totalKg} onChange={(e) => set({ totalKg: e.target.value })} />
               </Field>

@@ -50,7 +50,7 @@ export function PaymentDetailsForm({
         <Input value={form.accountNumber} onChange={set('accountNumber')} inputMode="text" maxLength={40} autoComplete="off" />
       </Field>
       {confirming && (
-        <p className="rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900 ring-1 ring-amber-200" role="alert">
+        <p className="rounded-xl bg-warn-50 px-3 py-2 text-[13px] text-warn-700" role="alert">
           Rekening baru berlaku untuk order baru {delayHours} jam setelah disimpan. Order yang sedang berjalan tetap memakai rekening lama sampai Anda
           konfirmasi. Kami kirim pemberitahuan ke email dan nomor Anda. Tekan Simpan lagi untuk lanjut.
         </p>

@@ -220,7 +220,7 @@ export function UsersPanel() {
             <li key={u.id} className="flex justify-between gap-3 py-3">
               <div className="min-w-0 text-sm text-slate-500">
                 <p className="font-semibold text-navy">{u.name}</p>
-                {u.role === 'admin' && <Badge tone="navy">Admin</Badge>}
+                {u.role === 'admin' && <Badge tone="neutral">Admin</Badge>}
                 <p>
                   {u.city && `${u.city} · `}
                   {formatDate(u.createdAt)}
@@ -239,7 +239,8 @@ export function UsersPanel() {
                 ) : (
                   <Button
                     size="sm"
-                    variant="destructive-outline"
+                    variant="ghost"
+                    className="text-red-600"
                     onClick={() => {
                       const reason = askReason(`Alasan memblokir ${u.name}:`);
                       if (reason) block.mutate({ userId: u.id, reason });
@@ -257,7 +258,7 @@ export function UsersPanel() {
         {(users.data ?? []).map((u) => (
           <tr key={u.id}>
             <td>
-              <span className="font-semibold">{u.name}</span> {u.role === 'admin' && <Badge tone="navy">Admin</Badge>}
+              <span className="font-semibold">{u.name}</span> {u.role === 'admin' && <Badge tone="neutral">Admin</Badge>}
               {u.city && <p className="text-xs text-slate-500">{u.city}</p>}
             </td>
             <td className="text-slate-600">
@@ -287,7 +288,8 @@ export function UsersPanel() {
                 ) : (
                   <Button
                     size="sm"
-                    variant="destructive-outline"
+                    variant="ghost"
+                    className="text-red-600"
                     onClick={() => {
                       const reason = askReason(`Alasan memblokir ${u.name}:`);
                       if (reason) block.mutate({ userId: u.id, reason });
@@ -341,19 +343,23 @@ export function TicketsPanel() {
                 {t.ticketStatus === 'approved' ? 'Disetujui' : t.ticketStatus === 'rejected' ? 'Ditolak' : 'Menunggu'}
               </Badge>
               <div className="flex gap-2">
-              <Button size="sm" variant="outline" onClick={() => review.mutate({ tripId: t.id, approve: true, note: null })} disabled={t.ticketStatus === 'approved'}>
-                Setujui
-              </Button>
-              <Button
-                size="sm"
-                variant="destructive-outline"
-                onClick={() => {
-                  const note = askReason('Alasan menolak (dikirim ke penyedia):');
-                  if (note) review.mutate({ tripId: t.id, approve: false, note });
-                }}
-              >
-                Tolak
-              </Button>
+              {t.ticketStatus !== 'approved' && (
+                <Button size="sm" onClick={() => review.mutate({ tripId: t.id, approve: true, note: null })}>
+                  Setujui
+                </Button>
+              )}
+              {t.ticketStatus !== 'rejected' && (
+                <Button
+                  size="sm"
+                  variant="destructive-outline"
+                  onClick={() => {
+                    const note = askReason('Alasan menolak (dikirim ke penyedia):');
+                    if (note) review.mutate({ tripId: t.id, approve: false, note });
+                  }}
+                >
+                  Tolak
+                </Button>
+              )}
               </div>
             </div>
           </li>
@@ -387,19 +393,23 @@ export function TicketsPanel() {
           </td>
           <td>
             <div className="flex flex-wrap gap-1.5">
-              <Button size="sm" variant="outline" onClick={() => review.mutate({ tripId: t.id, approve: true, note: null })} disabled={t.ticketStatus === 'approved'}>
-                Setujui
-              </Button>
-              <Button
-                size="sm"
-                variant="destructive-outline"
-                onClick={() => {
-                  const note = askReason('Alasan menolak (dikirim ke penyedia):');
-                  if (note) review.mutate({ tripId: t.id, approve: false, note });
-                }}
-              >
-                Tolak
-              </Button>
+              {t.ticketStatus !== 'approved' && (
+                <Button size="sm" onClick={() => review.mutate({ tripId: t.id, approve: true, note: null })}>
+                  Setujui
+                </Button>
+              )}
+              {t.ticketStatus !== 'rejected' && (
+                <Button
+                  size="sm"
+                  variant="destructive-outline"
+                  onClick={() => {
+                    const note = askReason('Alasan menolak (dikirim ke penyedia):');
+                    if (note) review.mutate({ tripId: t.id, approve: false, note });
+                  }}
+                >
+                  Tolak
+                </Button>
+              )}
             </div>
           </td>
         </tr>
@@ -478,14 +488,14 @@ export function NumbersPanel() {
   return (
     <div className="space-y-8">
       <section>
-        <h3 className="mb-2 font-bold text-navy">Penyedia</h3>
+        <h2 className="mb-2 font-bold text-navy">Penyedia</h2>
         <div className="grid max-w-md grid-cols-2 gap-3">
           <Stat label="Sudah pasang trip pertama" value={usage.providers.firstTrip} />
           <Stat label="Sudah pasang trip kedua" value={usage.providers.secondTrip} />
         </div>
       </section>
       <section>
-        <h3 className="mb-2 font-bold text-navy">Kejadian per hari (30 hari)</h3>
+        <h2 className="mb-2 font-bold text-navy">Kejadian per hari (30 hari)</h2>
         {days.length ? (
           <Table dense head={['Hari', ...EVENTS.map(name)]}>
             {days.map((d) => (
@@ -504,7 +514,7 @@ export function NumbersPanel() {
         )}
       </section>
       <section>
-        <h3 className="mb-2 font-bold text-navy">Per trip</h3>
+        <h2 className="mb-2 font-bold text-navy">Per trip</h2>
         {usage.perTrip.length ? (
           <Table dense head={['Trip', ...EVENTS.filter((e) => e !== 'sign_up').map(name)]}>
             {usage.perTrip.slice(0, 50).map((t) => (
@@ -525,7 +535,7 @@ export function NumbersPanel() {
         )}
       </section>
       <section>
-        <h3 className="mb-2 font-bold text-navy">Pendapatan paket per bulan</h3>
+        <h2 className="mb-2 font-bold text-navy">Pendapatan paket per bulan</h2>
         {revenue.length ? (
           <Table head={['Bulan', 'Pembelian', 'Total']}>
             {revenue.map((r) => (

@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { createRequestFn } from '@/backend/orders/functions';
 import type { PublicTrip } from '@/backend/views';
 import { useSignIn } from '@/components/auth/SignIn';
-import { HowItWorks, SafetyReminder } from '@/components/listing/display';
+import { SafetyReminder } from '@/components/listing/display';
 import { formatKg, formatMoney } from '@/components/listing/format';
 import { KgPill, RouteLine } from '@/components/listing/TripCard';
 import type { Catalog } from '@/components/listing/useCatalog';
@@ -65,12 +65,19 @@ export function BagasiRequestDialog({
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   React.useEffect(() => setD(initial), [initial]);
+  // Start from the client's own name and number, as the Barang form does; what was typed stays.
+  React.useEffect(() => {
+    if (open && user) setD((p) => ({ ...p, recipientName: p.recipientName || user.name, recipientPhone: p.recipientPhone || user.phone || '' }));
+  }, [open, initial, user]);
 
   const left = trip.kg?.left ?? 0;
   const kg = Number(d.declaredKg);
   const kgError = d.declaredKg && (!(kg > 0) ? 'Isi berat lebih dari 0.' : kg > left ? `Sisa bagasi hanya ${formatKg(left)}.` : null);
   const set = (patch: Partial<BagasiDraft>) => setD((p) => ({ ...p, ...patch }));
   const toggle = (key: string) => set({ contents: d.contents.includes(key) ? d.contents.filter((c) => c !== key) : [...d.contents, key] });
+  const accepts = (key: string) => trip.acceptedCategories.includes(key);
+  const categories = [...catalog.categories].sort((a, b) => Number(accepts(b.key)) - Number(accepts(a.key)));
+  const estimate = kg > 0 && !kgError ? Math.round(kg * (trip.pricePerKg ?? 0) * 100) / 100 : null;
   const customs = catalog.categories.filter((c) => c.customsWarning && d.contents.includes(c.key));
 
   async function submit(e: React.FormEvent) {
@@ -125,7 +132,7 @@ export function BagasiRequestDialog({
             <DialogDescription className="sr-only">
               {trip.origin.city} → {trip.destination.city} · {formatMoney(trip.pricePerKg, trip.currency)}/kg · sisa {formatKg(left)}
             </DialogDescription>
-            <div className="mt-1.5 space-y-2 max-sm:-mr-9" aria-hidden>
+            <div className="mt-3 space-y-2 max-sm:-mr-9" aria-hidden>
               <RouteLine from={trip.origin.city} to={trip.destination.city} />
               <div className="flex items-center justify-between gap-2">
                 <span className="num text-sm text-slate-600">{formatMoney(trip.pricePerKg, trip.currency)}/kg</span>
@@ -134,7 +141,7 @@ export function BagasiRequestDialog({
             </div>
           </DialogHeader>
           <DialogBody className="space-y-4">
-            <Field id="req-kg" label="Perkiraan berat (kg)" required error={kgError || undefined} hint={kg > 0 && !kgError ? `Perkiraan biaya ${formatMoney(Math.round(kg * (trip.pricePerKg ?? 0) * 100) / 100, trip.currency)}. Tagihan akhir mengikuti berat saat ditimbang.` : `Maksimal ${formatKg(left)}.`}>
+            <Field id="req-kg" label="Perkiraan berat (kg)" required error={kgError || undefined} hint={kg > 0 && !kgError ? 'Tagihan akhir mengikuti berat saat ditimbang.' : `Maksimal ${formatKg(left)}.`}>
               <Input type="number" inputMode="decimal" min={0.1} step={0.1} max={left} value={d.declaredKg} onChange={(e) => set({ declaredKg: e.target.value })} required />
             </Field>
 
@@ -142,25 +149,25 @@ export function BagasiRequestDialog({
               <legend className="mb-1.5 text-sm font-semibold text-navy">
                 Isi titipan<span className="ml-0.5 text-red-500" aria-hidden>*</span>
               </legend>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {catalog.categories.map((c) => {
-                  const accepted = trip.acceptedCategories.includes(c.key);
+              <div className="grid grid-cols-2 gap-2">
+                {categories.map((c) => {
+                  const accepted = accepts(c.key);
                   const on = d.contents.includes(c.key);
                   return (
                     <label
                       key={c.key}
                       className={cn(
-                        'flex min-h-[44px] items-start gap-3 rounded-xl border p-3 text-sm',
+                        'flex min-h-[44px] items-start gap-2.5 rounded-xl border p-3 text-sm',
                         accepted ? 'cursor-pointer border-border bg-white' : 'cursor-not-allowed border-dashed border-slate-300 bg-slate-50 text-slate-500',
                         on && 'border-teal-500 ring-1 ring-teal-500',
                       )}
                     >
-                      <input type="checkbox" className="mt-0.5 h-5 w-5 accent-teal-600" checked={on} disabled={!accepted} onChange={() => toggle(c.key)} aria-describedby={accepted ? undefined : `why-${c.key}`} />
+                      <input type="checkbox" className="h-5 w-5 shrink-0 accent-teal-600" checked={on} disabled={!accepted} onChange={() => toggle(c.key)} aria-describedby={accepted ? undefined : `why-${c.key}`} />
                       <span>
                         <span className="font-semibold">{c.label}</span>
                         {!accepted && (
-                          <span id={`why-${c.key}`} className="block text-[13px]">
-                            Tidak diterima penyedia untuk trip ini.
+                          <span id={`why-${c.key}`} className="block text-xs">
+                            Tidak diterima di trip ini.
                           </span>
                         )}
                       </span>
@@ -171,7 +178,7 @@ export function BagasiRequestDialog({
             </fieldset>
 
             {customs.length > 0 && (
-              <p className="flex gap-2 rounded-2xl bg-amber-50 p-3 text-[13px] text-amber-900 ring-1 ring-amber-200" role="note">
+              <p className="flex gap-2 rounded-2xl bg-warn-50 p-3 text-[13px] text-warn-700" role="note">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                 <span>
                   <b>{customs.map((c) => c.label).join(', ')}:</b> {catalog.texts.customs_warning}{' '}
@@ -201,9 +208,16 @@ export function BagasiRequestDialog({
               </p>
             )}
           </DialogBody>
-          <DialogFooter className="sm:items-center sm:justify-between">
-            <HowItWorks text={catalog.texts.how_it_works} className="hidden sm:grid" />
-            <Button type="submit" disabled={busy || left <= 0}>
+          <DialogFooter className="flex-row items-center justify-between gap-4 sm:justify-between">
+            <p className="shrink-0 text-navy empty:hidden" aria-live="polite">
+              {estimate != null && (
+                <>
+                  <span className="block text-xs text-slate-500">Perkiraan</span>
+                  <span className="num text-lg font-bold">{formatMoney(estimate, trip.currency)}</span>
+                </>
+              )}
+            </p>
+            <Button type="submit" className="ml-auto max-sm:flex-1" disabled={busy || left <= 0}>
               {busy ? 'Mengirim…' : user ? 'Kirim request' : 'Lanjut: masuk dan kirim'}
             </Button>
           </DialogFooter>

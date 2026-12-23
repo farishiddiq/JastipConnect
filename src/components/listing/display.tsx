@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Eye, ShieldCheck, Sparkles, Star, Ticket } from 'lucide-react';
+import { BadgeCheck, Eye, Megaphone, ShieldCheck, Sparkles, Star, Ticket } from 'lucide-react';
 import type { ProviderCard as ProviderCardData } from '@/backend/views';
 import { Badge, Card } from '@/components/ui/misc';
 import { cn, initials, pickBySeed } from '@/lib/utils';
@@ -52,11 +52,12 @@ export function StarInput({ value, onChange, label }: { value: number; onChange:
   );
 }
 
-export function EmptyState({ icon, title, description, action, className }: { icon?: React.ReactNode; title: string; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
+/** `page`: the empty state is the whole page (not found, sign in first), so its title is the page's heading. */
+export function EmptyState({ icon, title, description, action, page, className }: { icon?: React.ReactNode; page?: boolean; title: string; description?: React.ReactNode; action?: React.ReactNode; className?: string }) {
   return (
     <div className={cn('flex flex-col items-center rounded-3xl bg-white px-6 py-10 text-center shadow-card', className)}>
       {icon && <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-navy [&_svg]:h-6 [&_svg]:w-6">{icon}</span>}
-      <p className="text-lg font-bold text-navy">{title}</p>
+      {React.createElement(page ? 'h1' : 'p', { className: 'text-lg font-bold text-navy' }, title)}
       {description && <p className="mt-1 max-w-sm text-sm text-slate-600">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -65,7 +66,7 @@ export function EmptyState({ icon, title, description, action, className }: { ic
 
 export function PageHeader({ title, description, actions }: { title: string; description?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 max-md:mb-4">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 max-md:mb-4">
       <div className="min-w-0">
         <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
@@ -144,7 +145,7 @@ export function TripBadges({ featured, ticketVerified, className }: { featured?:
   return (
     <span className={cn('flex flex-wrap gap-1.5', className)}>
       {featured && (
-        <Badge tone="amber">
+        <Badge>
           <Sparkles aria-hidden /> Unggulan
         </Badge>
       )}
@@ -166,14 +167,14 @@ export function ViewCount({ n, className }: { n: number; className?: string }) {
 }
 
 /** A provider as the public sees them: name, city, labels, stars. Never a phone or email (backlog 1.7). */
-export function ProviderSummary({ provider, link = true, className }: { provider: ProviderCardData; link?: boolean; className?: string }) {
+export function ProviderSummary({ provider, link = true, heading, className }: { provider: ProviderCardData; link?: boolean; heading?: boolean; className?: string }) {
   if (!provider) return null;
   const body = (
     <>
       <div className="flex items-center gap-3">
         <Avatar name={provider.name} seed={provider.id} url={provider.avatarUrl} size={48} />
         <div className="min-w-0">
-          <p className="truncate font-bold text-navy">{provider.name}</p>
+          {React.createElement(heading ? 'h1' : 'p', { className: cn('truncate font-bold text-navy', heading && 'text-xl') }, provider.name)}
           <p className="text-[13px] text-slate-500">{provider.city ?? 'Penyedia'}</p>
         </div>
       </div>
@@ -183,8 +184,13 @@ export function ProviderSummary({ provider, link = true, className }: { provider
             <BadgeCheck aria-hidden /> Nomor terverifikasi
           </Badge>
         )}
-        {provider.isNew && <Badge tone="amber">Baru</Badge>}
-        {provider.pro && <Badge tone="navy">Pro</Badge>}
+        {provider.isNew && <Badge>Baru</Badge>}
+        {provider.pro && <Badge>Pro</Badge>}
+        {provider.promoted && (
+          <Badge>
+            <Megaphone aria-hidden /> Pilihan
+          </Badge>
+        )}
       </div>
       <p className="mt-3 flex items-center gap-1.5 text-sm">
         {provider.ratingCount ? (
@@ -214,7 +220,7 @@ export function ProviderSummary({ provider, link = true, className }: { provider
 
 export function Notice({ children, tone = 'info', className }: { children: React.ReactNode; tone?: 'info' | 'warn'; className?: string }) {
   return (
-    <div role={tone === 'warn' ? 'note' : undefined} className={cn('rounded-2xl p-3 text-[13px] leading-snug', tone === 'warn' ? 'bg-amber-50 text-amber-900 ring-1 ring-amber-200' : 'bg-teal-50 text-teal-900', className)}>
+    <div role={tone === 'warn' ? 'note' : undefined} className={cn('rounded-2xl p-3 text-[13px] leading-snug', tone === 'warn' ? 'bg-warn-50 text-warn-700' : 'bg-teal-50 text-teal-900', className)}>
       {children}
     </div>
   );

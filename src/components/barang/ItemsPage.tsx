@@ -1,12 +1,15 @@
 import * as React from 'react';
+import { Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Camera, Check, Clock, Copy, ExternalLink, Layers, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { Camera, Check, Clock, Copy, ExternalLink, Layers, Pencil, Plus, Share2, ShoppingBag, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { addItemsFn, myTripsFn, removeItemFn, shareClickedFn, updateItemFn } from '@/backend/trips/functions';
 import type { PublicTrip } from '@/backend/views';
 import { useSignIn } from '@/components/auth/SignIn';
+import { EmptyState } from '@/components/listing/display';
 import { formatCountdown, formatDate } from '@/components/listing/format';
 import { RouteLine } from '@/components/listing/TripCard';
+import { PublishProblemNote, usePublish } from '@/components/trips/publish';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Badge, Card, Skeleton, Tabs } from '@/components/ui/misc';
@@ -15,7 +18,7 @@ import type { Category } from '@/lib/domain/categories';
 import { VIDEO_MAX_LABEL } from '@/lib/domain/uploads';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { cn } from '@/lib/utils';
-import { categoryInfo, COUNTRY_LABEL, formatMoney, Notice, PlainText, useCatalog, type Country } from './common';
+import { categoryInfo, COUNTRY_LABEL, formatMoney, Notice, useCatalog, type Country } from './common';
 import { draftErrors, draftToInput, emptyDraft, ItemFields, useScrollToError, type DraftErrors, type ItemDraft } from './ItemFields';
 import { PhotoField } from './PhotoField';
 
@@ -34,6 +37,7 @@ export function ItemsPage({ tripId }: { tripId: string }) {
   const trip = trips.data?.find((t) => t.id === tripId);
   const today = new Date().toISOString().slice(0, 10);
   const [mode, setMode] = React.useState<'quick' | 'bulk' | null>(null);
+  const { publish, busy, problem } = usePublish();
 
   if (loading || (user && (trips.isLoading || catalog.isLoading)))
     return (
@@ -44,15 +48,23 @@ export function ItemsPage({ tripId }: { tripId: string }) {
     );
   if (!user)
     return (
-      <div className="container max-w-md py-12 text-center">
-        <p className="mb-4 text-slate-600">Masuk untuk menambah barang ke trip Anda.</p>
-        <Button onClick={() => signIn()}>Masuk</Button>
+      <div className="container max-w-lg py-16">
+        <EmptyState page icon={<ShoppingBag />} title="Masuk dulu" description="Masuk untuk menambah barang ke trip Anda." action={<Button onClick={() => signIn()}>Masuk</Button>} />
       </div>
     );
   if (!trip || trip.kind !== 'barang' || !catalog.data)
     return (
-      <div className="container max-w-md py-12 text-center">
-        <p className="text-slate-600">{catalog.error ? errorMessage(catalog.error) : 'Trip Jastip Barang tidak ditemukan.'}</p>
+      <div className="container max-w-lg py-16">
+        <EmptyState
+          page
+          icon={<ShoppingBag />}
+          title={catalog.error ? errorMessage(catalog.error) : 'Trip tidak ditemukan'}
+          action={
+            <Button asChild>
+              <Link to="/trips">Ke Trip saya</Link>
+            </Button>
+          }
+        />
       </div>
     );
 
@@ -81,18 +93,32 @@ export function ItemsPage({ tripId }: { tripId: string }) {
         <p className="num text-[15px] font-bold text-navy">{formatDate(trip.deadline)}</p>
       </div>
 
-      <SharePanel trip={trip} />
-      {trip.status === 'draft' && <Notice tone="amber">Trip masih draf. Barang baru terlihat oleh klien setelah trip dipublikasikan.</Notice>}
-      <Notice className="bg-white/70">
-        <PlainText text={catalog.data.texts.barang_not_reserved} />
-      </Notice>
+      {trip.status === 'draft' && !trip.removedAt && (
+        <Notice tone="amber" className="flex flex-wrap items-center justify-between gap-3 max-lg:order-3">
+          <span className="min-w-0 flex-1 basis-48">Trip masih draf. Klien baru melihat barang setelah trip terbit.</span>
+          {trip.items.length > 0 && (
+            <Button size="sm" disabled={busy} onClick={() => publish(trip.id)}>
+              {busy ? 'Menerbitkan…' : 'Terbitkan'}
+            </Button>
+          )}
+          <div className="w-full empty:hidden">
+            <PublishProblemNote problem={problem} />
+          </div>
+        </Notice>
+      )}
+      {/* Sharing makes sense once there is something to order. */}
+      {trip.status === 'open' && trip.items.length > 0 && (
+        <div className="max-lg:order-3">
+          <SharePanel trip={trip} />
+        </div>
+      )}
 
-      <div className="max-lg:order-last">
+      <div className="max-lg:order-2">
         <PostedItems trip={trip} categories={catalog.data.categories} readOnly={closed} />
       </div>
       </div>
 
-      <div className="min-w-0">
+      <div className="min-w-0 max-lg:order-1 empty:hidden">
       {!closed && (
         <section className="space-y-4">
           <Tabs

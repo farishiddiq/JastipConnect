@@ -13,9 +13,9 @@ const SKY_LIPS = ['44%', '62%', '36%', '56%', '48%'];
 
 /**
  * Landing hero: the wall of a plane cabin. Every window is a trip a client can order from now; the shades are down
- * while the trips load and slide up one by one when they arrive.
+ * while the trips load and slide up one by one when they arrive. `heading` is h2 when something else heads the page.
  */
-export function HeroCabin({ trips, loading }: { trips: PublicTrip[]; loading: boolean }) {
+export function HeroCabin({ trips, loading, heading: Heading = 'h1' }: { trips: PublicTrip[]; loading: boolean; heading?: 'h1' | 'h2' }) {
   const windows = heroWindows(trips);
   // Open after the first paint, so trips that are already cached still get the shades.
   const [open, setOpen] = React.useState(false);
@@ -26,7 +26,7 @@ export function HeroCabin({ trips, loading }: { trips: PublicTrip[]; loading: bo
   return (
     <section className="overflow-hidden bg-teal-500 text-deep" aria-labelledby="hero-title">
       <div className="container pt-7 md:pt-12">
-        <h1 id="hero-title" className="cabin-title font-extrabold lg:whitespace-nowrap">
+        <Heading id="hero-title" className="cabin-title font-extrabold lg:whitespace-nowrap">
           {['Titip,', 'terbang,', 'sampai.'].map((w, i) => (
             <React.Fragment key={w}>
               <span className="cabin-word" style={{ ['--i' as string]: i }}>
@@ -34,7 +34,7 @@ export function HeroCabin({ trips, loading }: { trips: PublicTrip[]; loading: bo
               </span>{' '}
             </React.Fragment>
           ))}
-        </h1>
+        </Heading>
         <div className="mt-3 grid gap-4 md:mt-6 lg:grid-cols-[1fr_minmax(0,28rem)] lg:items-center lg:gap-8">
           <p className="max-w-md text-base font-medium md:text-xl md:leading-7">Barang dari jauh, dibawakan sesama diaspora.</p>
           <HeroSearch />

@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Briefcase, Clock, Navigation, Plane, ShoppingBag, Star } from 'lucide-react';
+import { BadgeCheck, Briefcase, Clock, Navigation, Plane, ShoppingBag, Sparkles, Star, Ticket } from 'lucide-react';
 import type { ProviderCard, PublicTrip } from '@/backend/views';
-import { Avatar, TripBadges } from '@/components/listing/display';
-import { coverFor, formatDateShort, formatKg, formatMoney, KIND_LABEL } from '@/components/listing/format';
+import { Avatar } from '@/components/listing/display';
+import { coverFor, formatDateShort, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
 import { SaveButton } from '@/components/profile/SaveButton';
+import { Badge } from '@/components/ui/misc';
 import { cn } from '@/lib/utils';
 
 /** `savable` puts the heart button on the cover. */
@@ -83,15 +84,26 @@ const LIFT = 'group relative h-full w-full rounded-3xl bg-white shadow-card tran
 function RowCard({ trip }: TripCardProps) {
   return (
     <article className={cn(LIFT, 'flex gap-3 p-3 md:hidden')}>
-      <img src={coverFor(trip)} alt="" loading="lazy" className="h-[6.875rem] w-24 shrink-0 self-center rounded-xl bg-slate-100 object-cover" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <h3 className="truncate text-[14px] font-semibold leading-5 text-navy">
+      <img src={coverFor(trip)} alt="" loading="lazy" className="min-h-[7.25rem] w-24 shrink-0 self-stretch rounded-xl bg-slate-100 object-cover" />
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="flex items-center gap-1.5 text-[11px] leading-4 text-slate-500">
+          {KIND_LABEL[trip.kind]}
+          {trip.featuredUntil && (
+            <>
+              <span aria-hidden>·</span>
+              <span className="inline-flex items-center gap-1 font-semibold text-navy">
+                <Sparkles className="h-3 w-3" aria-hidden /> Unggulan
+              </span>
+            </>
+          )}
+        </p>
+        <h3 className="line-clamp-2 text-[14px] font-semibold leading-5 text-navy">
           <Link to="/t/$code" params={{ code: trip.code }} className="after:absolute after:inset-0 focus-visible:outline-none">
             {trip.title}
           </Link>
         </h3>
         <RouteLine from={trip.origin.city} to={trip.destination.city} className="text-[13px]" />
-        <p className="num flex items-center gap-x-2.5 whitespace-nowrap text-[11.5px] tracking-tight text-slate-500">
+        <p className="num flex flex-wrap items-center gap-x-2.5 whitespace-nowrap text-[11.5px] tracking-tight text-slate-500">
           <span className="inline-flex items-center gap-1">
             <Navigation className="h-2.5 w-2.5 fill-teal-700 text-teal-700" aria-hidden /> Berangkat {formatDateShort(trip.departureDate)}
           </span>
@@ -111,7 +123,7 @@ function RowCard({ trip }: TripCardProps) {
 function StackedCard({ trip, provider, compact, showViews, savable, className }: TripCardProps & { className?: string }) {
   return (
     <article className={cn(LIFT, 'flex flex-col overflow-hidden', className)}>
-      <div className={cn('relative overflow-hidden bg-slate-100', compact ? 'aspect-[3/2]' : 'aspect-[16/9]')}>
+      <div className={cn('relative overflow-hidden bg-slate-100', compact ? 'aspect-[3/2]' : 'aspect-[16/9] max-md:aspect-[2/1]')}>
         <img src={coverFor(trip)} alt="" loading="lazy" className="h-full w-full object-cover" />
         <span className={cn('num absolute inline-flex items-center rounded-full bg-white font-semibold text-teal-700 shadow-sm', compact ? 'left-2 top-2 gap-1 px-2 py-1 text-xs' : 'left-3 top-3 gap-1.5 px-3 py-1.5 text-[13px]')}>
           <Clock className={compact ? 'h-3 w-3' : 'h-3.5 w-3.5'} aria-hidden />
@@ -121,10 +133,19 @@ function StackedCard({ trip, provider, compact, showViews, savable, className }:
           {trip.kind === 'bagasi' ? <Plane className="h-3 w-3 text-teal-600" aria-hidden /> : <ShoppingBag className="h-3 w-3 text-teal-600" aria-hidden />}
           {KIND_LABEL[trip.kind]}
         </span>
+        {trip.featuredUntil && (
+          <span className={cn('absolute inline-flex items-center gap-1 rounded-full bg-deep font-semibold text-snow shadow-sm', compact ? 'bottom-2 right-2 px-2 py-1 text-[0.6875rem]' : 'bottom-3 right-3 px-3 py-1.5 text-xs')}>
+            <Sparkles className="h-3 w-3" aria-hidden /> Unggulan
+          </span>
+        )}
         {savable && <SaveButton tripId={trip.id} className="absolute right-3 top-3 z-10" />}
       </div>
       <div className={cn('flex flex-1 flex-col', compact ? 'gap-2 p-3' : 'gap-2.5 p-4')}>
-        <TripBadges featured={!!trip.featuredUntil} ticketVerified={trip.ticketVerified} />
+        {trip.status !== 'open' && (
+          <Badge tone="muted" className="self-start">
+            {TRIP_STATUS_LABEL[trip.status]}, tidak menerima order
+          </Badge>
+        )}
         <h3 className={cn('line-clamp-2 font-semibold text-navy', compact ? 'text-sm' : 'text-base')}>
           <Link to="/t/$code" params={{ code: trip.code }} className="after:absolute after:inset-0 focus-visible:outline-none">
             {trip.title}
@@ -141,6 +162,11 @@ function StackedCard({ trip, provider, compact, showViews, savable, className }:
           </span>
           {trip.kg && <KgPill left={trip.kg.left} total={trip.totalKg} className={compact ? 'px-2 py-0.5 text-[11px]' : undefined} />}
         </div>
+        {trip.ticketVerified && (
+          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-700">
+            <Ticket className="h-3.5 w-3.5 shrink-0" aria-hidden /> Tiket terverifikasi
+          </span>
+        )}
         <div className={cn('mt-auto flex items-center justify-between gap-2', (provider || compact) && 'border-t border-border pt-2.5')}>
           {provider && !compact ? (
             <Link
@@ -166,6 +192,7 @@ function StackedCard({ trip, provider, compact, showViews, savable, className }:
                   ) : (
                     'Belum ada rating'
                   )}
+                  {provider.promoted && <span className="font-semibold text-navy">· Pilihan</span>}
                 </span>
               </span>
             </Link>

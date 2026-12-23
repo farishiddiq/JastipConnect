@@ -25,7 +25,7 @@ export function SafetyReminder({ className }: { className?: string }) {
   const text = catalog.data?.texts.safety_reminder;
   if (!text) return null;
   return (
-    <p className={`flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2 text-[13px] text-amber-900 ring-1 ring-amber-200 ${className ?? ''}`}>
+    <p className={`flex items-start gap-2 rounded-xl bg-warn-50 px-3 py-2 text-[13px] text-warn-700 ${className ?? ''}`}>
       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
       <span>
         {text}{' '}

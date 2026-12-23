@@ -22,7 +22,7 @@ const validMoney = (s: string) => s.trim() !== '' && Number.isFinite(num(s)) && 
  * - the provider answers a request with one tap, setting the final price and fee, or declines;
  * - the provider marks it bought with a photo of the item and of the receipt;
  * - both see those two photos as proof (served from /media/<id>, private to this order).
- * Returns null for Bagasi orders. `bare` leaves out the card and the note, to sit inside another card.
+ * Returns null for Bagasi orders. `bare` leaves out the card, to sit inside another one.
  */
 export function BarangOrderPanel({ view, bare }: { view: OrderView; bare?: boolean }) {
   const { order, item, party } = view;
@@ -46,7 +46,6 @@ export function BarangOrderPanel({ view, bare }: { view: OrderView; bare?: boole
           <p className="text-sm text-slate-600">
             {order.quantity ?? 1} pcs{unit != null ? ` × ${formatMoney(unit, cur)}` : ''}
           </p>
-          {order.note && !bare && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">Catatan: {order.note}</p>}
         </div>
       </div>
 

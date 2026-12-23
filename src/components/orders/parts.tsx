@@ -6,12 +6,12 @@ import { cn } from '@/lib/utils';
 
 const TONE: Record<OrderStatus, BadgeTone> = {
   requested: 'amber',
-  accepted: 'teal',
-  dropped_off: 'teal',
-  weighed: 'teal',
-  bought: 'teal',
-  shipped: 'teal',
-  delivered: 'green',
+  accepted: 'neutral',
+  dropped_off: 'neutral',
+  weighed: 'neutral',
+  bought: 'neutral',
+  shipped: 'neutral',
+  delivered: 'teal',
   declined: 'red',
   cancelled: 'muted',
   expired: 'muted',
@@ -25,24 +25,21 @@ export function OrderStatusBadge({ status, className }: { status: OrderStatus; c
   );
 }
 
-export function PaymentBadge({ status, className }: { status: PaymentStatus; className?: string }) {
-  return <Badge tone={status === 'paid' ? 'green' : 'amber'} className={className}>{status === 'paid' ? 'Lunas' : 'Belum bayar'}</Badge>;
+/** `due`: the payment should have been made by now, so an unpaid order stands out. */
+export function PaymentBadge({ status, due, className }: { status: PaymentStatus; due?: boolean; className?: string }) {
+  return (
+    <Badge tone={status === 'paid' ? 'teal' : due ? 'amber' : 'muted'} className={className}>
+      {status === 'paid' ? 'Lunas' : 'Belum bayar'}
+    </Badge>
+  );
 }
 
 /** Status timeline per kind (backlog 4.2): the main line with the time each step was reached. */
 export function OrderTimeline({ kind, status, events }: { kind: TripKind; status: OrderStatus; events: { type: string; at: Date | string }[] }) {
   const steps = STEPS[kind];
   const at = (s: string) => events.filter((e) => e.type === s).at(-1)?.at;
-  const offLine = !steps.includes(status);
-  const reached = offLine ? -1 : steps.indexOf(status);
+  const reached = steps.indexOf(status);
   return (
-    <div>
-      {offLine && (
-        <p className="mb-3 text-sm font-semibold text-navy">
-          {STATUS_LABEL[status]}
-          {at(status === 'cancelled' ? 'cancelled' : status) && <span className="ml-2 font-normal text-slate-500">{formatDateTime(at(status)!)}</span>}
-        </p>
-      )}
       <ol className="grid gap-0 md:auto-cols-fr md:grid-flow-col" aria-label="Status order">
         {steps.map((s, i) => {
           const done = i <= reached;
@@ -70,6 +67,5 @@ export function OrderTimeline({ kind, status, events }: { kind: TripKind; status
           );
         })}
       </ol>
-    </div>
   );
 }

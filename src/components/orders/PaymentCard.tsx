@@ -25,6 +25,8 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
   const due = paymentIsDue(order.kind, trip.paymentDue, order.status);
   const closed = CLOSED.includes(order.status);
   const paid = order.paymentStatus === 'paid';
+  // Nothing to say about money: the provider answers first (the request shows the estimate), or the order stopped unpaid.
+  if (closed && !paid && !order.paymentProofUrl && !order.paymentNote && !(party === 'buyer' && order.status === 'requested')) return null;
   const paidAt = view.events.filter((e) => e.type === 'paid').at(-1)?.at;
   const byWeight = order.kind === 'bagasi' && order.actualKg != null && trip.pricePerKg != null && Math.abs(order.actualKg * trip.pricePerKg - (order.amountDue ?? 0)) < 0.01;
   return (
@@ -44,6 +46,8 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
             {byWeight && `Dari berat aktual ${formatKg(order.actualKg)} × ${formatMoney(trip.pricePerKg, order.currency)}. `}
             {order.status === 'requested'
               ? 'Perkiraan. Tagihan final setelah penyedia menerima.'
+              : closed
+                ? ''
               : due
                 ? 'Sudah jatuh tempo.'
                 : trip.paymentDue === 'after_shipping'
@@ -54,18 +58,32 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
           </p>
           </div>
         </div>
-        <PaymentBadge status={order.paymentStatus} className={cn('order-2', paid && 'gap-1.5 bg-teal-50 text-teal-700 before:h-1.5 before:w-1.5 before:rounded-full before:bg-teal-500 before:content-[""]')} />
+        {(paid || due) && <PaymentBadge status={order.paymentStatus} due={due} className="order-2" />}
       </div>
 
-      {party === 'buyer' && !closed && <BuyerPayment view={view} catalog={catalog} onChange={onChange} />}
-      {party === 'provider' && <ProviderPayment view={view} catalog={catalog} onChange={onChange} />}
+      {party === 'buyer' && !closed && <BuyerPayment view={view} catalog={catalog} due={due} onChange={onChange} />}
+      {party === 'provider' && <ProviderPayment view={view} catalog={catalog} due={due} onChange={onChange} />}
       <p className="mt-4 text-xs text-slate-500">{catalog.texts.no_money_handled}</p>
     </Card>
   );
 }
 
-function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: Catalog; onChange: () => void }) {
+/** Folded behind `label`, or open as it is when there is none. */
+function Fold({ label, children }: { label: string | null; children: React.ReactNode }) {
+  if (!label) return children;
+  return (
+    <details className="group border-t border-border pt-1">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 [&::-webkit-details-marker]:hidden">
+        {label} <ChevronDown className="h-4 w-4 text-slate-500 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
+      <div className="pt-2">{children}</div>
+    </details>
+  );
+}
+
+function BuyerPayment({ view, catalog, due, onChange }: { view: OrderView; catalog: Catalog; due: boolean; onChange: () => void }) {
   const { order, paymentDetails: pd } = view;
+  const sent = !!(order.paymentProofUrl || order.paymentNote);
   const paid = order.paymentStatus === 'paid';
   const [showBank, setShowBank] = React.useState(false);
   const [image, setImage] = React.useState<string | null>(null);
@@ -96,7 +114,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
   return (
     <>
       {paid && (
-        <button type="button" className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-teal-700" aria-expanded={showBank} onClick={() => setShowBank(!showBank)}>
+        <button type="button" className="mt-1 flex min-h-9 items-center gap-1 text-[13px] font-semibold text-teal-700" aria-expanded={showBank} onClick={() => setShowBank(!showBank)}>
           Rekening penyedia <ChevronDown className={cn('h-4 w-4', showBank && 'rotate-180')} aria-hidden />
         </button>
       )}
@@ -119,7 +137,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
           </p>
         </div>
       ) : null}
-      <p className={cn('rounded-2xl bg-amber-50 p-3 text-[13px] text-amber-900', folded && 'hidden')}>{catalog.texts.payment_note_buyer}</p>
+      <p className={cn('rounded-2xl bg-slate-100 p-3 text-[13px] text-slate-700', folded && 'hidden')}>{catalog.texts.payment_note_buyer}</p>
       {order.paymentProofUrl || order.paymentNote ? (
         <div className="text-sm">
           <p className="font-semibold text-navy">Bukti yang Anda kirim</p>
@@ -132,9 +150,10 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
         </div>
       ) : null}
       {order.paymentStatus !== 'paid' && (
+        <Fold label={sent ? 'Kirim bukti lain' : due ? null : 'Sudah bayar? Kirim bukti'}>
         <form onSubmit={send} className="space-y-3">
           <div>
-            <p className="mb-1.5 text-sm font-semibold text-navy">{order.paymentProofUrl || order.paymentNote ? 'Kirim bukti lain' : 'Bukti transfer'}</p>
+            <p className="mb-1.5 text-sm font-semibold text-navy">Bukti transfer</p>
             <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-xl border border-border bg-white px-4 text-sm font-semibold text-navy focus-within:ring-2 focus-within:ring-teal-500 hover:bg-slate-50">
               <ImagePlus className="h-4 w-4" aria-hidden /> {image ? 'Ganti gambar' : 'Pilih gambar'}
               <input
@@ -158,17 +177,18 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
               {error}
             </p>
           )}
-          <Button type="submit" variant="outline" disabled={busy}>
+          <Button type="submit" variant={due && !sent ? 'default' : 'outline'} size={due && !sent ? 'lg' : 'default'} className="w-full" disabled={busy}>
             {busy ? 'Mengirim…' : 'Kirim bukti bayar'}
           </Button>
         </form>
+        </Fold>
       )}
     </div>
     </>
   );
 }
 
-function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog: Catalog; onChange: () => void }) {
+function ProviderPayment({ view, catalog, due, onChange }: { view: OrderView; catalog: Catalog; due: boolean; onChange: () => void }) {
   const { order } = view;
   const [amount, setAmount] = React.useState(order.amountDue != null ? String(order.amountDue) : '');
   const [busy, setBusy] = React.useState(false);
@@ -203,19 +223,20 @@ function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog
       )}
       {!closed && (
         <>
-          <p className="rounded-xl bg-teal-50 p-3 text-[13px] text-teal-700">{catalog.texts.payment_note_provider}</p>
+          {order.paymentStatus !== 'paid' && <p className="rounded-xl bg-slate-100 p-3 text-[13px] text-slate-700">{catalog.texts.payment_note_provider}</p>}
           {order.paymentStatus === 'paid' ? (
-            <Button variant="outline" className="w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: false } }), 'Ditandai belum bayar')}>
+            <Button variant="ghost" size="sm" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: false } }), 'Ditandai belum bayar')}>
               Tandai belum bayar
             </Button>
           ) : (
-            <Button className="w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: true } }), 'Ditandai lunas')}>
+            <Button variant={due || order.paymentProofUrl || order.paymentNote ? 'default' : 'outline'} className="w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: true } }), 'Ditandai lunas')}>
               Tandai lunas
             </Button>
           )}
         </>
       )}
-      {!['declined', 'cancelled', 'expired'].includes(order.status) && (
+      {!closed && (
+        <Fold label="Ubah tagihan">
         <form
           className="flex items-end gap-2"
           onSubmit={(e) => {
@@ -225,13 +246,14 @@ function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog
             void run(() => setAmountDueFn({ data: { orderId: order.id, amount: n } }), 'Tagihan disimpan');
           }}
         >
-          <Field id="amount-due" label={`Ubah tagihan (${order.currency})`} className="flex-1">
+          <Field id="amount-due" label={`Tagihan baru (${order.currency})`} className="flex-1">
             <Input type="number" inputMode="decimal" min={0} step="any" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </Field>
           <Button type="submit" variant="outline" disabled={busy || amount === String(order.amountDue ?? '')}>
             Simpan
           </Button>
         </form>
+        </Fold>
       )}
     </div>
   );

@@ -5,15 +5,15 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
   return <div className={cn('rounded-3xl bg-white shadow-card', className)} {...props} />;
 }
 
+/** One meaning per colour, so a badge reads before its words do. */
 const badgeTones = {
   neutral: 'bg-slate-100 text-navy',
   muted: 'bg-slate-100 text-slate-600',
-  navy: 'bg-slate-100 text-navy',
-  blue: 'bg-slate-100 text-navy',
-  teal: 'bg-slate-100 text-navy before:h-1.5 before:w-1.5 before:rounded-full before:content-[""] before:bg-teal-500',
-  amber: 'bg-slate-100 text-navy before:h-1.5 before:w-1.5 before:rounded-full before:content-[""] before:bg-amber-500',
-  red: 'bg-slate-100 text-navy before:h-1.5 before:w-1.5 before:rounded-full before:content-[""] before:bg-red-500',
-  green: 'bg-slate-100 text-navy',
+  /** Good news: open, paid, verified, delivered. */
+  teal: 'bg-teal-50 text-teal-800',
+  /** Waiting on somebody to act, or a deadline. */
+  amber: 'bg-warn-50 text-warn-700',
+  red: 'bg-red-50 text-red-700',
 } as const;
 
 export type BadgeTone = keyof typeof badgeTones;

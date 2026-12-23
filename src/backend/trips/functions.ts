@@ -5,6 +5,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { id } from '../input';
+import { searchInput } from './search';
 import { itemInput, itemUpdateInput, tripInput } from './service';
 
 /** The public trip page behind the clean link /t/<code> (4.3). Counts a view (4.13), without who viewed. */
@@ -42,49 +43,13 @@ export const getProviderFn = createServerFn({ method: 'GET' })
     return profile && { ...profile, siteUrl: env.appUrl() };
   });
 
-const searchInput = z.object({
-  kind: z.enum(['bagasi', 'barang']).optional(),
-  q: z.string().trim().max(80).optional(),
-  origin: z.string().trim().max(60).optional(),
-  destination: z.string().trim().max(60).optional(),
-  minKg: z.number().min(0).max(1000).optional(),
-  limit: z.number().int().min(1).max(60).default(30),
-});
-
-/** Open trips, soonest departure first; boosted trips first while paid plans are on. */
+/** Open trips, in the order of src/backend/trips/search.ts. */
 export const searchTripsFn = createServerFn({ method: 'GET' })
   .validator(searchInput)
   .handler(async ({ data }) => {
     const { getDb } = await import('../db/client');
-    const { trips } = await import('../db/schema');
-    const { and, asc, eq, gte, ilike, isNull, or } = await import('drizzle-orm');
-    const { publicTrip, providerCard } = await import('../views');
-    const db = getDb();
-    const today = new Date().toISOString().slice(0, 10);
-    const like = (s: string) => `%${s.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-    const rows = await db
-      .select()
-      .from(trips)
-      .where(
-        and(
-          eq(trips.status, 'open'),
-          isNull(trips.removedAt),
-          gte(trips.deadline, today),
-          data.kind ? eq(trips.kind, data.kind) : undefined,
-          data.origin ? ilike(trips.originCity, like(data.origin)) : undefined,
-          data.destination ? ilike(trips.destinationCity, like(data.destination)) : undefined,
-          data.q ? or(ilike(trips.title, like(data.q)), ilike(trips.originCity, like(data.q)), ilike(trips.destinationCity, like(data.q))) : undefined,
-        ),
-      )
-      .orderBy(asc(trips.departureDate))
-      .limit(data.limit);
-    const out = [];
-    for (const t of rows) {
-      const view = await publicTrip(db, t);
-      if (data.minKg && view.kg && view.kg.left < data.minKg) continue;
-      out.push({ trip: view, provider: await providerCard(db, t.ownerId) });
-    }
-    return out.sort((a, b) => Number(!!b.trip.featuredUntil) - Number(!!a.trip.featuredUntil));
+    const { searchTrips } = await import('./search');
+    return searchTrips(getDb(), data);
   });
 
 /** The signed-in provider's trips, every status. */

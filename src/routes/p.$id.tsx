@@ -37,6 +37,7 @@ function ProviderPage() {
     return (
       <div className="container max-w-lg py-16">
         <EmptyState
+          page
           icon={<UserX />}
           title="Profil tidak ditemukan"
           action={
@@ -53,7 +54,7 @@ function ProviderPage() {
       <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <aside>
           <div className="rounded-3xl bg-white p-4 shadow-card lg:sticky lg:top-24 lg:p-5">
-            <ProviderSummary provider={p} link={false} className="rounded-none bg-transparent p-0 shadow-none" />
+            <ProviderSummary provider={p} link={false} heading className="rounded-none bg-transparent p-0 shadow-none" />
             {p.bio && <p className="mt-4 whitespace-pre-line text-sm text-slate-700">{p.bio}</p>}
             <dl className="mt-4 grid grid-cols-2 gap-2">
               <div className="rounded-xl bg-slate-50 px-3 py-2.5">
@@ -73,9 +74,9 @@ function ProviderPage() {
           </div>
         </aside>
         <section aria-labelledby="trips-title">
-          <h1 id="trips-title" className="mb-4 text-base font-bold text-navy md:text-2xl">
-            Trip terbuka dari {p.name}
-          </h1>
+          <h2 id="trips-title" className="mb-4 text-lg font-bold text-navy md:text-xl">
+            Trip terbuka <span className="num font-normal text-slate-500">{data.trips.length}</span>
+          </h2>
           {data.trips.length ? <TripGrid trips={data.trips} className="lg:!grid-cols-2" /> : <EmptyState icon={<Plane />} title="Belum ada trip terbuka" />}
         </section>
       </div>

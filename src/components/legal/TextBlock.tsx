@@ -54,7 +54,7 @@ export function TextCards({ body, className }: { body: string; className?: strin
     <div className={cn('space-y-3 text-[15px] leading-relaxed text-slate-700', className)}>
       {parts.map((p, i) =>
         typeof p === 'string' ? (
-          <TextPart key={i} text={p} className={p.startsWith('DRAFT') ? 'rounded-lg bg-[#FEF3E0] px-3 py-2.5' : undefined} />
+          <TextPart key={i} text={p} className={p.startsWith('DRAFT') ? 'rounded-lg bg-warn-50 px-3 py-2.5' : undefined} />
         ) : (
           <section key={i} className="rounded-2xl border border-border bg-white p-4 md:p-5">
             <h2 className="flex items-center gap-3 font-bold text-navy">

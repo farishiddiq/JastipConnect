@@ -64,10 +64,39 @@ export function cityPhoto(city: string): string | undefined {
   const k = city.trim().toLowerCase();
   return CITY_IMAGES.includes(k) ? `/images/${k}.webp` : undefined;
 }
-/** Cover: the provider's photo, else the origin or destination city, else a photo for the kind. */
-export function coverFor(t: { coverUrl: string | null; kind: string; origin: { city: string }; destination: { city: string } }): string {
-  const fallback = t.kind === 'bagasi' ? '/images/luggage.webp' : '/images/shopping.webp';
-  return t.coverUrl ?? cityPhoto(t.origin.city) ?? cityPhoto(t.destination.city) ?? fallback;
+type Goods = { category: string; subcategory: string; imageUrl?: string | null };
+
+/** Category photos (keys from src/lib/domain/categories.ts), for goods without a photo of their own. */
+const CATEGORY_PHOTOS: Record<string, string> = {
+  'makanan.dates_and_dried_fruit': 'kurma',
+  'makanan.chocolate_and_sweets': 'cokelat',
+  'barang.clothing': 'fashion',
+  'barang.cosmetics_and_perfume': 'wewangian',
+  'barang.worship_supplies': 'ibadah',
+  rempah: 'bumbu',
+};
+export function goodsPhoto(i: Goods): string | undefined {
+  const name = CATEGORY_PHOTOS[i.subcategory] ?? CATEGORY_PHOTOS[i.category];
+  return name && `/images/${name}.webp`;
+}
+/** Category photos of a trip's goods, most of the goods first: two kinds of dates and a prayer rug show dates. */
+export function goodsPhotos(items: Goods[]): string[] {
+  const all = items.map(goodsPhoto).filter((p): p is string => !!p);
+  const times = (p: string) => all.filter((x) => x === p).length;
+  return [...all].sort((a, b) => times(b) - times(a));
+}
+
+/** Cover: the provider's photo, else the goods of a Barang trip, else the origin or destination city, else a photo for the kind. */
+export function coverFor(t: { coverUrl: string | null; kind: string; origin: { city: string }; destination: { city: string }; items?: Goods[] }): string {
+  const goods = t.kind === 'barang' ? (t.items ?? []) : [];
+  return (
+    t.coverUrl ??
+    goods.find((i) => i.imageUrl)?.imageUrl ??
+    goodsPhotos(goods)[0] ??
+    cityPhoto(t.origin.city) ??
+    cityPhoto(t.destination.city) ??
+    (t.kind === 'bagasi' ? '/images/luggage.webp' : '/images/shopping.webp')
+  );
 }
 
 export const KIND_LABEL = { bagasi: 'Jastip Bagasi', barang: 'Jastip Barang' } as const;

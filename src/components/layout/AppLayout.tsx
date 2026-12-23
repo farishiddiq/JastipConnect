@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Bookmark, Compass, Home, Inbox, LayoutDashboard, LayoutList, List, LogIn, LogOut, Package, ShieldCheck, User as UserIcon, type LucideIcon } from 'lucide-react';
+import { Bell, Bookmark, Compass, Home, Inbox, LayoutDashboard, LayoutList, List, ListOrdered, LogIn, LogOut, Package, PlusCircle, ShieldCheck, User as UserIcon, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { pageTextFn } from '@/backend/admin/functions';
 import { acceptTermsFn, setModeFn, signOutFn } from '@/backend/auth/functions';
@@ -159,6 +159,18 @@ function Header() {
               {n.label}
             </Link>
           ))}
+          {!user && (
+            <Link
+              to="/"
+              hash="cara-kerja"
+              activeOptions={{ includeHash: true }}
+              activeProps={{ className: '!bg-teal-50 !text-teal-700' }}
+              className="flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              <ListOrdered className="h-[18px] w-[18px] max-lg:hidden" aria-hidden />
+              Cara kerja
+            </Link>
+          )}
         </nav>
         <div className="ml-auto flex items-center gap-1.5">
           {user && <ModeToggle className="hidden sm:flex" dark={pro} />}
@@ -236,7 +248,7 @@ function NotificationBell({ dark }: { dark?: boolean }) {
         <Button variant="ghost" size="icon" className={cn('relative', dark && 'text-white hover:bg-white/10')} aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ''}`}>
           <Bell className="!size-5" />
           {unread > 0 && (
-            <span className="absolute right-2 top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">{unread}</span>
+            <span className="absolute right-2 top-2 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white">{unread}</span>
           )}
         </Button>
       </DropdownMenuTrigger>
@@ -244,7 +256,7 @@ function NotificationBell({ dark }: { dark?: boolean }) {
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <span className="font-bold text-navy">Notifikasi</span>
           {unread > 0 && (
-            <button type="button" onClick={() => mark.mutate(undefined)} className="text-xs font-semibold text-teal-700 hover:underline">
+            <button type="button" onClick={() => mark.mutate(undefined)} className="-my-2 min-h-9 text-xs font-semibold text-teal-700 hover:underline">
               Tandai semua dibaca
             </button>
           )}
@@ -287,6 +299,7 @@ const INFO_LINKS = [
 
 function UserMenu({ dark }: { dark?: boolean }) {
   const { user } = useMe();
+  const { tabBar } = usePhoneChrome();
   const catalog = useQuery({ queryKey: ['catalog'], queryFn: () => catalogFn() });
   const signIn = useSignIn();
   const refresh = useRefreshAll();
@@ -294,9 +307,17 @@ function UserMenu({ dark }: { dark?: boolean }) {
   const navigate = useNavigate();
   if (!user) {
     return (
-      <Button variant="outline" size="sm" className="h-10" onClick={() => signIn()}>
-        <LogIn /> <span>Masuk</span>
-      </Button>
+      <>
+        {/* The tab bar already has Masuk on phones, so the header offers the other thing a guest can do. */}
+        <Button asChild variant={tabBar ? 'outline' : 'ghost'} size="sm" className={cn('h-10 md:border-0 md:bg-transparent', !tabBar && 'max-md:hidden')}>
+          <Link to="/trips/new">
+            <PlusCircle /> Pasang trip
+          </Link>
+        </Button>
+        <Button variant="outline" size="sm" className={cn('h-10', tabBar && 'max-md:hidden')} onClick={() => signIn()}>
+          <LogIn /> Masuk
+        </Button>
+      </>
     );
   }
   async function signOut() {
@@ -385,7 +406,7 @@ function TermsPrompt() {
   });
   if (!user || !terms.data || (user.termsVersion ?? -1) >= terms.data.version) return null;
   return (
-    <div className="border-b border-amber-200 bg-amber-50 text-amber-950" role="status">
+    <div className="border-b border-warn-200 bg-warn-50 text-warn-700" role="status">
       <div className="container flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 text-sm">
         <p className="min-w-0 flex-1">
           Syarat & Ketentuan diperbarui (versi {terms.data.version}). Baca dan setujui untuk lanjut memakai fitur penyedia.{' '}
@@ -408,7 +429,7 @@ function Footer({ className }: { className?: string }) {
     <footer className={cn('mt-16 border-t border-border bg-white', className)}>
       <div className="container flex flex-col gap-5 py-8 max-md:py-6 sm:flex-row sm:items-center sm:justify-between">
         <Logo />
-        <nav aria-label="Tautan footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
+        <nav aria-label="Tautan footer" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600 [&>*]:flex [&>*]:min-h-9 [&>*]:items-center">
           <Link className="hover:text-teal-700 md:hidden" to="/explore">
             Jelajahi
           </Link>

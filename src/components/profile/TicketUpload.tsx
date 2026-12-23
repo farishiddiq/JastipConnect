@@ -42,7 +42,7 @@ export function TicketUpload({ tripId }: { tripId: string }) {
         <>
           <button
             type="button"
-            className="font-semibold text-teal-700 underline-offset-2 hover:underline disabled:opacity-60"
+            className="min-h-9 font-semibold text-teal-700 underline-offset-2 hover:underline disabled:opacity-60"
             onClick={() => input.current?.click()}
             disabled={upload.isPending}
           >

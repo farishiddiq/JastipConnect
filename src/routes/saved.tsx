@@ -1,90 +1,48 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { Bookmark, Briefcase, Navigation } from 'lucide-react';
+import { Heart } from 'lucide-react';
 import { mySavedFn } from '@/backend/profile/functions';
-import { useSignIn } from '@/components/auth/SignIn';
-import { formatDate } from '@/components/layout/format';
-import { route } from '@/components/layout/AppLayout';
-import { RouteLine } from '@/components/listing/TripCard';
-import { ProviderLabels } from '@/components/profile/Labels';
-import { SaveButton } from '@/components/profile/SaveButton';
+import { EmptyState, PageHeader } from '@/components/listing/display';
+import { SignedIn } from '@/components/listing/SignedIn';
+import { TripGrid } from '@/components/listing/TripCard';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/misc';
-import { useMe } from '@/hooks/useMe';
+import { Skeleton } from '@/components/ui/misc';
 
-/** Saved listings (kept from the demo). */
+/** Saved listings (kept from the demo), on the same cards as Jelajahi. A trip that stopped taking orders says so. */
 export const Route = createFileRoute('/saved')({
   head: () => ({ meta: [{ title: 'Tersimpan · JastipConnect' }] }),
-  component: SavedPage,
+  component: () => (
+    <SignedIn reason="Masuk untuk melihat listing yang Anda simpan.">
+      <SavedPage />
+    </SignedIn>
+  ),
 });
 
 function SavedPage() {
-  const { user, loading } = useMe();
-  const signIn = useSignIn();
-  const saved = useQuery({ queryKey: ['saved'], queryFn: () => mySavedFn(), enabled: !!user });
+  const saved = useQuery({ queryKey: ['saved'], queryFn: () => mySavedFn() });
   return (
-    <div className="container max-w-5xl py-8">
-      <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-3xl">Tersimpan</h1>
-      {loading ? null : !user ? (
-        <Card className="mt-6 p-6">
-          <p className="text-slate-600">Masuk untuk melihat listing yang Anda simpan.</p>
-          <Button className="mt-4" onClick={() => signIn({ next: '/saved' })}>
-            Masuk
-          </Button>
-        </Card>
-      ) : saved.data && saved.data.length === 0 ? (
-        <Card className="mt-6 flex flex-col items-center p-10 text-center">
-          <Bookmark className="h-10 w-10 text-slate-300" aria-hidden />
-          <p className="mt-3 font-semibold text-navy">Belum ada listing tersimpan</p>
-          <p className="text-sm text-slate-500">Ketuk ikon hati di listing untuk menyimpannya di sini.</p>
-          <Button asChild variant="outline" className="mt-4">
-            <Link to={route('/explore')}>Jelajahi trip</Link>
-          </Button>
-        </Card>
+    <div className="container py-6 sm:py-8">
+      <PageHeader title="Tersimpan" />
+      {saved.isLoading ? (
+        <Skeleton className="h-72" />
+      ) : saved.data?.length ? (
+        <section aria-labelledby="saved-title">
+          <h2 id="saved-title" className="mb-3 text-sm font-normal text-slate-500">
+            {saved.data.length} trip
+          </h2>
+          <TripGrid savable trips={saved.data.map((r) => r.trip)} providers={saved.data.map((r) => r.provider)} />
+        </section>
       ) : (
-        <ul className="mt-6 grid gap-3 max-lg:grid-cols-1 lg:grid-cols-2">
-          {saved.data?.map(({ trip, provider }) => (
-            <li key={trip.id} className="min-w-0">
-              <Card className="relative flex h-full items-start gap-3 p-4">
-                <Link to={route(`/t/${trip.code}`)} className="min-w-0 flex-1">
-                  <p className="pr-12 text-xs font-semibold uppercase tracking-wide text-slate-500">{trip.kind === 'bagasi' ? 'Jastip Bagasi' : 'Jastip Barang'}</p>
-                  <p className="mt-0.5 pr-12 text-base font-bold text-navy">{trip.title}</p>
-                  <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-1.5" />
-                  <dl className="mt-2.5 divide-y divide-teal-100 rounded-xl bg-teal-50 px-2.5 text-sm">
-                    <div className="flex min-h-9 items-center gap-2.5">
-                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-                        <Navigation className="h-3 w-3 fill-current" aria-hidden />
-                      </span>
-                      <dt className="flex-1 text-slate-600">Berangkat</dt>
-                      <dd className="num font-bold text-navy">{formatDate(trip.departureDate)}</dd>
-                    </div>
-                    {trip.kg && (
-                      <div className="flex min-h-9 items-center gap-2.5">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
-                          <Briefcase className="h-3 w-3 fill-current" aria-hidden />
-                        </span>
-                        <dt className="flex-1 text-slate-600">Sisa bagasi</dt>
-                        <dd className="num flex items-center gap-1.5 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-navy">
-                          <span className="h-1.5 w-7 overflow-hidden rounded-full bg-slate-200" aria-hidden>
-                            <span className="block h-full rounded-full bg-teal-500" style={{ width: `${trip.totalKg ? Math.max(6, Math.min(100, (trip.kg.left / trip.totalKg) * 100)) : 50}%` }} />
-                          </span>
-                          {trip.kg.left} kg
-                        </dd>
-                      </div>
-                    )}
-                  </dl>
-                  {trip.status !== 'open' && <p className="mt-2 text-xs font-semibold text-amber-700">Tidak menerima order lagi</p>}
-                  {provider && (
-                    <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                      {provider.name} <ProviderLabels provider={provider} />
-                    </p>
-                  )}
-                </Link>
-                <SaveButton tripId={trip.id} className="absolute right-3 top-3" />
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <EmptyState
+          icon={<Heart />}
+          title="Belum ada listing tersimpan"
+          description="Ketuk ikon hati di listing untuk menyimpannya di sini."
+          action={
+            <Button asChild>
+              <Link to="/explore">Jelajahi trip</Link>
+            </Button>
+          }
+        />
       )}
     </div>
   );
