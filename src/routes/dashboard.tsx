@@ -64,8 +64,8 @@ function Dashboard() {
         <Kpi label="Order selesai" value={String(delivered)} />
       </dl>
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-navy">Perlu tindakan</h2>
-      <div className="grid gap-4 md:grid-cols-3">
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-lg">Perlu tindakan</h2>
+      <div className="grid gap-4 max-md:grid-cols-1 md:grid-cols-3">
         <ActionList title="Request menunggu jawaban" empty="Tidak ada request baru." rows={pending} />
         <ActionList title="Bukti bayar untuk dicek" empty="Tidak ada bukti baru." rows={proofs} />
         <ActionList title="Siap dikirim" empty="Belum ada yang siap dikirim." rows={ready} />
@@ -73,8 +73,8 @@ function Dashboard() {
 
       {open.length > 0 && (
         <>
-          <h2 className="mb-3 mt-8 text-xl font-semibold text-navy">Lembar order</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-lg">Lembar order</h2>
+          <ul className="grid gap-3 max-sm:grid-cols-1 sm:grid-cols-2">
             {open.map((t) => (
               <li key={t.id}>
                 <Link to="/trips/$id/sheet" params={{ id: t.id }} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card transition hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
@@ -98,8 +98,8 @@ function Dashboard() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-card">
-      <dt className="text-xs text-slate-500 max-md:text-sm">{label}</dt>
-      <dd className="num text-2xl font-bold text-navy max-md:mt-1 max-md:text-3xl">{value}</dd>
+      <dt className="text-xs text-slate-500  max-md:text-[13px]">{label}</dt>
+      <dd className="num text-2xl font-bold text-navy max-md:text-[28px] max-md:leading-9">{value}</dd>
     </div>
   );
 }

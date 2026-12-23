@@ -81,7 +81,7 @@ function ProviderPage() {
           </div>
         </aside>
         <section aria-labelledby="trips-title">
-          <h1 id="trips-title" className="mb-4 text-lg font-bold text-navy md:text-2xl">
+          <h1 id="trips-title" className="mb-4 text-base font-bold text-navy md:text-2xl">
             Trip terbuka dari {p.name}
           </h1>
           {data.trips.length ? <TripGrid trips={data.trips} className="lg:!grid-cols-2" /> : <EmptyState icon={<Plane />} title="Belum ada trip terbuka" />}

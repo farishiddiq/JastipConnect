@@ -1,7 +1,7 @@
 import * as React from 'react';
-import { Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { Link, useNavigate, useRouter, useRouterState } from '@tanstack/react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bell, Bookmark, Compass, Home, Inbox, LayoutDashboard, LayoutList, LogIn, LogOut, Package, ShieldCheck, User as UserIcon, type LucideIcon } from 'lucide-react';
+import { Bell, Bookmark, Compass, Home, Inbox, LayoutDashboard, LayoutList, List, LogIn, LogOut, Package, ShieldCheck, User as UserIcon, type LucideIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import { pageTextFn } from '@/backend/admin/functions';
 import { acceptTermsFn, setModeFn, signOutFn } from '@/backend/auth/functions';
@@ -30,10 +30,30 @@ import { formatRelative } from './format';
  */
 export const route = (path: string) => path as '/';
 
+const FOOTER_PAGES = ['/', '/harga', '/safety', '/syarat', '/privasi', '/profile', '/admin'];
+
+/**
+ * Phones only (2.0 design): the footer shows on the landing, info, profile and admin pages; pages with one task (an
+ * order, a trip being edited, a Bagasi trip with its request bar, admin) go without the tab bar.
+ */
+export function usePhoneChrome() {
+  const { user } = useMe();
+  const path = useRouterState({ select: (s) => s.location.pathname.replace(/(.)\/$/, '$1') });
+  const bareTrip = useRouterState({
+    select: (s) => {
+      const d = s.matches.find((m) => m.routeId === '/t/$code')?.loaderData as { trip: { kind: string }; mine: boolean } | null | undefined;
+      return !!d && (d.mine || d.trip.kind === 'bagasi');
+    },
+  });
+  const task = /^\/orders\/./.test(path) || /^\/trips\/./.test(path) || path === '/admin' || bareTrip;
+  return { tabBar: !task || (path === '/trips/new' && !user), footer: FOOTER_PAGES.includes(path) };
+}
+
 /** The app shell, ported from the demo header: Klien/Provider switch, bell, account menu; footer links (1.3, 2.5). */
 export function AppLayout({ children }: { children: React.ReactNode }) {
+  const chrome = usePhoneChrome();
   return (
-    <div className="flex min-h-dvh flex-col bg-background pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className={cn('flex min-h-dvh flex-col bg-background', chrome.tabBar && 'max-md:pb-[calc(4.75rem+env(safe-area-inset-bottom))]')}>
       <a href="#main" className="sr-only z-[60] rounded-lg bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         Lewati ke konten utama
       </a>
@@ -42,8 +62,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer />
-      <TabBar />
+      <Footer className={chrome.footer ? undefined : 'max-md:hidden'} />
+      {chrome.tabBar && <TabBar />}
     </div>
   );
 }
@@ -56,7 +76,7 @@ function TabBar() {
   const tabs: Tab[] =
     user?.mode === 'provider'
       ? [
-          { to: '/trips', label: 'Trip saya', icon: LayoutList },
+          { to: '/trips', label: 'Trip saya', icon: List },
           { to: '/orders', label: 'Request', icon: Inbox },
           { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/profile', label: 'Profil', icon: UserIcon },
@@ -74,12 +94,12 @@ function TabBar() {
             { to: '/explore', label: 'Jelajahi', icon: Compass },
             { label: 'Masuk', icon: LogIn },
           ];
-  const base = 'flex flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-semibold text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 [&_svg]:size-[22px]';
+  const base = 'flex flex-1 flex-col items-center gap-1 pt-2 text-[13px] leading-4 text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 [&_svg]:size-6';
   return (
-    <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-40 flex h-16 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
+    <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4.75rem+env(safe-area-inset-bottom))] border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       {tabs.map((t) =>
         t.to ? (
-          <Link key={t.label} to={route(t.to)} activeOptions={{ exact: !!t.exact }} className={base} activeProps={{ className: '!text-teal-700' }}>
+          <Link key={t.label} to={route(t.to)} activeOptions={{ exact: !!t.exact }} className={base} activeProps={{ className: '!text-teal-700 font-bold' }}>
             <t.icon aria-hidden />
             {t.label}
           </Link>
@@ -111,7 +131,7 @@ function Header() {
       className={cn('sticky top-0 z-40 border-b', pro ? 'border-navy-600 bg-navy text-white' : 'border-border/70 bg-white/90 backdrop-blur')}
       data-mode={pro ? 'provider' : 'client'}
     >
-      <div className="container flex h-16 items-center gap-2 lg:gap-6">
+      <div className="container flex h-14 items-center gap-2 md:h-16 lg:gap-6">
         <Link to="/" className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" aria-label="JastipConnect beranda">
           <Logo light={pro} />
           {pro && <span className="hidden rounded-md bg-teal-500 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-deep sm:inline">Provider</span>}
@@ -210,7 +230,7 @@ function NotificationBell({ dark }: { dark?: boolean }) {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[min(360px,calc(100vw-2rem))] p-0">
+      <DropdownMenuContent align="end" collisionPadding={16} className="w-[min(360px,calc(100vw-2rem))] p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <span className="font-bold text-navy">Notifikasi</span>
           {unread > 0 && (
@@ -219,7 +239,7 @@ function NotificationBell({ dark }: { dark?: boolean }) {
             </button>
           )}
         </div>
-        <div className="max-h-[60vh] overflow-y-auto p-1.5">
+        <div className="max-h-[60vh] overflow-y-auto p-1.5 max-md:px-4 max-md:py-0">
           {list.length === 0 ? (
             <p className="px-3 py-8 text-center text-sm text-slate-500">Belum ada notifikasi.</p>
           ) : (
@@ -230,7 +250,7 @@ function NotificationBell({ dark }: { dark?: boolean }) {
                   if (!n.readAt) mark.mutate([n.id]);
                   if (n.link?.startsWith('/')) navigate({ to: route(n.link) });
                 }}
-                className="items-start py-2.5"
+                className="items-start py-2.5 max-md:-mx-1 max-md:rounded-none max-md:border-b max-md:border-border max-md:px-1 max-md:py-3 max-md:last:border-0"
               >
                 <span className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.readAt ? 'bg-transparent' : 'bg-teal-500')} aria-hidden />
                 <span className="min-w-0 flex-1">
@@ -349,12 +369,12 @@ function TermsPrompt() {
   );
 }
 
-function Footer() {
+function Footer({ className }: { className?: string }) {
   const { demoMode } = useMe();
   const catalog = useQuery({ queryKey: ['catalog'], queryFn: () => catalogFn() });
   return (
-    <footer className="mt-16 border-t border-border bg-white">
-      <div className="container flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+    <footer className={cn('mt-16 border-t border-border bg-white', className)}>
+      <div className="container flex flex-col gap-5 py-8 max-md:py-6 sm:flex-row sm:items-center sm:justify-between">
         <Logo />
         <nav aria-label="Tautan footer" className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
           <Link className="hover:text-teal-700" to="/syarat">
@@ -374,7 +394,9 @@ function Footer() {
           {demoMode && <DemoSwitcher />}
         </nav>
       </div>
-      <div className="container border-t border-border py-4 text-xs text-slate-500">© {new Date().getFullYear()} JastipConnect · Marketplace jastip untuk diaspora</div>
+      <div className="border-t border-border py-4 text-xs text-slate-500 max-md:px-4 max-md:py-6 md:container">
+        © {new Date().getFullYear()} JastipConnect<span className="max-md:hidden"> · Marketplace jastip untuk diaspora</span>
+      </div>
     </footer>
   );
 }

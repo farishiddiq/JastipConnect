@@ -63,26 +63,26 @@ export function ItemsPage({ tripId }: { tripId: string }) {
     <div className="container max-w-2xl space-y-5 py-6 pb-24">
       <header className="space-y-1">
         <p className="text-sm font-semibold text-teal-700">Jastip Barang</p>
-        <h1 className="text-2xl font-extrabold text-navy">{trip.title}</h1>
+        <h1 className="text-2xl font-extrabold text-navy max-md:text-[28px] max-md:leading-9 max-md:tracking-tight">{trip.title}</h1>
         <p className="text-sm text-slate-500 max-md:hidden">
           {trip.origin.city} → {trip.destination.city} · batas pesan {trip.deadline}
         </p>
         <RouteLine from={trip.origin.city} to={trip.destination.city} className="pt-1 md:hidden" />
       </header>
       <div className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card md:hidden">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700">
-          <Clock className="h-[18px] w-[18px]" aria-hidden />
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
+          <Clock className="h-3.5 w-3.5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm text-slate-600">Batas pesan</p>
           <p className="text-xs font-semibold text-teal-700">{formatCountdown(trip.deadline)}</p>
         </div>
-        <p className="num text-sm font-bold text-navy">{formatDate(trip.deadline)}</p>
+        <p className="num text-[15px] font-bold text-navy">{formatDate(trip.deadline)}</p>
       </div>
 
       <SharePanel trip={trip} />
       {trip.status === 'draft' && <Notice tone="amber">Trip masih draf. Barang baru terlihat oleh klien setelah trip dipublikasikan.</Notice>}
-      <Notice>
+      <Notice className="max-md:bg-white/70">
         <PlainText text={catalog.data.texts.barang_not_reserved} />
       </Notice>
 
@@ -93,8 +93,8 @@ export function ItemsPage({ tripId }: { tripId: string }) {
             value={current}
             onChange={setMode}
             items={[
-              { value: 'quick', label: <><Camera className="h-4 w-4" /> Di toko</> },
-              { value: 'bulk', label: <><Layers className="h-4 w-4" /> Banyak sekaligus</> },
+              { value: 'quick', label: <><Camera className="h-4 w-4 max-md:hidden" /> Di toko</> },
+              { value: 'bulk', label: <><Layers className="h-4 w-4 max-md:hidden" /> Banyak sekaligus</> },
             ]}
           />
           {current === 'quick' ? (
@@ -123,11 +123,12 @@ function SharePanel({ trip }: { trip: PublicTrip }) {
   const wa = `https://wa.me/?text=${encodeURIComponent(`${trip.title}\nLihat barang dan pesan di sini: ${url}`)}`;
   const tapped = () => void shareClickedFn({ data: { tripId: trip.id } }).catch(() => {});
   return (
-    <Card className="flex flex-wrap items-center gap-2 p-4">
-      <p className="w-full text-sm text-slate-600">
-        Semua barang ada di satu halaman. Bagikan link-nya ke grup WhatsApp; barang baru langsung muncul di sana.
+    <Card className="flex flex-wrap items-center gap-2 p-4 max-md:grid max-md:grid-cols-2">
+      <p className="w-full text-sm text-slate-600 max-md:col-span-2">
+        <span className="max-md:hidden">Semua barang ada di satu halaman. Bagikan link-nya ke grup WhatsApp; barang baru langsung muncul di sana.</span>
+        <span className="md:hidden">Satu halaman untuk semua barang.</span>
       </p>
-      <Button asChild variant="accent">
+      <Button asChild variant="accent" className="max-md:col-span-2">
         <a href={wa} target="_blank" rel="noopener noreferrer" onClick={tapped}>
           <Share2 /> Bagikan ke grup WhatsApp
         </a>
@@ -147,7 +148,7 @@ function SharePanel({ trip }: { trip: PublicTrip }) {
       >
         {copied ? <Check /> : <Copy />} {copied ? 'Tersalin' : 'Salin link'}
       </Button>
-      <Button asChild variant="ghost">
+      <Button asChild variant="ghost" className="max-md:border max-md:border-border">
         <a href={`/t/${trip.code}`}>
           <ExternalLink /> Lihat halaman
         </a>
@@ -266,7 +267,7 @@ function BulkItems({ trip, categories, country }: { trip: PublicTrip; categories
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button
           variant="soft"
-          className="flex-1"
+          className="sm:flex-1"
           disabled={rows.length >= MAX}
           onClick={() => {
             const last = rows[rows.length - 1];
@@ -275,7 +276,7 @@ function BulkItems({ trip, categories, country }: { trip: PublicTrip; categories
         >
           <Plus /> Tambah baris
         </Button>
-        <Button variant="accent" className="flex-1" onClick={saveAll} disabled={busy}>
+        <Button variant="accent" className="sm:flex-1" onClick={saveAll} disabled={busy}>
           {busy ? 'Menyimpan…' : `Simpan ${rows.length} barang`}
         </Button>
       </div>
@@ -326,7 +327,10 @@ function PostedItems({ trip, categories, readOnly }: { trip: PublicTrip; categor
                   <p className="truncate font-semibold text-navy">{it.title}</p>
                   <p className="text-sm font-bold text-navy">{formatMoney(it.price, trip.currency)}</p>
                   <p className="text-xs text-slate-500">
-                    {cat.label} · {COUNTRY_LABEL[it.boughtIn as Country]}
+                    {cat.label}
+                    <span className="max-md:hidden"> · </span>
+                    <br className="md:hidden" />
+                    {COUNTRY_LABEL[it.boughtIn as Country]}
                     {it.quantity != null && ` · ${it.left ? `tersisa ${it.left}` : 'habis'} (${it.sold} diterima)`}
                   </p>
                   {cat.other && !readOnly && (

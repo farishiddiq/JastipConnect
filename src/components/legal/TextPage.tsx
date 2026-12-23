@@ -1,21 +1,21 @@
 import { Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { FileText, ShieldAlert } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { catalogFn } from '@/backend/trips/functions';
 import { formatDate } from '@/components/layout/format';
-import { TextBlock } from './TextBlock';
+import { TextBlock, TextCards } from './TextBlock';
 
 /** A whole editable text as a page (/syarat, /privasi, /safety), with its version and date (backlog 1.3, 2.5). */
 export function TextPage({ title, text }: { title: string; text: { body: string; version: number; updatedAt: Date | string | null } }) {
   return (
     <div className="container max-w-3xl py-8 sm:py-12">
-      <h1 className="text-[2rem] font-bold leading-tight text-navy sm:text-4xl">{title}</h1>
-      <p className="mt-2 text-sm text-slate-500 max-md:inline-flex max-md:items-center max-md:gap-1.5 max-md:rounded-full max-md:bg-teal-50 max-md:px-3 max-md:py-1 max-md:text-xs max-md:font-semibold max-md:text-teal-700">
-        <FileText className="hidden h-3.5 w-3.5 max-md:block" aria-hidden />
+      <h1 className="text-[2rem] font-bold leading-tight text-navy max-md:text-[1.75rem] sm:text-4xl">{title}</h1>
+      <p className="mt-2 text-sm text-slate-500 max-md:w-fit max-md:rounded-full max-md:bg-slate-100 max-md:px-2.5 max-md:py-0.5 max-md:text-xs">
         Versi {text.version}
         {text.updatedAt ? ` · diperbarui ${formatDate(text.updatedAt)}` : ' · teks awal'}
       </p>
-      <TextBlock body={text.body} className="mt-6" cards />
+      <TextBlock body={text.body} className="mt-6 max-md:hidden" />
+      <TextCards body={text.body} className="mt-4 md:hidden" />
     </div>
   );
 }

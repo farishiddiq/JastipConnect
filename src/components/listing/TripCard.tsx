@@ -1,20 +1,27 @@
 import { Link } from '@tanstack/react-router';
-import { BadgeCheck, Briefcase, Clock, Plane, PlaneTakeoff, ShoppingBag, Star } from 'lucide-react';
+import { BadgeCheck, Briefcase, Clock, Navigation, Plane, ShoppingBag, Star } from 'lucide-react';
 import type { ProviderCard, PublicTrip } from '@/backend/views';
 import { Avatar, TripBadges } from '@/components/listing/display';
 import { cityCode, coverFor, formatDateShort, formatKg, formatMoney, KIND_LABEL } from '@/components/listing/format';
 import { cn } from '@/lib/utils';
 
-/** City, dotted line, city: the route as an object instead of "A → B". */
+/** Dot, thin line, dot. */
+export function RouteDots() {
+  return (
+    <span className="flex min-w-8 flex-1 items-center gap-2" aria-hidden>
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
+      <span className="h-0.5 flex-1 rounded-full bg-slate-300" />
+      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-teal-500" />
+    </span>
+  );
+}
+
+/** City, line between two dots, city: the route as an object instead of "A → B". */
 export function RouteLine({ from, to, className }: { from: string; to: string; className?: string }) {
   return (
-    <div className={cn('flex items-center gap-2 text-sm font-semibold text-navy', className)} aria-label={`${from} ke ${to}`}>
+    <div className={cn('flex items-center gap-2 text-[14px] font-semibold leading-5 text-navy', className)} aria-label={`${from} ke ${to}`}>
       <span className="truncate">{from}</span>
-      <span className="flex min-w-6 flex-1 items-center" aria-hidden>
-        <span className="h-2 w-2 shrink-0 rounded-full bg-teal-500" />
-        <span className="h-0 flex-1 border-t-2 border-dotted border-slate-300" />
-        <span className="h-2 w-2 shrink-0 rounded-full bg-navy" />
-      </span>
+      <RouteDots />
       <span className="truncate">{to}</span>
     </div>
   );
@@ -25,8 +32,8 @@ export function KgPill({ left, total, className }: { left: number; total?: numbe
   const ratio = total && total > 0 ? Math.max(0.06, Math.min(1, left / total)) : 0.5;
   return (
     <span className={cn('num inline-flex shrink-0 items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-navy', className)}>
-      <Briefcase className="h-3.5 w-3.5 text-teal-600" aria-hidden />
-      <span className="h-1.5 w-7 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+      <Briefcase className="h-3.5 w-3.5 fill-teal-700 text-teal-700" aria-hidden />
+      <span className="h-1.5 w-7 shrink-0 overflow-hidden rounded-full bg-slate-200" aria-hidden>
         <span className="block h-full rounded-full bg-teal-500" style={{ width: `${ratio * 100}%` }} />
       </span>
       sisa {formatKg(left)}
@@ -54,25 +61,25 @@ function TripCardMobile({ trip, provider, compact, showViews }: { trip: PublicTr
   if (compact)
     return (
       <article className="group relative flex h-full w-full gap-3 md:hidden rounded-3xl bg-white p-3 shadow-card transition-transform duration-200 ease-spring hover:-translate-y-0.5 has-[a:active]:scale-[0.985]">
-        <img src={coverFor(trip)} alt="" loading="lazy" className="h-[5.5rem] w-[5.5rem] shrink-0 self-center rounded-2xl bg-slate-100 object-cover" />
+        <img src={coverFor(trip)} alt="" loading="lazy" className="h-[6.875rem] w-24 shrink-0 self-center rounded-xl bg-slate-100 object-cover" />
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <h3 className="line-clamp-1 text-sm font-semibold text-navy">
+          <h3 className="truncate text-[14px] font-semibold leading-5 text-navy">
             <Link to="/t/$code" params={{ code: trip.code }} className="after:absolute after:inset-0 focus-visible:outline-none">
               {trip.title}
             </Link>
           </h3>
-          <RouteLine from={trip.origin.city} to={trip.destination.city} className="text-xs" />
-          <p className="num flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-slate-500">
+          <RouteLine from={trip.origin.city} to={trip.destination.city} className="text-[13px]" />
+          <p className="num flex items-center gap-x-2.5 whitespace-nowrap text-[11.5px] tracking-tight text-slate-500">
             <span className="inline-flex items-center gap-1">
-              <PlaneTakeoff className="h-3 w-3 text-teal-600" aria-hidden /> Berangkat {formatDateShort(trip.departureDate)}
+              <Navigation className="h-2.5 w-2.5 fill-teal-700 text-teal-700" aria-hidden /> Berangkat {formatDateShort(trip.departureDate)}
             </span>
             <span className="inline-flex items-center gap-1">
-              <Clock className="h-3 w-3 text-teal-600" aria-hidden /> Batas {formatDateShort(trip.deadline)}
+              <Clock className="h-3 w-3 !stroke-[2.5] text-teal-700" aria-hidden /> Batas {formatDateShort(trip.deadline)}
             </span>
           </p>
-          <div className="flex items-center justify-between gap-2">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
             <p className="whitespace-nowrap text-teal-700">{price}</p>
-            {trip.kg && <KgPill left={trip.kg.left} total={trip.totalKg} className="min-w-0 px-2 py-0.5 text-[11px] [&>span:nth-child(2)]:hidden" />}
+            {trip.kg && <KgPill left={trip.kg.left} total={trip.totalKg} className="gap-1 px-2 py-0.5 text-[12px]" />}
           </div>
         </div>
       </article>
@@ -99,8 +106,8 @@ function TripCardMobile({ trip, provider, compact, showViews }: { trip: PublicTr
         </h3>
         <RouteLine from={trip.origin.city} to={trip.destination.city} className={compact ? 'text-xs' : undefined} />
         <div className="flex items-center justify-between gap-2">
-          <span className="flex min-w-0 items-center gap-1.5 text-xs text-teal-700">
-            <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          <span className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+            <Clock className="h-3.5 w-3.5 shrink-0 text-teal-700" aria-hidden />
             <span className="truncate">
               Batas {formatDateShort(trip.deadline)}
               {showViews && ` · ${trip.viewCount} dilihat`}
@@ -137,9 +144,7 @@ function TripCardMobile({ trip, provider, compact, showViews }: { trip: PublicTr
                 </span>
               </span>
             </Link>
-          ) : (
-            <span />
-          )}
+          ) : null}
           <p className="shrink-0 text-teal-700">{price}</p>
         </div>
       </div>

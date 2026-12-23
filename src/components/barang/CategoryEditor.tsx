@@ -1,12 +1,14 @@
 import * as React from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2 } from 'lucide-react';
+import { ChevronRight, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { saveCategoriesFn } from '@/backend/items/functions';
 import type { Category } from '@/lib/domain/categories';
 import { Button } from '@/components/ui/button';
 import { Checkbox, Input } from '@/components/ui/form';
 import { Card, Skeleton } from '@/components/ui/misc';
+import { useIsMobile } from '@/hooks/useIsMobile';
+import { cn } from '@/lib/utils';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { CATALOG_KEY, useCatalog } from './common';
 
@@ -34,6 +36,9 @@ export function CategoryEditor() {
   const catalog = useCatalog();
   const qc = useQueryClient();
   const [list, setList] = React.useState<Category[] | null>(null);
+  // Phones: one category open at a time, the others show a summary.
+  const mobile = useIsMobile();
+  const [openKey, setOpenKey] = React.useState<string | null | undefined>(undefined);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -48,6 +53,7 @@ export function CategoryEditor() {
 
   function addCategory() {
     const key = uniqueKey('kategori_baru', list!.map((c) => c.key));
+    setOpenKey(key);
     setList([...list!, { key, label: 'Kategori baru', customsWarning: false, subcategories: [{ key: `${key}.lainnya`, label: 'Lainnya' }] }]);
   }
 
@@ -84,12 +90,28 @@ export function CategoryEditor() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-slate-600">
-        Kategori dan subkategori untuk barang dan isi titipan. Setiap kategori punya "Lainnya". Menghapus kategori tidak
-        mengubah barang lama: barang itu tampil sebagai "Lainnya" sampai penyedia mengubahnya.
+        <span className="max-md:hidden">
+          Kategori dan subkategori untuk barang dan isi titipan. Setiap kategori punya "Lainnya". Menghapus kategori tidak
+          mengubah barang lama: barang itu tampil sebagai "Lainnya" sampai penyedia mengubahnya.
+        </span>
+        <span className="md:hidden">Kategori yang dihapus tampil sebagai "Lainnya".</span>
       </p>
-      {list.map((c, i) => (
+      {list.map((c, i) => {
+        const open = !mobile || c.key === (openKey === undefined ? list[0]?.key : openKey);
+        return (
         <Card key={c.key} className="space-y-3 p-4">
           <div className="flex items-center gap-2">
+            {mobile && (
+              <button
+                type="button"
+                className="-ml-1 flex h-9 w-7 shrink-0 items-center justify-center text-slate-500"
+                aria-expanded={open}
+                aria-label={`Subkategori ${c.label}`}
+                onClick={() => setOpenKey(open ? null : c.key)}
+              >
+                <ChevronRight className={cn('h-4 w-4 transition-transform', open && 'rotate-90')} aria-hidden />
+              </button>
+            )}
             <Input aria-label="Nama kategori" value={c.label} maxLength={60} onChange={(e) => update(i, { label: e.target.value })} className="font-bold" />
             <Button
               variant="ghost"
@@ -107,6 +129,13 @@ export function CategoryEditor() {
             onChange={(e) => update(i, { customsWarning: e.target.checked })}
             label="Tampilkan peringatan bea cukai"
           />
+          {!open && (
+            <button type="button" className="block w-full truncate pl-8 text-left text-sm text-slate-500" onClick={() => setOpenKey(c.key)}>
+              {c.subcategories.length} subkategori · {c.subcategories.map((s) => s.label).join(', ')}
+            </button>
+          )}
+          {open && (
+          <>
           <ul className="space-y-2">
             {c.subcategories.map((s, k) => {
               const isOther = s.key === `${c.key}.lainnya`;
@@ -134,8 +163,11 @@ export function CategoryEditor() {
             })}
           </ul>
           <AddSub onAdd={(label) => addSub(i, label)} />
+          </>
+          )}
         </Card>
-      ))}
+        );
+      })}
       <Button variant="soft" className="w-full" onClick={addCategory} disabled={list.length >= 40}>
         <Plus /> Tambah kategori
       </Button>

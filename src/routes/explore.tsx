@@ -43,7 +43,12 @@ function Explore() {
 
   return (
     <div className="container py-6 sm:py-8">
-      <PageHeader title="Cari trip" description="Semua trip yang masih menerima request, yang paling cepat berangkat di atas." />
+      <PageHeader title="Cari trip" description={
+          <>
+            <span className="max-md:hidden">Semua trip yang masih menerima request, yang paling cepat berangkat di atas.</span>
+            <span className="md:hidden">Paling cepat berangkat di atas.</span>
+          </>
+        } />
       <form
         role="search"
         className="flex gap-2"
@@ -55,12 +60,16 @@ function Explore() {
         <label htmlFor="explore-q" className="sr-only">
           Kata kunci
         </label>
-        <div className="relative flex-1">
+        <div className="contents max-md:flex max-md:min-w-0 max-md:flex-1 max-md:items-center max-md:rounded-2xl max-md:bg-white max-md:p-1.5 max-md:shadow-card">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
-          <Input id="explore-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Kota atau judul trip" className="pl-11" />
+          <Input id="explore-q" value={text} onChange={(e) => setText(e.target.value)} placeholder="Kota atau judul trip" className="pl-11 max-md:h-10 max-md:border-0 max-md:pr-2" />
         </div>
-        <Button type="submit">Cari</Button>
-        <Button type="button" variant="outline" size="icon" aria-label="Filter rute dan kg" aria-expanded={more} onClick={() => setMore(!more)}>
+        <Button type="submit" className="max-md:h-10">
+          Cari
+        </Button>
+        </div>
+        <Button type="button" variant="outline" size="icon" className="max-md:h-12 max-md:w-12 max-md:shrink-0 max-md:self-center max-md:rounded-2xl max-md:border-0 max-md:shadow-card" aria-label="Filter rute dan kg" aria-expanded={more} onClick={() => setMore(!more)}>
           <SlidersHorizontal />
         </Button>
       </form>
@@ -110,7 +119,7 @@ function Explore() {
         </div>
       )}
 
-      <div className="mt-6" aria-live="polite">
+      <div className="mt-6 max-md:mt-4" aria-live="polite">
         {q.isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[0, 1, 2].map((i) => (

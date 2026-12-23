@@ -43,7 +43,7 @@ function PricingPage() {
         <Badge tone="teal" className="mx-auto">
           Fitur inti gratis
         </Badge>
-        <h1 className="mt-4 text-[2rem] font-bold leading-[1.1] text-navy sm:text-5xl">Gratis untuk mulai.</h1>
+        <h1 className="mt-4 text-[2rem] font-bold leading-[1.1] max-md:text-[1.75rem] text-navy sm:text-5xl">Gratis untuk mulai.</h1>
         <p className="mt-3 text-[15px] text-slate-600 sm:text-lg">
           Klien selalu gratis. {catalog.data?.texts.free_limit} Order tidak pernah dibatasi.
         </p>
@@ -56,7 +56,7 @@ function PricingPage() {
             <PlanCard kind="promoted" onBuy={() => start('promoted')} />
           </section>
           <section className="mx-auto mt-10 max-w-6xl" aria-labelledby="per-listing">
-            <h2 id="per-listing" className="text-xl font-bold text-navy">
+            <h2 id="per-listing" className="text-xl font-bold text-navy max-md:text-lg">
               Bayar per listing
             </h2>
             <p className="mt-1 text-sm text-slate-500">Untuk yang jarang terbang, tanpa langganan.</p>
@@ -88,16 +88,20 @@ function PlanCard({ kind, onBuy, highlight, compact }: { kind: PlanKind; onBuy: 
   const p = PLANS[kind];
   const Icon = ICON[kind];
   return (
-    <Card className={cn('relative flex flex-col p-6', highlight && 'bg-navy text-white ring-2 ring-teal-400')}>
-      <span className={cn('flex h-10 w-10 items-center justify-center rounded-xl', highlight ? 'bg-white/10 text-teal-300' : 'bg-teal-50 text-teal-700')}>
+    <Card className={cn('relative flex flex-col p-6', highlight && 'bg-navy text-white md:ring-2 md:ring-teal-400')}>
+      <div className="max-md:flex max-md:items-center max-md:gap-3 md:contents">
+      <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', highlight ? 'bg-white/10 text-teal-300' : 'bg-teal-50 text-teal-700')}>
         <Icon className="h-5 w-5" aria-hidden />
       </span>
-      <p className={cn('mt-4 font-bold', highlight ? 'text-white' : 'text-navy')}>{p.name}</p>
-      <p className={cn('num mt-1 font-extrabold', compact ? 'text-2xl' : 'text-4xl', highlight ? 'text-white' : 'text-navy')}>
+      <div className="min-w-0 md:contents">
+      <p className={cn('font-bold max-md:text-base md:mt-4', highlight ? 'text-white' : 'text-navy')}>{p.name}</p>
+      <p className={cn('num font-extrabold max-md:text-[1.75rem] max-md:font-bold max-md:leading-9 md:mt-1', compact ? 'md:text-2xl' : 'md:text-4xl', highlight ? 'text-white' : 'text-navy')}>
         {formatIdr(p.priceIdr)}
         <span className={cn('ml-1 text-sm font-medium', highlight ? 'text-white/70' : 'text-slate-500')}>{p.unit}</span>
       </p>
-      <p className={cn('mt-1 text-sm', highlight ? 'text-white/80' : 'text-slate-500')}>{p.summary}</p>
+      </div>
+      </div>
+      <p className={cn('mt-1 text-sm max-md:mt-3', highlight ? 'text-white/80' : 'text-slate-500')}>{p.summary}</p>
       <ul className={cn('mt-5 flex-1 space-y-2 text-sm', highlight ? 'text-white/90 [&_svg]:text-teal-300' : 'text-slate-700')}>
         {p.perks.map((x) => (
           <li key={x} className="flex items-start gap-2">
@@ -123,11 +127,12 @@ function PartnerSection() {
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-teal-700">
           <Handshake className="h-5 w-5" aria-hidden />
         </span>
-        <h2 id="partner-title" className="mt-4 text-2xl font-bold text-navy sm:text-3xl">
+        <h2 id="partner-title" className="mt-4 text-2xl font-bold text-navy max-md:text-lg sm:text-3xl">
           Kerja sama brand
         </h2>
         <p className="mt-2 text-[15px] text-slate-600">
-          Punya produk yang dicari diaspora, toko oleh-oleh, maskapai, atau layanan pengiriman? Ceritakan rencana Anda, kami hubungi kembali.
+          <span className="max-md:hidden">Punya produk yang dicari diaspora, toko oleh-oleh, maskapai, atau layanan pengiriman? Ceritakan rencana Anda, kami hubungi kembali.</span>
+          <span className="md:hidden">Punya produk atau layanan untuk diaspora? Kami hubungi.</span>
         </p>
       </div>
       {send.isSuccess ? (

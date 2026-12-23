@@ -25,8 +25,8 @@ export function OrderStatusBadge({ status, className }: { status: OrderStatus; c
   );
 }
 
-export function PaymentBadge({ status }: { status: PaymentStatus }) {
-  return <Badge tone={status === 'paid' ? 'green' : 'amber'}>{status === 'paid' ? 'Lunas' : 'Belum bayar'}</Badge>;
+export function PaymentBadge({ status, className }: { status: PaymentStatus; className?: string }) {
+  return <Badge tone={status === 'paid' ? 'green' : 'amber'} className={className}>{status === 'paid' ? 'Lunas' : 'Belum bayar'}</Badge>;
 }
 
 /** Status timeline per kind (backlog 4.2): the main line with the time each step was reached. */
@@ -55,7 +55,7 @@ export function OrderTimeline({ kind, status, events }: { kind: TripKind; status
                 className={cn(
                   'relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
                   done ? 'bg-teal-500 text-deep' : 'bg-slate-200 text-slate-500',
-                  current && 'ring-4 ring-teal-100',
+                  current && 'md:ring-4 md:ring-teal-100',
                 )}
               >
                 {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}

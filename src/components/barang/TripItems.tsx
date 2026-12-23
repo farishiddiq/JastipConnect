@@ -46,7 +46,7 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
 
   return (
     <section aria-label="Barang" className="space-y-3">
-      <h2 className="text-lg font-bold text-navy md:hidden">{trip.items.length} barang di trip ini</h2>
+      <h2 className="text-base font-bold text-navy md:hidden">{trip.items.length} barang di trip ini</h2>
       <ul className="grid grid-cols-2 gap-3 max-md:grid-cols-1 sm:grid-cols-3 max-md:sm:grid-cols-2">
         {trip.items.map((it) => {
           const cat = categoryInfo(catalog.data?.categories, it.category, it.subcategory);
@@ -79,7 +79,7 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
                     {cat.label} · dibeli di {COUNTRY_LABEL[it.boughtIn as Country] ?? it.boughtIn}
                   </p>
                   {!mine && accepting && (
-                    <Button size="sm" variant="accent" className="mt-auto w-full max-md:h-10" disabled={soldOut} onClick={() => request(it)}>
+                    <Button size="sm" variant="accent" className="mt-auto w-full max-md:h-9" disabled={soldOut} onClick={() => request(it)}>
                       {soldOut ? 'Habis' : 'Request'}
                     </Button>
                   )}
@@ -97,9 +97,9 @@ export function TripItems({ trip }: { trip: PublicTrip }) {
 function ItemMedia({ item }: { item: Item }) {
   const [playing, setPlaying] = React.useState(false);
   if (playing && item.videoUrl)
-    return <video src={item.videoUrl} controls autoPlay playsInline className="aspect-square w-full bg-black object-contain max-md:w-24 max-md:shrink-0 max-md:rounded-2xl" />;
+    return <video src={item.videoUrl} controls autoPlay playsInline className="aspect-square w-full bg-black object-contain max-md:w-[5.5rem] max-md:shrink-0 max-md:self-start max-md:rounded-2xl" />;
   return (
-    <div className="relative aspect-square w-full bg-slate-100 max-md:w-24 max-md:shrink-0 max-md:overflow-hidden max-md:rounded-2xl">
+    <div className="relative aspect-square w-full bg-slate-100 max-md:w-[5.5rem] max-md:shrink-0 max-md:self-start max-md:overflow-hidden max-md:rounded-2xl">
       {item.imageUrl ? (
         <img src={item.imageUrl} alt={item.title} loading="lazy" decoding="async" className="h-full w-full object-cover" />
       ) : (

@@ -41,13 +41,13 @@ function AdminPage() {
     );
   return (
     <div className="container py-6 sm:py-10">
-      <h1 className="text-[2rem] font-bold leading-tight text-navy">Admin</h1>
+      <h1 className="text-[2rem] font-bold leading-tight text-navy max-md:text-[1.75rem] max-md:leading-9">Admin</h1>
       <Tabs
         label="Bagian admin"
         value={tab}
         onChange={(v) => navigate({ search: { tab: v }, replace: true })}
         items={SECTIONS.map((s) => ({ value: s, label: LABEL[s] }))}
-        className="mt-6"
+        className="mt-6 max-md:[&>button]:font-normal max-md:[&>button[aria-selected=true]]:font-bold"
       />
       <div className="mt-6">
         {tab === 'reports' && <ReportsPanel />}

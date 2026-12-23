@@ -9,12 +9,12 @@ const AVATAR_COLORS = ['bg-teal-100 text-teal-800', 'bg-navy-100 text-navy-700',
 
 export function Avatar({ name, seed, url, size = 40, className }: { name: string; seed?: string; url?: string | null; size?: number; className?: string }) {
   const style = { width: size, height: size, fontSize: Math.max(11, size * 0.38) };
-  if (url) return <img src={url} alt="" style={style} className={cn('shrink-0 rounded-[32%] object-cover ring-2 ring-white', className)} />;
+  if (url) return <img src={url} alt="" style={style} className={cn('shrink-0 rounded-[32%] object-cover ring-2 ring-white max-md:rounded-full max-md:ring-0', className)} />;
   return (
     <span
       aria-hidden
       style={style}
-      className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-[32%] font-bold ring-2 ring-white', pickBySeed(seed ?? name, AVATAR_COLORS), className)}
+      className={cn('inline-flex shrink-0 select-none items-center justify-center rounded-[32%] font-bold ring-2 ring-white max-md:rounded-full max-md:ring-0', pickBySeed(seed ?? name, AVATAR_COLORS), className)}
     >
       {initials(name || '?')}
     </span>
@@ -65,12 +65,12 @@ export function EmptyState({ icon, title, description, action, className }: { ic
 
 export function PageHeader({ title, description, actions }: { title: string; description?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 max-md:mb-4">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-navy sm:text-3xl">{title}</h1>
+        <h1 className="text-[1.75rem] font-bold leading-9 text-navy sm:text-3xl">{title}</h1>
         {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
       </div>
-      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap gap-2 max-md:has-[>:nth-child(2)]:w-full">{actions}</div>}
     </div>
   );
 }
@@ -233,15 +233,15 @@ export function Notice({ children, tone = 'info', className }: { children: React
 /** Dates as icon rows in one card: icon tile, label (and countdown) left, value right. */
 export function FactRows({ rows, className }: { rows: { icon: React.ReactNode; label: string; value: string; sub?: string; highlight?: boolean }[]; className?: string }) {
   return (
-    <dl className={cn('divide-y divide-border rounded-3xl bg-white px-4 shadow-card', className)}>
+    <dl className={cn('divide-y divide-border rounded-3xl bg-white px-4 py-1.5 shadow-card', className)}>
       {rows.map((r) => (
-        <div key={r.label} className="flex items-center gap-3 py-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 [&_svg]:h-[18px] [&_svg]:w-[18px]">{r.icon}</span>
+        <div key={r.label} className="flex min-h-12 items-center gap-3 py-1.5">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700 [&_svg]:h-3.5 [&_svg]:w-3.5">{r.icon}</span>
           <div className="min-w-0 flex-1">
-            <dt className="text-sm text-slate-600">{r.label}</dt>
-            {r.sub && <dd className={cn('text-xs', r.highlight ? 'font-semibold text-teal-700' : 'text-slate-500')}>{r.sub}</dd>}
+            <dt className="text-sm text-slate-500">{r.label}</dt>
+            {r.sub && <dd className={cn('text-[12px] leading-[1.1rem]', r.highlight ? 'font-semibold text-teal-700' : 'text-slate-500')}>{r.sub}</dd>}
           </div>
-          <dd className="num shrink-0 text-sm font-bold text-navy">{r.value}</dd>
+          <dd className="num shrink-0 text-base font-bold text-navy">{r.value}</dd>
         </div>
       ))}
     </dl>

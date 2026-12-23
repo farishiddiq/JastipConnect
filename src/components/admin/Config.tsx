@@ -36,14 +36,17 @@ export function TextsPanel() {
           </Select>
         </Field>
         <p className="text-sm text-slate-500">{TEXT_LABELS[key]}</p>
-        <p className="text-xs text-slate-500">Teks biasa: baris kosong memisahkan paragraf, baris diawali "- " menjadi butir daftar. HTML tidak dipakai.</p>
+        <p className="text-xs text-slate-500">
+          <span className="max-md:hidden">Teks biasa: baris kosong memisahkan paragraf, baris diawali "- " menjadi butir daftar. HTML tidak dipakai.</span>
+<span className="md:hidden">Baris kosong = paragraf, "- " = butir. Tanpa HTML.</span>
+        </p>
         {preview ? (
           <div className="rounded-xl border border-border p-4">
             <TextBlock body={body} />
           </div>
         ) : (
           <Field id="text-body" label={`Isi (versi ${current?.version ?? 0} saat ini)`}>
-            <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[360px] font-mono text-[13px]" />
+            <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[360px] font-mono text-[13px] max-md:font-sans max-md:leading-[19px]" />
           </Field>
         )}
         <div className="flex flex-wrap gap-2">
@@ -127,13 +130,13 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
           return (
             <form
               key={key}
-              className="flex flex-wrap items-end gap-2"
+              className="flex flex-wrap items-end gap-2 max-md:flex-nowrap"
               onSubmit={(e) => {
                 e.preventDefault();
                 save.mutate({ key, value: Number(value) });
               }}
             >
-              <Field id={`set-${key}`} label={`${label} (${unit})`} className="w-56">
+              <Field id={`set-${key}`} label={`${label} (${unit})`} className="w-56 max-md:w-auto max-md:flex-1">
                 <Input type="number" min={0} value={value} onChange={(e) => setDraft({ ...draft, [key]: e.target.value })} />
               </Field>
               <Button type="submit" variant="outline" disabled={value === String(s[key]) || save.isPending}>
@@ -146,19 +149,24 @@ export function SettingsPanel({ categoryEditor }: { categoryEditor?: React.React
           checked={s.paidPlansEnabled}
           onChange={(e) => save.mutate({ key: 'paidPlansEnabled', value: e.target.checked })}
           label="Paket berbayar aktif"
-          description="Menampilkan halaman Harga, boost, slot, Pro dan Promoted. Checkout tetap simulasi sampai ada metode pembayaran."
+          description={<><span className="max-md:hidden">Menampilkan halaman Harga, boost, slot, Pro dan Promoted. Checkout tetap simulasi sampai ada metode pembayaran.</span>
+<span className="md:hidden">Tampilkan Harga dan paket. Checkout masih simulasi.</span></>}
         />
       </Card>
       <Card className="space-y-3 p-5">
         <h3 className="font-bold text-navy">Batas percobaan (per pengguna dan per IP)</h3>
+        <p className="!mb-[-4px] flex justify-end gap-2 text-sm text-slate-500 md:hidden" aria-hidden>
+          <span className="w-16">Maks.</span>
+          <span className="w-[72px]">per menit</span>
+        </p>
         {rates &&
           (Object.keys(RATE_LABEL) as RateAction[]).map((k) => (
-            <div key={k} className="flex flex-wrap items-end gap-2">
-              <span className="w-48 pb-3 text-sm font-semibold text-navy">{RATE_LABEL[k]}</span>
-              <Field id={`rate-${k}-max`} label="Maks." className="w-24">
+            <div key={k} className="flex flex-wrap items-end gap-2 max-md:flex-nowrap max-md:items-center max-md:!mt-2 max-md:[&_input]:h-9 max-md:[&_input]:px-2.5 max-md:[&_label]:sr-only">
+              <span className="w-48 pb-3 text-sm font-semibold text-navy max-md:min-w-0 max-md:flex-1 max-md:pb-0 max-md:font-normal">{RATE_LABEL[k]}</span>
+              <Field id={`rate-${k}-max`} label="Maks." className="w-24 max-md:w-16">
                 <Input type="number" min={1} value={rates[k]?.max ?? 1} onChange={(e) => setRates({ ...rates, [k]: { ...rates[k], max: Number(e.target.value) } })} />
               </Field>
-              <Field id={`rate-${k}-win`} label="per menit" className="w-28">
+              <Field id={`rate-${k}-win`} label="per menit" className="w-28 max-md:w-[72px]">
                 <Input
                   type="number"
                   min={1}

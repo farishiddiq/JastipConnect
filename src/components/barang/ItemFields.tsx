@@ -90,7 +90,8 @@ export function ItemFields({
           placeholder="0"
         />
       </Field>
-      <Field id={`${idPrefix}-quantity`} label="Jumlah" hint="Kosongkan jika tidak dibatasi." error={errors.quantity}>
+      <Field id={`${idPrefix}-quantity`} label="Jumlah" hint={<><span className="max-md:hidden">Kosongkan jika tidak dibatasi.</span>
+<span className="md:hidden">Kosong = tanpa batas.</span></>} error={errors.quantity}>
         <Input type="number" inputMode="numeric" min={1} step={1} value={draft.quantity} onChange={(e) => set({ quantity: e.target.value })} placeholder="∞" />
       </Field>
       <Field id={`${idPrefix}-title`} label="Nama barang" required error={errors.title} className="col-span-2">

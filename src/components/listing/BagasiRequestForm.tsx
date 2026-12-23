@@ -125,7 +125,7 @@ export function BagasiRequestDialog({
             <DialogDescription className="max-md:sr-only">
               {trip.origin.city} → {trip.destination.city} · {formatMoney(trip.pricePerKg, trip.currency)}/kg · sisa {formatKg(left)}
             </DialogDescription>
-            <div className="mt-1 space-y-2 md:hidden" aria-hidden>
+            <div className="-mr-9 mt-1.5 space-y-2 md:hidden" aria-hidden>
               <RouteLine from={trip.origin.city} to={trip.destination.city} />
               <div className="flex items-center justify-between gap-2">
                 <span className="num text-sm text-slate-600">{formatMoney(trip.pricePerKg, trip.currency)}/kg</span>

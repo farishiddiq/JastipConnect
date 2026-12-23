@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
+import { Clock } from 'lucide-react';
 import { z } from 'zod';
 import { completeSignInFn, inspectLinkFn } from '@/backend/auth/functions';
 import { Button } from '@/components/ui/button';
@@ -50,15 +51,18 @@ function AuthPage() {
   }
 
   return (
-    <div className="container max-w-md py-12">
+    <div className="container max-w-md py-12 max-md:flex max-md:min-h-[calc(100dvh-8.25rem)] max-md:flex-col max-md:justify-center max-md:py-6">
       <Card className="p-6">
         {link.isLoading ? (
           <p>Memeriksa link…</p>
         ) : !link.data?.valid ? (
           <>
-            <h1 className="text-xl font-extrabold">Link tidak berlaku</h1>
-            <p className="mt-2 text-slate-600">Link sudah kedaluwarsa atau sudah dipakai. Minta link masuk yang baru.</p>
-            <Button asChild className="mt-4">
+            <span className="mx-auto mb-5 mt-2 flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full bg-teal-50 text-teal-700 md:hidden" aria-hidden>
+              <Clock className="h-9 w-9" />
+            </span>
+            <h1 className="text-xl font-extrabold max-md:text-center max-md:text-[1.75rem] max-md:font-bold max-md:leading-9">Link tidak berlaku</h1>
+            <p className="mt-2 text-slate-600 max-md:text-center max-md:text-base">Link sudah kedaluwarsa atau sudah dipakai. Minta link masuk yang baru.</p>
+            <Button asChild className="mt-4 max-md:mb-2 max-md:mt-6 max-md:w-full">
               <Link to="/">Ke beranda</Link>
             </Button>
           </>

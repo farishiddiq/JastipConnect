@@ -58,6 +58,12 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   const refs = React.useRef<(HTMLButtonElement | null)[]>([]);
+  // On phones a long row scrolls: keep the active tab in view.
+  React.useEffect(() => {
+    const el = refs.current[items.findIndex((it) => it.value === value)];
+    const row = el?.parentElement;
+    if (row && window.innerWidth < 768) row.scrollLeft = el.offsetLeft - row.offsetLeft - (row.clientWidth - el.offsetWidth) / 2;
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
   const onKey = (e: React.KeyboardEvent, idx: number) => {
     let next = -1;
     if (e.key === 'ArrowRight') next = (idx + 1) % items.length;

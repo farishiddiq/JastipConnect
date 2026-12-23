@@ -88,7 +88,12 @@ function SignInForm({ opts, onClose }: { opts: SignInOptions; onClose: () => voi
     <form onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>{opts.title ?? 'Masuk atau daftar'}</DialogTitle>
-        <DialogDescription>{opts.reason ?? 'Tanpa kata sandi: kami kirim link masuk ke email atau WhatsApp Anda.'}</DialogDescription>
+        <DialogDescription>{opts.reason ?? (
+            <>
+              <span className="max-md:hidden">Tanpa kata sandi: kami kirim link masuk ke email atau WhatsApp Anda.</span>
+              <span className="md:hidden">Link masuk dikirim ke email atau WhatsApp. Tanpa sandi.</span>
+            </>
+          )}</DialogDescription>
       </DialogHeader>
       <DialogBody className="space-y-4">
         <div className="grid grid-cols-2 gap-2 max-md:gap-1 max-md:rounded-xl max-md:bg-slate-100 max-md:p-1" role="radiogroup" aria-label="Kirim link lewat">
