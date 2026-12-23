@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Download, FileSpreadsheet, MessageCircle, Truck } from 'lucide-react';
+import { ChevronDown, Download, FileSpreadsheet, MessageCircle, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import { advanceFn, shipAllFn, tripSheetFn, updateSheetRowFn } from '@/backend/orders/functions';
 import { EmptyState, PageHeader } from '@/components/listing/display';
@@ -16,6 +16,8 @@ import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, Dia
 import { Field, Input, Select } from '@/components/ui/form';
 import { Card, Skeleton } from '@/components/ui/misc';
 import { oneTapNext, STATUS_LABEL, STEPS, type OrderStatus } from '@/lib/domain/orders';
+import { useIsMobile } from '@/hooks/useIsMobile';
+import { cn } from '@/lib/utils';
 import { errorMessage, unwrap } from '@/lib/errors';
 
 /**
@@ -41,6 +43,7 @@ function Sheet() {
   const q = useQuery({ queryKey: key, queryFn: () => tripSheetFn({ data: { tripId: id } }), retry: false });
   const [filter, setFilter] = React.useState<OrderStatus | 'all'>('all');
   const [shipOpen, setShipOpen] = React.useState(false);
+  const mobile = useIsMobile();
   const refresh = () => qc.invalidateQueries({ queryKey: key });
 
   if (q.isLoading)
@@ -115,10 +118,10 @@ function Sheet() {
         }
         actions={
           <>
-            <Button variant="accent" disabled={!ready} onClick={() => setShipOpen(true)}>
+            <Button variant="accent" className="max-md:flex-1" disabled={!ready} onClick={() => setShipOpen(true)}>
               <Truck /> Kirim semua ({ready})
             </Button>
-            <Button variant="outline" onClick={exportExcel} disabled={!orders.length}>
+            <Button variant="outline" className="max-md:flex-1" onClick={exportExcel} disabled={!orders.length}>
               <Download /> Excel
             </Button>
           </>
@@ -144,7 +147,7 @@ function Sheet() {
         <label htmlFor="sheet-filter" className="text-sm font-semibold text-navy">
           Status
         </label>
-        <Select id="sheet-filter" className="max-w-[220px]" value={filter} onChange={(e) => setFilter(e.target.value as OrderStatus | 'all')}>
+        <Select id="sheet-filter" className="md:max-w-[220px]" value={filter} onChange={(e) => setFilter(e.target.value as OrderStatus | 'all')}>
           <option value="all">Semua ({orders.length})</option>
           {statuses.map((s) => (
             <option key={s} value={s}>
@@ -155,8 +158,17 @@ function Sheet() {
       </div>
 
       {shown.length ? (
-        <Card className="relative overflow-x-auto">
-          <table className="w-full min-w-[1100px] text-left text-sm">
+        <Card className="relative md:overflow-x-auto">
+          <table className="w-full text-left text-sm max-md:table-fixed md:min-w-[1100px]">
+            {mobile ? (
+              <thead className="border-b border-border text-[11px] uppercase tracking-wide text-slate-500">
+                <tr>
+                  <th scope="col" className="w-[38%] py-3 pl-4 pr-2 font-semibold">Klien</th>
+                  <th scope="col" className="py-3 pr-2 font-semibold">{trip.kind === 'bagasi' ? 'Berat' : 'Barang'}</th>
+                  <th scope="col" className="w-[32%] py-3 pr-4 font-semibold">Status</th>
+                </tr>
+              </thead>
+            ) : (
             <thead className="border-b border-border text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="px-3 py-3">Klien</th>
@@ -167,9 +179,10 @@ function Sheet() {
                 <th scope="col" className="px-3 py-3">Resi dan catatan</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {shown.map((o) => (
-                <SheetRow key={o.id} row={o} kind={trip.kind} pricePerKg={trip.pricePerKg} onChange={refresh} />
+            )}
+            <tbody className="md:divide-y md:divide-border">
+              {shown.map((o, i) => (
+                <SheetRow key={o.id} row={o} kind={trip.kind} pricePerKg={trip.pricePerKg} mobile={mobile} defaultOpen={i === 0} onChange={refresh} />
               ))}
             </tbody>
           </table>
@@ -192,11 +205,12 @@ function Total({ label, value }: { label: string; value: string }) {
   );
 }
 
-function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bagasi' | 'barang'; pricePerKg: number | null; onChange: () => void }) {
+function SheetRow({ row: o, kind, pricePerKg, mobile, defaultOpen, onChange }: { row: Row; mobile: boolean; defaultOpen: boolean; kind: 'bagasi' | 'barang'; pricePerKg: number | null; onChange: () => void }) {
   const [tracking, setTracking] = React.useState(o.trackingNumber ?? '');
   const [notes, setNotes] = React.useState(o.providerNotes ?? '');
   const [busy, setBusy] = React.useState(false);
   const [weigh, setWeigh] = React.useState(false);
+  const [open, setOpen] = React.useState(defaultOpen);
   const next = oneTapNext(kind, o.status);
   const needsWeigh = kind === 'bagasi' && (o.status === 'dropped_off' || o.status === 'weighed');
   const dirty = tracking !== (o.trackingNumber ?? '') || notes !== (o.providerNotes ?? '');
@@ -213,6 +227,142 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
       setBusy(false);
     }
   }
+
+  const details = (
+        <form
+          className="grid gap-1.5 max-md:grid-cols-2 max-md:gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void act(() => updateSheetRowFn({ data: { orderId: o.id, trackingNumber: tracking, providerNotes: notes } }), 'Tersimpan');
+          }}
+        >
+          <label className="sr-only" htmlFor={`trk-${o.id}`}>
+            Nomor resi {o.buyerName}
+          </label>
+          <Input id={`trk-${o.id}`} className="h-9 text-sm max-md:h-10 max-md:text-xs" placeholder="Nomor resi" maxLength={100} value={tracking} onChange={(e) => setTracking(e.target.value)} />
+          <label className="sr-only" htmlFor={`note-${o.id}`}>
+            Catatan {o.buyerName}
+          </label>
+          <Input id={`note-${o.id}`} className="h-9 text-sm max-md:h-10 max-md:text-xs" placeholder="Catatan" maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          {dirty && (
+            <Button type="submit" size="sm" variant="soft" className="max-md:col-span-2" disabled={busy}>
+              Simpan
+            </Button>
+          )}
+        </form>
+  );
+
+  // Phones: three compact columns, with recipient, tracking number and notes behind "Rincian".
+  if (mobile)
+    return (
+      <>
+        <tr className={open ? undefined : 'border-b border-border last:border-0'}>
+          <td className="h-px py-3.5 pl-4 pr-2 align-top">
+            <div className="flex h-full flex-col">
+        <Link to="/orders/$id" params={{ id: o.id }} className="font-semibold text-navy hover:underline">
+          {o.buyerName}
+        </Link>
+        {o.buyerPhone && (
+          <a
+            href={`https://wa.me/${waDigits(o.buyerPhone)}`}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="mt-1 flex w-fit items-center gap-1 rounded-lg text-xs font-semibold text-teal-700 hover:underline"
+            aria-label={`WhatsApp ${o.buyerName}`}
+          >
+            <MessageCircle className="h-3.5 w-3.5" aria-hidden /> WhatsApp
+          </a>
+        )}
+              <button type="button" className="mt-auto flex items-center gap-1 pt-3 text-left text-xs text-slate-600" aria-expanded={open} aria-label={`${open ? 'Tutup rincian' : 'Rincian'} ${o.buyerName}`} onClick={() => setOpen(!open)}>
+                {open ? 'Tutup' : 'Rincian'} <ChevronDown className={cn('h-3.5 w-3.5', open && 'rotate-180')} aria-hidden />
+              </button>
+            </div>
+          </td>
+          <td className="num h-px py-3.5 pr-2 align-top text-xs text-navy">
+            <div className="flex h-full flex-col">
+              <div>{kind === 'bagasi' ? (
+          <>
+            {formatKg(o.declaredKg)} / {o.actualKg != null ? formatKg(o.actualKg) : '-'}
+            {o.actualKg != null && o.declaredKg != null && o.actualKg !== o.declaredKg && (
+              <span className="block text-xs text-slate-500">
+                selisih {o.actualKg > o.declaredKg ? '+' : ''}
+                {formatKg(Math.round((o.actualKg - o.declaredKg) * 10) / 10)}
+              </span>
+            )}
+          </>
+        ) : (
+          <>
+            {o.itemTitle} × {o.quantity}
+          </>
+        )}</div>
+              <span className="mt-1.5 block text-xs font-bold text-teal-700">{formatMoney(o.amountDue, o.currency)}</span>
+              {o.paymentProofId && o.paymentStatus !== 'paid' && <span className="mt-0.5 block text-[11px] font-semibold text-amber-700">Ada bukti bayar</span>}
+          {o.status === 'weighed' && (
+            <button type="button" className="mt-auto pt-2 text-left text-xs font-bold text-teal-700" onClick={() => setWeigh(true)}>
+              Koreksi berat
+            </button>
+          )}
+            </div>
+          </td>
+          <td className="py-3.5 pr-4 align-top [&_button]:h-[34px] [&_button]:w-full [&_button]:rounded-lg [&_button]:px-1 [&_button]:text-xs">
+            <div className="grid gap-2 [&>a]:h-[34px] [&>a]:rounded-lg [&>a]:px-1 [&>a]:text-xs">
+              <OrderStatusBadge status={o.status} className="justify-center px-1 !text-[11px] before:hidden" />
+              <PaymentBadge status={o.paymentStatus} className={cn('justify-center px-1 !text-[11px] before:hidden', o.paymentStatus === 'paid' && 'bg-teal-50 text-teal-700')} />
+              {o.cancelRequestedAt && <span className="text-center text-[11px] font-semibold text-amber-700">Minta batal</span>}
+          {o.status === 'requested' && (
+            <Button asChild size="sm">
+              <Link to="/orders/$id" params={{ id: o.id }}>
+                Jawab
+              </Link>
+            </Button>
+          )}
+          {next && (
+            <ConfirmButton
+              size="sm"
+              disabled={busy}
+              title={`Tandai ${STATUS_LABEL[next].toLowerCase()}?`}
+              description={`Order ${o.buyerName}. Status tidak bisa dimundurkan, dan klien melihat perubahannya.`}
+              confirmLabel={`Ya, ${STATUS_LABEL[next].toLowerCase()}`}
+              onConfirm={() => act(() => advanceFn({ data: { orderId: o.id } }), STATUS_LABEL[next])}
+            >
+              {STATUS_LABEL[next]}
+            </ConfirmButton>
+          )}
+          {o.status === 'dropped_off' && (
+            <Button size="sm" onClick={() => setWeigh(true)}>
+              Timbang
+            </Button>
+          )}
+          {kind === 'barang' && o.status === 'accepted' && (
+            <Button asChild size="sm" variant="outline">
+              <Link to="/orders/$id" params={{ id: o.id }}>
+                Sudah dibeli
+              </Link>
+            </Button>
+          )}
+            </div>
+        {weigh && (
+          <HandoverDialog orderId={o.id} declaredKg={o.declaredKg} actualKg={o.actualKg} pricePerKg={pricePerKg} currency={o.currency} open onOpenChange={setWeigh} onDone={onChange} />
+        )}
+          </td>
+        </tr>
+        {open && (
+          <tr className="border-b border-border last:border-0">
+            <td colSpan={3} className="px-3 pb-4">
+              <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                <p className="text-[11px]">Penerima</p>
+                <p className="num mt-1 font-bold text-navy">
+                  {o.recipientName}
+                  {o.recipientPhone && ` · ${o.recipientPhone}`}
+                </p>
+                <p className="mt-1 whitespace-pre-line">{o.recipientAddress}</p>
+                <div className="mt-3">{details}</div>
+              </div>
+            </td>
+          </tr>
+        )}
+      </>
+    );
 
   return (
     <tr className="align-top">
@@ -300,27 +450,7 @@ function SheetRow({ row: o, kind, pricePerKg, onChange }: { row: Row; kind: 'bag
         <span className="block whitespace-pre-line">{o.recipientAddress}</span>
       </td>
       <td className="px-3 py-3">
-        <form
-          className="grid gap-1.5"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void act(() => updateSheetRowFn({ data: { orderId: o.id, trackingNumber: tracking, providerNotes: notes } }), 'Tersimpan');
-          }}
-        >
-          <label className="sr-only" htmlFor={`trk-${o.id}`}>
-            Nomor resi {o.buyerName}
-          </label>
-          <Input id={`trk-${o.id}`} className="h-9 text-sm" placeholder="Nomor resi" maxLength={100} value={tracking} onChange={(e) => setTracking(e.target.value)} />
-          <label className="sr-only" htmlFor={`note-${o.id}`}>
-            Catatan {o.buyerName}
-          </label>
-          <Input id={`note-${o.id}`} className="h-9 text-sm" placeholder="Catatan" maxLength={1000} value={notes} onChange={(e) => setNotes(e.target.value)} />
-          {dirty && (
-            <Button type="submit" size="sm" variant="soft" disabled={busy}>
-              Simpan
-            </Button>
-          )}
-        </form>
+        {details}
       </td>
     </tr>
   );

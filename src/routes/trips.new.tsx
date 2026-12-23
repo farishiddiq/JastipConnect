@@ -44,7 +44,8 @@ function NewTrip() {
 
   return (
     <div className="container max-w-2xl py-6 sm:py-8">
-      <PageHeader title="Pasang trip" description="Gratis. Simpan sebagai draf dulu, lalu terbitkan." />
+      <PageHeader title="Pasang trip" description={<><span className="max-md:hidden">Gratis. Simpan sebagai draf dulu, lalu terbitkan.</span>
+<span className="md:hidden">Gratis. Bisa disimpan sebagai draf.</span></>} />
       {saved ? <Saved trip={saved} /> : <TripForm busy={busy} error={error} onSubmit={submit} />}
     </div>
   );

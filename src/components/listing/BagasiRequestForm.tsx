@@ -8,6 +8,7 @@ import type { PublicTrip } from '@/backend/views';
 import { useSignIn } from '@/components/auth/SignIn';
 import { HowItWorks, SafetyReminder } from '@/components/listing/display';
 import { formatKg, formatMoney } from '@/components/listing/format';
+import { KgPill, RouteLine } from '@/components/listing/TripCard';
 import type { Catalog } from '@/components/listing/useCatalog';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -121,9 +122,16 @@ export function BagasiRequestDialog({
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           <DialogHeader>
             <DialogTitle>Request titip bagasi</DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="max-md:sr-only">
               {trip.origin.city} → {trip.destination.city} · {formatMoney(trip.pricePerKg, trip.currency)}/kg · sisa {formatKg(left)}
             </DialogDescription>
+            <div className="-mr-9 mt-1.5 space-y-2 md:hidden" aria-hidden>
+              <RouteLine from={trip.origin.city} to={trip.destination.city} />
+              <div className="flex items-center justify-between gap-2">
+                <span className="num text-sm text-slate-600">{formatMoney(trip.pricePerKg, trip.currency)}/kg</span>
+                <KgPill left={left} total={trip.totalKg} />
+              </div>
+            </div>
           </DialogHeader>
           <DialogBody className="space-y-4">
             <Field id="req-kg" label="Perkiraan berat (kg)" required error={kgError || undefined} hint={kg > 0 && !kgError ? `Perkiraan biaya ${formatMoney(Math.round(kg * (trip.pricePerKg ?? 0) * 100) / 100, trip.currency)}. Tagihan akhir mengikuti berat saat ditimbang.` : `Maksimal ${formatKg(left)}.`}>

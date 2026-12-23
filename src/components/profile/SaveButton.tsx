@@ -11,7 +11,7 @@ export const SAVED_IDS_KEY = ['saved-ids'] as const;
 
 /** Heart button for a listing (kept: saved listings, /saved). Signed-out users are asked to sign in. */
 export function SaveButton({ tripId, className }: { tripId: string; className?: string }) {
-  const { user } = useMe();
+  const { user, loading } = useMe();
   const signIn = useSignIn();
   const qc = useQueryClient();
   const ids = useQuery({ queryKey: SAVED_IDS_KEY, queryFn: () => savedIdsFn(), enabled: !!user });
@@ -31,6 +31,8 @@ export function SaveButton({ tripId, className }: { tripId: string; className?: 
       onClick={(e) => {
         e.preventDefault();
         e.stopPropagation();
+        // Not in `disabled`: the server and the browser would render it differently.
+        if (loading || ids.isLoading) return;
         if (!user) return signIn({ reason: 'Masuk untuk menyimpan listing.' });
         toggle.mutate();
       }}

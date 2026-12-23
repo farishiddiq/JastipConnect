@@ -9,6 +9,11 @@ export const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof Menu.Content>,
   React.ComponentPropsWithoutRef<typeof Menu.Content>
 >(({ className, sideOffset = 8, ...props }, ref) => (
+  <>
+  {/* Phones dim the page below the header while a menu is open. */}
+  <Menu.Portal>
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 top-14 z-40 bg-deep/50 md:hidden" aria-hidden />
+  </Menu.Portal>
   <Menu.Portal>
     <Menu.Content
       ref={ref}
@@ -20,6 +25,7 @@ export const DropdownMenuContent = React.forwardRef<
       {...props}
     />
   </Menu.Portal>
+  </>
 ));
 DropdownMenuContent.displayName = 'DropdownMenuContent';
 

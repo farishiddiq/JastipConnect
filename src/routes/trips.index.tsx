@@ -1,11 +1,12 @@
 import * as React from 'react';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ExternalLink, FileSpreadsheet, Package, Pencil, PlusCircle } from 'lucide-react';
+import { Clock, ExternalLink, FileSpreadsheet, Package, Pencil, Navigation, PlusCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { closeTripFn, completeTripFn, myTripsFn } from '@/backend/trips/functions';
 import { EmptyState, PageHeader, ViewCount } from '@/components/listing/display';
 import { coverFor, formatDate, formatKg, formatMoney, KIND_LABEL, TRIP_STATUS_LABEL } from '@/components/listing/format';
+import { RouteLine } from '@/components/listing/TripCard';
 import { ShareTripButton } from '@/components/listing/ShareTrip';
 import { SignedIn } from '@/components/listing/SignedIn';
 import { PromotePanel } from '@/components/plans/PromotePanel';
@@ -14,6 +15,8 @@ import { PublishProblemNote, usePublish } from '@/components/trips/publish';
 import { Button } from '@/components/ui/button';
 import { ConfirmButton } from '@/components/ui/confirm';
 import { Badge, Card, Skeleton } from '@/components/ui/misc';
+import { useIsMobile } from '@/hooks/useIsMobile';
+import { cn } from '@/lib/utils';
 import { errorMessage, unwrap } from '@/lib/errors';
 
 /** "Trip saya": the provider's trips with publish, close and complete, and the way into each order sheet. */
@@ -73,6 +76,8 @@ function TripRow({ trip }: { trip: MyTrip }) {
   const { publish, busy, problem } = usePublish();
   const [working, setWorking] = React.useState(false);
   const removed = !!trip.removedAt;
+  const mobile = useIsMobile();
+  const live = trip.status !== 'draft' && trip.status !== 'completed';
 
   async function run(fn: typeof closeTripFn | typeof completeTripFn, done: string) {
     setWorking(true);
@@ -88,8 +93,9 @@ function TripRow({ trip }: { trip: MyTrip }) {
   }
 
   return (
+    <>
     <Card className="p-4 sm:p-5">
-      <div className="flex gap-4">
+      <div className="flex gap-4 max-md:hidden">
         <img src={coverFor(trip)} alt="" className="hidden h-24 w-32 shrink-0 rounded-2xl object-cover sm:block" />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -111,7 +117,60 @@ function TripRow({ trip }: { trip: MyTrip }) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="min-w-0 md:hidden">
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <span className="mr-0.5">{KIND_LABEL[trip.kind]}</span>
+          <Badge tone={trip.status === 'open' ? 'teal' : 'muted'}>{TRIP_STATUS_LABEL[trip.status]}</Badge>
+          {removed && <Badge tone="red">Dihapus admin{trip.removedReason ? `: ${trip.removedReason}` : ''}</Badge>}
+          {trip.ticketStatus === 'pending' && <Badge tone="amber">Tiket diperiksa</Badge>}
+          {trip.ticketVerified && <Badge tone="teal">Tiket terverifikasi</Badge>}
+        </p>
+        <h2 className="mt-2 text-lg font-bold leading-snug text-navy">{trip.title}</h2>
+        <RouteLine from={trip.origin.city} to={trip.destination.city} className="mt-2" />
+        <dl className="mt-3 grid grid-cols-2 divide-x divide-border rounded-xl bg-slate-50 py-3">
+          <div className="flex items-center gap-2.5 px-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
+              <Navigation className="h-3.5 w-3.5 fill-current" aria-hidden />
+            </span>
+            <div>
+              <dt className="text-xs text-slate-500">Berangkat</dt>
+              <dd className="num text-sm font-bold text-navy">{formatDate(trip.departureDate)}</dd>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5 px-3">
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-100 text-teal-700">
+              <Clock className="h-3.5 w-3.5" aria-hidden />
+            </span>
+            <div>
+              <dt className="text-xs text-slate-500">Batas</dt>
+              <dd className="num text-sm font-bold text-navy">{formatDate(trip.deadline)}</dd>
+            </div>
+          </div>
+        </dl>
+        {trip.kg && trip.totalKg ? (
+          <div className="mt-3">
+            <p className="num flex items-baseline justify-between text-xs text-slate-600">
+              <span>Sisa bagasi</span>
+              <span className="text-sm font-bold text-navy">
+                {formatKg(trip.kg.left)} dari {formatKg(trip.totalKg)}
+              </span>
+            </p>
+            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+              <div className="h-full rounded-full bg-teal-500" style={{ width: `${Math.max(0, Math.min(100, (trip.kg.left / trip.totalKg) * 100))}%` }} />
+            </div>
+          </div>
+        ) : (
+          <p className="num mt-3 text-sm font-semibold text-navy">{trip.items.length} barang</p>
+        )}
+        <p className="mt-3 flex flex-wrap items-center gap-2">
+          {trip.kg && <span className="num rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700">{formatMoney(trip.pricePerKg, trip.currency)}/kg</span>}
+          <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1">
+            <ViewCount n={trip.viewCount} />
+          </span>
+        </p>
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-2 max-md:grid max-md:grid-cols-4 max-md:border-t max-md:border-border max-md:pt-4 max-md:[&>*]:w-full max-md:[&>*]:px-2 max-md:[&>*:nth-child(-n+2)]:col-span-2 max-md:[&>*:nth-child(-n+2)]:px-4 max-md:[&>*:nth-child(n+3)]:border-0 max-md:[&>*:nth-child(n+3)]:bg-slate-100 max-md:[&>*:nth-child(n+3)]:shadow-none">
         {trip.status === 'draft' && !removed && (
           trip.kind === 'barang' && !trip.items.length ? (
             <Button asChild>
@@ -143,7 +202,7 @@ function TripRow({ trip }: { trip: MyTrip }) {
             <Link to="/trips/$id/items" params={{ id: trip.id }}>Barang</Link>
           </Button>
         )}
-        <Button asChild variant="ghost">
+        <Button asChild variant="ghost" className={cn(trip.status === 'completed' && 'max-md:border max-md:border-border max-md:bg-white')}>
           <Link to="/t/$code" params={{ code: trip.code }}>
             <ExternalLink /> Lihat
           </Link>
@@ -179,12 +238,14 @@ function TripRow({ trip }: { trip: MyTrip }) {
         )}
       </div>
       <PublishProblemNote problem={problem} />
-      {trip.status !== 'draft' && trip.status !== 'completed' && (
+      {live && (
         <div className="empty:hidden mt-4 space-y-3">
-          <PromotePanel tripId={trip.id} />
-          <TicketUpload tripId={trip.id} />
+          {!mobile && <PromotePanel tripId={trip.id} />}
+          {!(mobile && trip.ticketVerified) && <TicketUpload tripId={trip.id} />}
         </div>
       )}
     </Card>
+    {live && mobile && <PromotePanel tripId={trip.id} className="mt-3" />}
+    </>
   );
 }

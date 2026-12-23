@@ -22,18 +22,18 @@ const validMoney = (s: string) => s.trim() !== '' && Number.isFinite(num(s)) && 
  * - the provider answers a request with one tap, setting the final price and fee, or declines;
  * - the provider marks it bought with a photo of the item and of the receipt;
  * - both see those two photos as proof (served from /media/<id>, private to this order).
- * Returns null for Bagasi orders.
+ * Returns null for Bagasi orders. `bare` leaves out the card and the note, to sit inside another card.
  */
-export function BarangOrderPanel({ view }: { view: OrderView }) {
+export function BarangOrderPanel({ view, bare }: { view: OrderView; bare?: boolean }) {
   const { order, item, party } = view;
   if (order.kind !== 'barang') return null;
   const cur = order.currency;
   const accepted = !['requested', 'declined', 'cancelled', 'expired'].includes(order.status);
   const unit = item?.price ?? null;
 
-  return (
-    <Card className="space-y-4 p-4 sm:p-5">
-      <div className="flex items-start gap-3">
+  const content = (
+    <>
+      <div className={bare ? 'flex items-center gap-3' : 'flex items-start gap-3'}>
         {item?.imageUrl ? (
           <img src={item.imageUrl} alt={item.title} className="h-20 w-20 shrink-0 rounded-xl object-cover" />
         ) : (
@@ -46,7 +46,7 @@ export function BarangOrderPanel({ view }: { view: OrderView }) {
           <p className="text-sm text-slate-600">
             {order.quantity ?? 1} pcs{unit != null ? ` × ${formatMoney(unit, cur)}` : ''}
           </p>
-          {order.note && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">Catatan: {order.note}</p>}
+          {order.note && !bare && <p className="mt-1 whitespace-pre-line text-sm text-slate-600">Catatan: {order.note}</p>}
         </div>
       </div>
 
@@ -71,8 +71,9 @@ export function BarangOrderPanel({ view }: { view: OrderView }) {
           </div>
         </div>
       )}
-    </Card>
+    </>
   );
+  return bare ? <div className="space-y-3">{content}</div> : <Card className="space-y-4 p-4 sm:p-5">{content}</Card>;
 }
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {

@@ -17,21 +17,47 @@ export function useAdminAction<I>(fn: (input: I) => Promise<{ ok: boolean }>, do
   });
 }
 
-/** A plain table that scrolls sideways on small screens. */
-export function Table({ head, children, className }: { head: React.ReactNode[]; children: React.ReactNode; className?: string }) {
+/** A plain table. On a phone each row becomes a card with the column names on the left; `dense` keeps it a table there (short numbers). */
+export function Table({ head, children, className, dense }: { dense?: boolean; head: React.ReactNode[]; children: React.ReactNode; className?: string }) {
+  const labels = head.map((h) => (typeof h === 'string' ? h : ''));
+  const rows = React.Children.toArray(children).map((row) =>
+    React.isValidElement<{ children?: React.ReactNode }>(row) && row.type === 'tr'
+      ? React.cloneElement(
+          row,
+          undefined,
+          React.Children.toArray(row.props.children).map((cell, i) =>
+            React.isValidElement<Record<string, unknown>>(cell) && cell.type === 'td' ? React.cloneElement(cell, { 'data-label': labels[i] || undefined }) : cell,
+          ),
+        )
+      : row,
+  );
   return (
-    <div className={cn('overflow-x-auto rounded-2xl bg-white shadow-card', className)}>
-      <table className="w-full min-w-[640px] text-left text-sm">
-        <thead className="border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+    <div className={cn('overflow-x-auto rounded-2xl bg-white shadow-card', dense ? 'max-md:overflow-hidden' : 'max-md:overflow-visible max-md:bg-transparent max-md:shadow-none', className)}>
+      <table className={cn('w-full min-w-[640px] text-left text-sm max-md:min-w-0', dense ? 'max-md:table-fixed' : 'max-md:block')}>
+        <thead className={cn('border-b border-border bg-slate-50 text-xs uppercase tracking-wide text-slate-500', dense ? 'max-md:text-[10.5px] max-md:normal-case max-md:tracking-normal' : 'max-md:sr-only')}>
           <tr>
             {head.map((h, i) => (
-              <th key={i} className="px-3 py-2 font-semibold">
+              <th key={i} className={cn('px-3 py-2 font-semibold', dense && 'max-md:px-0 max-md:py-2.5', dense && i === 0 && 'max-md:w-[23%] max-md:pl-3')}>
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border align-top [&_td]:px-3 [&_td]:py-2.5">{children}</tbody>
+        <tbody
+          className={cn(
+            'divide-y divide-border align-top [&_td]:px-3 [&_td]:py-2.5',
+            dense
+              ? 'max-md:[&_td]:px-0 max-md:[&_td]:py-2 max-md:[&_td:first-child]:pl-3 max-md:[&_td:first-child]:pr-2'
+              : [
+                  'max-md:block max-md:space-y-3 max-md:divide-y-0',
+                  'max-md:[&_tr]:block max-md:[&_tr]:rounded-2xl max-md:[&_tr]:bg-white max-md:[&_tr]:px-4 max-md:[&_tr]:py-3 max-md:[&_tr]:shadow-card',
+                  'max-md:[&_td]:flex max-md:[&_td]:max-w-none max-md:[&_td]:items-baseline max-md:[&_td]:px-0 max-md:[&_td]:py-1.5',
+                  'max-md:[&_td]:before:w-[108px] max-md:[&_td]:before:shrink-0 max-md:[&_td]:before:font-sans max-md:[&_td]:before:text-[13px] max-md:[&_td]:before:font-normal max-md:[&_td]:before:text-slate-500 max-md:[&_td]:before:content-[attr(data-label)]',
+                ],
+          )}
+        >
+          {rows}
+        </tbody>
       </table>
     </div>
   );

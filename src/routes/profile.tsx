@@ -116,7 +116,8 @@ function ProfileForm({ p }: { p: P }) {
   });
   const shown = avatar === undefined ? p.avatarUrl : avatar;
   return (
-    <Section title="Data diri" description="Nama, kota, bio dan foto tampil di profil publik Anda.">
+    <Section title="Data diri" description={<><span className="max-md:hidden">Nama, kota, bio dan foto tampil di profil publik Anda.</span>
+<span className="md:hidden">Tampil di profil publik.</span></>}>
       <form
         className="grid gap-3"
         onSubmit={(e) => {
@@ -188,7 +189,8 @@ function Contact({ p }: { p: P }) {
     onError: (e) => toast.error(errorMessage(e)),
   });
   return (
-    <Section title="Kontak" description="Tidak tampil di halaman publik. Dipakai untuk masuk dan notifikasi order.">
+    <Section title="Kontak" description={<><span className="max-md:hidden">Tidak tampil di halaman publik. Dipakai untuk masuk dan notifikasi order.</span>
+<span className="md:hidden">Privat. Untuk masuk dan notifikasi.</span></>}>
       <div className="space-y-5">
         <div>
           <p className="text-sm text-slate-500">Email</p>
@@ -259,7 +261,10 @@ function Payment({ p }: { p: P }) {
       title="Rekening pembayaran"
       description={
         <>
-          Klien membayar langsung ke rekening ini; JastipConnect tidak memegang uang. Perubahan berlaku untuk order baru {p.paymentDetailDelayHours} jam setelah disimpan.
+          <span className="max-md:hidden">
+            Klien membayar langsung ke rekening ini; JastipConnect tidak memegang uang. Perubahan berlaku untuk order baru {p.paymentDetailDelayHours} jam setelah disimpan.
+          </span>
+          <span className="md:hidden">Klien transfer langsung ke sini. Perubahan berlaku untuk order baru setelah {p.paymentDetailDelayHours} jam.</span>
         </>
       }
     >
@@ -346,7 +351,8 @@ function DeleteAccount() {
   return (
     <Section
       title="Hapus akun"
-      description="Data pribadi Anda (nama, email, nomor, bio, foto, kota, rekening) dihapus. Catatan order tetap ada tanpa data pribadi Anda untuk pihak lain. Tidak bisa dibatalkan."
+      description={<><span className="max-md:hidden">Data pribadi Anda (nama, email, nomor, bio, foto, kota, rekening) dihapus. Catatan order tetap ada tanpa data pribadi Anda untuk pihak lain. Tidak bisa dibatalkan.</span>
+<span className="md:hidden">Data pribadi dihapus permanen. Catatan order tetap ada tanpa identitas.</span></>}
     >
       <form
         className="flex flex-col gap-2 sm:flex-row"

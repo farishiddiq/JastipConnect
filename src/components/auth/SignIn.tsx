@@ -88,12 +88,25 @@ function SignInForm({ opts, onClose }: { opts: SignInOptions; onClose: () => voi
     <form onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>{opts.title ?? 'Masuk atau daftar'}</DialogTitle>
-        <DialogDescription>{opts.reason ?? 'Tanpa kata sandi: kami kirim link masuk ke email atau WhatsApp Anda.'}</DialogDescription>
+        <DialogDescription>{opts.reason ?? (
+            <>
+              <span className="max-md:hidden">Tanpa kata sandi: kami kirim link masuk ke email atau WhatsApp Anda.</span>
+              <span className="md:hidden">Link masuk dikirim ke email atau WhatsApp. Tanpa sandi.</span>
+            </>
+          )}</DialogDescription>
       </DialogHeader>
       <DialogBody className="space-y-4">
-        <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Kirim link lewat">
+        <div className="grid grid-cols-2 gap-2 max-md:gap-1 max-md:rounded-xl max-md:bg-slate-100 max-md:p-1" role="radiogroup" aria-label="Kirim link lewat">
           {(['email', 'phone'] as const).map((c) => (
-            <Button key={c} type="button" variant={channel === c ? 'default' : 'outline'} role="radio" aria-checked={channel === c} onClick={() => setChannel(c)}>
+            <Button
+              key={c}
+              type="button"
+              variant={channel === c ? 'default' : 'outline'}
+              role="radio"
+              aria-checked={channel === c}
+              onClick={() => setChannel(c)}
+              className={channel === c ? 'max-md:bg-navy max-md:text-white max-md:hover:bg-navy' : 'max-md:border-0 max-md:bg-transparent max-md:text-slate-600 max-md:shadow-none max-md:hover:bg-transparent'}
+            >
               {c === 'email' ? <Mail /> : <Phone />} {c === 'email' ? 'Email' : 'WhatsApp'}
             </Button>
           ))}

@@ -1,9 +1,9 @@
 import * as React from 'react';
-import { Copy, ImagePlus, Wallet } from 'lucide-react';
+import { ChevronDown, Copy, ImagePlus, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { setAmountDueFn, setPaidFn, submitPaymentProofFn } from '@/backend/orders/functions';
 import type { OrderView } from '@/backend/views';
-import { formatMoney } from '@/components/listing/format';
+import { formatDateTime, formatKg, formatMoney } from '@/components/listing/format';
 import type { Catalog } from '@/components/listing/useCatalog';
 import { PaymentBadge } from '@/components/orders/parts';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import { Card } from '@/components/ui/misc';
 import { paymentIsDue } from '@/lib/domain/orders';
 import { errorMessage, unwrap } from '@/lib/errors';
 import { fileToWebpDataUrl } from '@/lib/image';
+import { cn } from '@/lib/utils';
 
 const CLOSED = ['requested', 'declined', 'cancelled', 'expired'];
 
@@ -23,17 +24,28 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
   const { order, trip, party } = view;
   const due = paymentIsDue(order.kind, trip.paymentDue, order.status);
   const closed = CLOSED.includes(order.status);
+  const paid = order.paymentStatus === 'paid';
+  const paidAt = view.events.filter((e) => e.type === 'paid').at(-1)?.at;
+  const byWeight = order.kind === 'bagasi' && order.actualKg != null && trip.pricePerKg != null && Math.abs(order.actualKg * trip.pricePerKg - (order.amountDue ?? 0)) < 0.01;
   return (
     <Card className="p-4 sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
+      <div className="flex items-start justify-between gap-3 max-md:flex-wrap">
+        <div className="max-md:contents">
           <h2 className="flex items-center gap-2 text-lg font-bold text-navy">
             <Wallet className="h-5 w-5 text-teal-700" aria-hidden /> Pembayaran
           </h2>
-          <p className="num mt-1 text-2xl font-bold text-navy" data-testid="amount-due">
+          <div className={cn('max-md:order-3 max-md:-mt-2 max-md:w-full', party === 'provider' && 'max-md:mt-0 max-md:rounded-xl max-md:bg-slate-50 max-md:px-3 max-md:py-2')}>
+          {party === 'provider' && <p className="text-xs text-slate-500 md:hidden">Tagihan</p>}
+          <p className="num mt-1 text-2xl font-bold text-navy max-md:mt-0 max-md:text-[1.75rem] max-md:leading-9" data-testid="amount-due">
             {formatMoney(order.amountDue, order.currency)}
           </p>
-          <p className="text-[13px] text-slate-500">
+          {paid && <p className="text-[13px] text-slate-500 md:hidden">Dibayar lunas{paidAt ? ` ${formatDateTime(paidAt)}` : ''}.</p>}
+          <p className={cn('text-[13px] text-slate-500', paid && 'max-md:hidden')}>
+            {byWeight && (
+              <span className="md:hidden">
+                Dari berat aktual {formatKg(order.actualKg)} × {formatMoney(trip.pricePerKg, order.currency)}.{' '}
+              </span>
+            )}
             {order.status === 'requested'
               ? 'Perkiraan. Tagihan final setelah penyedia menerima.'
               : due
@@ -44,8 +56,9 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
                     ? 'Dibayar setelah ditimbang.'
                     : 'Dibayar setelah barang dibeli.'}
           </p>
+          </div>
         </div>
-        <PaymentBadge status={order.paymentStatus} />
+        <PaymentBadge status={order.paymentStatus} className={cn('max-md:order-2', paid && 'max-md:gap-1.5 max-md:bg-teal-50 max-md:text-teal-700 max-md:before:h-1.5 max-md:before:w-1.5 max-md:before:rounded-full max-md:before:bg-teal-500 max-md:before:content-[""]')} />
       </div>
 
       {party === 'buyer' && !closed && <BuyerPayment view={view} catalog={catalog} onChange={onChange} />}
@@ -57,6 +70,8 @@ export function PaymentCard({ view, catalog, onChange }: { view: OrderView; cata
 
 function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: Catalog; onChange: () => void }) {
   const { order, paymentDetails: pd } = view;
+  const paid = order.paymentStatus === 'paid';
+  const [showBank, setShowBank] = React.useState(false);
   const [image, setImage] = React.useState<string | null>(null);
   const [note, setNote] = React.useState('');
   const [busy, setBusy] = React.useState(false);
@@ -80,10 +95,18 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
     }
   }
 
+  // Phones: once paid, the account details fold behind a button.
+  const folded = paid && !showBank;
   return (
-    <div className="mt-4 space-y-4">
+    <>
+      {paid && (
+        <button type="button" className="mt-3 flex items-center gap-1 text-[13px] font-semibold text-teal-700 md:hidden" aria-expanded={showBank} onClick={() => setShowBank(!showBank)}>
+          Rekening penyedia <ChevronDown className={cn('h-4 w-4', showBank && 'rotate-180')} aria-hidden />
+        </button>
+      )}
+    <div className={cn('mt-4 space-y-4', folded && 'max-md:space-y-0', folded && !order.paymentProofUrl && !order.paymentNote && 'max-md:hidden')}>
       {pd ? (
-        <div className="rounded-2xl bg-slate-100 p-4">
+        <div className={cn('rounded-2xl bg-slate-100 p-4', folded && 'max-md:hidden')}>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rekening penyedia</p>
           <p className="mt-1 font-semibold text-navy">{pd.bankName}</p>
           <p className="text-sm text-slate-700">a.n. {pd.accountName}</p>
@@ -100,7 +123,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
           </p>
         </div>
       ) : null}
-      <p className="rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 ring-1 ring-amber-200">{catalog.texts.payment_note_buyer}</p>
+      <p className={cn('rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 max-md:font-normal md:ring-1 md:ring-amber-200', folded && 'max-md:hidden')}>{catalog.texts.payment_note_buyer}</p>
       {order.paymentProofUrl || order.paymentNote ? (
         <div className="text-sm">
           <p className="font-semibold text-navy">Bukti yang Anda kirim</p>
@@ -145,6 +168,7 @@ function BuyerPayment({ view, catalog, onChange }: { view: OrderView; catalog: C
         </form>
       )}
     </div>
+    </>
   );
 }
 
@@ -169,7 +193,7 @@ function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog
   }
 
   return (
-    <div className="mt-4 space-y-4">
+    <div className="mt-4 space-y-4 max-md:mt-3 max-md:space-y-3 empty:hidden">
       {(order.paymentProofUrl || order.paymentNote) && (
         <div className="rounded-2xl bg-slate-100 p-3 text-sm">
           <p className="font-semibold text-navy">Bukti dari klien</p>
@@ -183,13 +207,13 @@ function ProviderPayment({ view, catalog, onChange }: { view: OrderView; catalog
       )}
       {!closed && (
         <>
-          <p className="rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 ring-1 ring-amber-200">{catalog.texts.payment_note_provider}</p>
+          <p className="rounded-2xl bg-amber-50 p-3 text-[13px] font-medium text-amber-900 max-md:rounded-xl max-md:bg-teal-50 max-md:font-normal max-md:text-teal-700 md:ring-1 md:ring-amber-200">{catalog.texts.payment_note_provider}</p>
           {order.paymentStatus === 'paid' ? (
-            <Button variant="outline" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: false } }), 'Ditandai belum bayar')}>
+            <Button variant="outline" className="max-md:w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: false } }), 'Ditandai belum bayar')}>
               Tandai belum bayar
             </Button>
           ) : (
-            <Button disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: true } }), 'Ditandai lunas')}>
+            <Button className="max-md:w-full" disabled={busy} onClick={() => run(() => setPaidFn({ data: { orderId: order.id, paid: true } }), 'Ditandai lunas')}>
               Tandai lunas
             </Button>
           )}

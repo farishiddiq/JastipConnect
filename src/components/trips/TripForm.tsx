@@ -153,12 +153,14 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
   const deadlineLabel = s.kind === 'bagasi' ? 'Batas drop-off' : 'Batas pesan';
 
   return (
-    <form onSubmit={next} noValidate>
+    <form onSubmit={next} noValidate className={cn(!editing && 'max-md:pb-20')}>
       <div ref={top} className="mb-4 scroll-mt-24">
-        <p className="num text-sm text-slate-500">
-          Langkah {index + 1} dari {steps.length}
-        </p>
-        <h2 className="text-xl font-bold text-navy">{STEP_TITLES[step]}</h2>
+        <div className={cn(!editing && 'max-md:flex max-md:flex-row-reverse max-md:items-baseline max-md:justify-between')}>
+          <p className="num text-sm text-slate-500">
+            Langkah {index + 1} dari {steps.length}
+          </p>
+          <h2 className="text-xl font-bold text-navy max-md:text-lg">{STEP_TITLES[step]}</h2>
+        </div>
         <div className="mt-2 flex gap-1" aria-hidden>
           {steps.map((x, i) => (
             <span key={x} className={cn('h-1 flex-1 rounded-full', i <= index ? 'bg-teal-500' : 'bg-slate-200')} />
@@ -166,15 +168,15 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
         </div>
       </div>
 
-      <Card className="space-y-4 p-4 sm:p-6">
+      <Card className={cn('space-y-4 p-4 sm:p-6', step === 0 && 'max-md:bg-transparent max-md:p-0 max-md:shadow-none')}>
         {step === 0 && (
           <div role="radiogroup" aria-label="Jenis trip" className="grid gap-3 sm:grid-cols-2">
             {(
               [
-                ['bagasi', 'Jastip Bagasi', 'Jual sisa bagasi per kg. Klien menitip, Anda menimbang saat serah terima.', Plane],
-                ['barang', 'Jastip Barang', 'Belikan barang untuk klien. Barang ditambahkan di langkah berikutnya.', ShoppingBag],
+                ['bagasi', 'Jastip Bagasi', 'Jual sisa bagasi per kg. Klien menitip, Anda menimbang saat serah terima.', 'Jual sisa bagasi per kg.', Plane],
+                ['barang', 'Jastip Barang', 'Belikan barang untuk klien. Barang ditambahkan di langkah berikutnya.', 'Belikan barang untuk klien.', ShoppingBag],
               ] as const
-            ).map(([k, label, text, Icon]) => (
+            ).map(([k, label, text, short, Icon]) => (
               <button
                 key={k}
                 type="button"
@@ -182,13 +184,24 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
                 aria-checked={s.kind === k}
                 onClick={() => set({ kind: k })}
                 className={cn(
-                  'flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
+                  'flex flex-col items-start gap-2 rounded-2xl border p-4 text-left max-md:flex-row max-md:items-center max-md:gap-3.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500',
                   s.kind === k ? 'border-teal-500 bg-teal-50 ring-1 ring-teal-500' : 'border-border bg-white hover:bg-slate-50',
                 )}
               >
-                <Icon className="h-6 w-6 text-teal-700" aria-hidden />
-                <span className="font-bold text-navy">{label}</span>
-                <span className="text-sm text-slate-600">{text}</span>
+                <span className={cn('flex shrink-0 items-center justify-center text-teal-700 max-md:h-11 max-md:w-11 max-md:rounded-xl', s.kind === k ? 'max-md:bg-white' : 'max-md:bg-teal-50')}>
+                  <Icon className="h-6 w-6" aria-hidden />
+                </span>
+                <span className="min-w-0 md:contents max-md:flex-1">
+                  <span className="font-bold text-navy max-md:block max-md:text-[15px]">{label}</span>
+                  <span className="text-sm text-slate-600 max-md:hidden">{text}</span>
+                  <span className="mt-0.5 block text-sm text-slate-600 md:hidden">{short}</span>
+                </span>
+                <span
+                  className={cn('flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 md:hidden', s.kind === k ? 'border-teal-500' : 'border-slate-200 bg-white')}
+                  aria-hidden
+                >
+                  {s.kind === k && <span className="h-2.5 w-2.5 rounded-full bg-teal-500" />}
+                </span>
               </button>
             ))}
           </div>
@@ -359,15 +372,20 @@ export function TripForm({ trip, busy, error, onSubmit }: { trip?: PublicTrip; b
         )}
       </Card>
 
-      <div className="mt-4 flex items-center justify-between gap-2">
+      <div
+        className={cn(
+          'mt-4 flex items-center justify-between gap-2',
+          !editing && 'max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-30 max-md:border-t max-md:border-border max-md:bg-white max-md:px-4 max-md:pb-[max(1rem,env(safe-area-inset-bottom))] max-md:pt-3',
+        )}
+      >
         {index > 0 ? (
           <Button variant="ghost" onClick={() => go(steps[index - 1])}>
             <ArrowLeft /> Kembali
           </Button>
         ) : (
-          <span />
+          <span className={cn(!editing && 'max-md:hidden')} />
         )}
-        <Button type="submit" size="lg" disabled={busy || photoBusy}>
+        <Button type="submit" size="lg" className={cn(!editing && 'max-md:flex-1')} disabled={busy || photoBusy}>
           {index < steps.length - 1 ? 'Lanjut' : busy ? 'Menyimpan…' : editing ? 'Simpan perubahan' : 'Simpan draf'}
         </Button>
       </div>

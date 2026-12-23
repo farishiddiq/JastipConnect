@@ -2,11 +2,62 @@ import * as React from 'react';
 import { formatKg } from '@/components/listing/format';
 import { cn } from '@/lib/utils';
 
+type Props = { total: number; accepted: number; held: number; plain?: boolean; className?: string };
+
 /**
- * Live kg left (backlog 3.1): a suitcase that fills as kilos are taken, plus one slot per kilo up to 30 kg.
- * Taken = accepted + held by pending requests.
+ * Live kg left (backlog 3.1): a suitcase, the kilos left, a bar with the share that is left and three tiles
+ * (total, accepted, held). `plain` (the owner's view) leaves the suitcase out. Taken = accepted + held by pending requests.
  */
-export function LuggageMeter({ total, accepted, held, className }: { total: number; accepted: number; held: number; className?: string }) {
+function LuggageMeterMobile({ total, accepted, held, plain, className }: Props) {
+  const [on, setOn] = React.useState(false);
+  React.useEffect(() => {
+    const t = requestAnimationFrame(() => setOn(true));
+    return () => cancelAnimationFrame(t);
+  }, []);
+  const taken = accepted + held;
+  const left = Math.max(0, Math.round((total - taken) * 10) / 10);
+  const ratio = total > 0 ? Math.min(1, left / total) : 0;
+
+  return (
+    <div className={cn('rounded-3xl bg-white p-4 shadow-card md:hidden', className)}>
+      <div className="flex items-center gap-3">
+        {!plain && (
+          <svg viewBox="8 8 104 96" className="h-[4.6rem] w-20 shrink-0" aria-hidden>
+            <path d="M44 28V18a6 6 0 0 1 6-6h20a6 6 0 0 1 6 6v10" fill="none" className="stroke-navy" strokeWidth="4" strokeLinecap="round" />
+            <rect x="12" y="28" width="96" height="62" rx="12" className="fill-teal-500 stroke-navy" strokeWidth="4" />
+            <rect x="34" y="30" width="5" height="58" className="fill-navy/15" />
+            <rect x="81" y="30" width="5" height="58" className="fill-navy/15" />
+            <circle cx="34" cy="96" r="5" className="fill-navy" />
+            <circle cx="86" cy="96" r="5" className="fill-navy" />
+          </svg>
+        )}
+        <div className={cn('min-w-0', plain && 'flex flex-1 items-baseline justify-between gap-3')}>
+          <p className="num text-[1.75rem] font-bold leading-9 text-navy" data-testid="kg-left-mobile">
+            {formatKg(left)} <span className="text-base font-normal text-slate-600">tersisa</span>
+          </p>
+          <p className="num text-[13px] text-slate-600">dari {formatKg(total)}</p>
+        </div>
+      </div>
+      <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-200" aria-hidden>
+        <div className="h-full rounded-full bg-teal-500 transition-[width] duration-1000 ease-out" style={{ width: `${on ? ratio * 100 : 0}%` }} />
+      </div>
+      <dl className="mt-3.5 grid grid-cols-3 gap-2.5">
+        {[
+          ['Total', total],
+          ['Diterima', accepted],
+          ['Ditahan', held],
+        ].map(([label, v]) => (
+          <div key={label as string} className="rounded-xl bg-slate-50 px-3 py-2">
+            <dt className="text-[12px] text-slate-500">{label}</dt>
+            <dd className="num text-[14px] font-bold text-navy">{formatKg(v as number)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function LuggageMeterDesktop({ total, accepted, held, className }: Props) {
   const [on, setOn] = React.useState(false);
   React.useEffect(() => {
     const t = requestAnimationFrame(() => setOn(true));
@@ -19,7 +70,7 @@ export function LuggageMeter({ total, accepted, held, className }: { total: numb
   const used = Math.round(taken);
 
   return (
-    <div className={cn('flex items-center gap-5', className)}>
+    <div className={cn('flex items-center gap-5 max-md:hidden', className)}>
       <svg viewBox="0 0 120 104" className="h-20 w-24 shrink-0 sm:h-24 sm:w-28" aria-hidden>
         <defs>
           <clipPath id="lug-body">
@@ -60,5 +111,15 @@ export function LuggageMeter({ total, accepted, held, className }: { total: numb
         )}
       </div>
     </div>
+  );
+}
+
+/** Phone: card with tiles. md and up: the suitcase drawing. */
+export function LuggageMeter(props: Props) {
+  return (
+    <>
+      <LuggageMeterMobile {...props} />
+      <LuggageMeterDesktop {...props} />
+    </>
   );
 }

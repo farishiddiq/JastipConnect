@@ -50,7 +50,7 @@ export function PhotoField({
   }
 
   const picker = (opts: { camera: boolean; kind: 'photo' | 'video'; children: React.ReactNode; variant?: 'outline' | 'accent'; big?: boolean }) => (
-    <Button asChild variant={opts.variant ?? 'outline'} size={opts.big ? 'lg' : 'sm'} className={cn(busy && 'pointer-events-none opacity-60', opts.big && 'h-14 flex-1 text-base')}>
+    <Button asChild variant={opts.variant ?? 'outline'} size={opts.big ? 'lg' : 'sm'} className={cn(busy && 'pointer-events-none opacity-60', opts.big ? 'h-14 flex-1 text-base' : 'max-md:flex-1')}>
       <label className="cursor-pointer">
         {opts.children}
         <input
@@ -105,7 +105,7 @@ export function PhotoField({
             </button>
           </span>
         )}
-        <div className={cn('flex flex-wrap gap-2', big && 'w-full')}>
+        <div className={cn('flex flex-wrap gap-2 max-md:w-full', big && 'w-full')}>
           {picker({
             camera: true,
             kind: 'photo',

@@ -5,6 +5,7 @@ import { myOrdersFn } from '@/backend/orders/functions';
 import { myTripsFn } from '@/backend/trips/functions';
 import { PageHeader } from '@/components/listing/display';
 import { formatKg, formatMoney } from '@/components/listing/format';
+import { KgPill } from '@/components/listing/TripCard';
 import { SignedIn } from '@/components/listing/SignedIn';
 import { OrderStatusBadge } from '@/components/orders/parts';
 import { Button } from '@/components/ui/button';
@@ -63,8 +64,8 @@ function Dashboard() {
         <Kpi label="Order selesai" value={String(delivered)} />
       </dl>
 
-      <h2 className="mb-3 mt-8 text-xl font-semibold text-navy">Perlu tindakan</h2>
-      <div className="grid gap-4 md:grid-cols-3">
+      <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-lg">Perlu tindakan</h2>
+      <div className="grid gap-4 max-md:grid-cols-1 md:grid-cols-3">
         <ActionList title="Request menunggu jawaban" empty="Tidak ada request baru." rows={pending} />
         <ActionList title="Bukti bayar untuk dicek" empty="Tidak ada bukti baru." rows={proofs} />
         <ActionList title="Siap dikirim" empty="Belum ada yang siap dikirim." rows={ready} />
@@ -72,15 +73,16 @@ function Dashboard() {
 
       {open.length > 0 && (
         <>
-          <h2 className="mb-3 mt-8 text-xl font-semibold text-navy">Lembar order</h2>
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <h2 className="mb-3 mt-8 text-xl font-semibold text-navy max-md:text-lg">Lembar order</h2>
+          <ul className="grid gap-3 max-sm:grid-cols-1 sm:grid-cols-2">
             {open.map((t) => (
               <li key={t.id}>
                 <Link to="/trips/$id/sheet" params={{ id: t.id }} className="flex items-center gap-3 rounded-3xl bg-white p-4 shadow-card transition hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500">
-                  <FileSpreadsheet className="h-5 w-5 shrink-0 text-teal-700" aria-hidden />
+                  <FileSpreadsheet className="h-5 w-5 shrink-0 text-teal-700 max-md:h-6 max-md:w-6" aria-hidden />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold text-navy">{t.title}</span>
-                    <span className="num text-xs text-slate-500">{t.kg ? `sisa ${formatKg(t.kg.left)}` : `${t.items.length} barang`}</span>
+                    {t.kg && <KgPill left={t.kg.left} total={t.totalKg} className="mt-1 py-0.5 md:hidden" />}
+                    <span className={`num text-xs text-slate-500${t.kg ? ' max-md:hidden' : ''}`}>{t.kg ? `sisa ${formatKg(t.kg.left)}` : `${t.items.length} barang`}</span>
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-400" aria-hidden />
                 </Link>
@@ -96,8 +98,8 @@ function Dashboard() {
 function Kpi({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-2xl bg-white p-4 shadow-card">
-      <dt className="text-xs text-slate-500">{label}</dt>
-      <dd className="num text-2xl font-bold text-navy">{value}</dd>
+      <dt className="text-xs text-slate-500  max-md:text-[13px]">{label}</dt>
+      <dd className="num text-2xl font-bold text-navy max-md:text-[28px] max-md:leading-9">{value}</dd>
     </div>
   );
 }
@@ -105,8 +107,8 @@ function Kpi({ label, value }: { label: string; value: string }) {
 function ActionList({ title, empty, rows }: { title: string; empty: string; rows: Row[] }) {
   return (
     <Card className="p-4">
-      <h3 className="flex items-center justify-between text-sm font-semibold text-navy">
-        {title} <span className="num rounded-full bg-slate-100 px-2 text-xs">{rows.length}</span>
+      <h3 className="flex items-center justify-between text-sm font-semibold text-navy max-md:font-bold">
+        {title} <span className="num rounded-full bg-slate-100 px-2 text-xs max-md:py-0.5">{rows.length}</span>
       </h3>
       {rows.length ? (
         <ul className="mt-2 divide-y divide-border">

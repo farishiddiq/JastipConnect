@@ -94,11 +94,11 @@ export default {
         mint: '#93E5DA',
       },
       boxShadow: {
-        card: '0 1px 2px rgb(var(--c-shadow) / 0.05), 0 10px 28px -14px rgb(var(--c-shadow) / 0.18)',
+        card: 'var(--shadow-card)',
         lift: '0 2px 6px rgb(var(--c-shadow) / 0.06), 0 18px 40px -12px rgb(var(--c-shadow) / 0.22)',
       },
       transitionTimingFunction: { spring: 'cubic-bezier(0.32, 0.72, 0, 1)' },
-      borderRadius: { xl: '0.875rem', '2xl': '1.125rem', '3xl': '1.5rem' },
+      borderRadius: { xl: '0.875rem', '2xl': 'var(--radius-2xl)', '3xl': 'var(--radius-3xl)' },
     },
   },
   plugins: [
