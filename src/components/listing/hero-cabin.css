@@ -1,6 +1,6 @@
 /* Landing hero (HeroCabin): a row of cabin windows whose shades slide up. Motion is transform only. */
 .cabin-title {
-  font-size: clamp(2.75rem, 13vw, 6rem);
+  font-size: clamp(2.5rem, 11vw, 6rem);
   line-height: 1.02;
   letter-spacing: -0.05em;
 }

@@ -148,26 +148,76 @@
 .font-semibold {
   font-weight: 700;
 }
-/* Phones: small text is bumped one step and body text sits at 13px. */
+/*
+ * Phones: the usual sizes of a mobile site. Titles 24, sections 18, card titles 14 to 16, text 13 to 14, labels 11 to 12.
+ * A `leading-*` class on the element keeps its own line height.
+ */
 @media (max-width: 639px) {
   .num {
     font-variant-numeric: normal;
   }
-  .text-sm {
+  .text-3xl,
+  .text-\[1\.75rem\],
+  .text-\[28px\] {
+    font-size: 1.5rem;
+  }
+  .text-3xl:where(:not([class*='leading-'])),
+  .text-\[1\.75rem\]:where(:not([class*='leading-'])),
+  .text-\[28px\]:where(:not([class*='leading-'])) {
+    line-height: 1.875rem;
+  }
+  .leading-9 {
+    line-height: 1.875rem;
+  }
+  .text-2xl {
+    font-size: 1.25rem;
+  }
+  .text-2xl:where(:not([class*='leading-'])) {
+    line-height: 1.625rem;
+  }
+  .text-xl {
+    font-size: 1.125rem;
+  }
+  .text-xl:where(:not([class*='leading-'])) {
+    line-height: 1.5rem;
+  }
+  .text-lg {
+    font-size: 1rem;
+  }
+  .text-lg:where(:not([class*='leading-'])) {
+    line-height: 1.375rem;
+  }
+  .text-base,
+  .text-\[15px\] {
+    font-size: 0.875rem;
+  }
+  .text-base:where(:not([class*='leading-'])),
+  .text-\[15px\]:where(:not([class*='leading-'])) {
+    line-height: 1.3125rem;
+  }
+  .text-sm,
+  .text-\[14px\] {
     font-size: 0.8125rem;
+  }
+  .text-sm:where(:not([class*='leading-'])),
+  .text-\[14px\]:where(:not([class*='leading-'])) {
     line-height: 1.25rem;
   }
-  .text-base {
-    font-size: 0.9375rem;
-    line-height: 1.4rem;
-  }
   .text-xs {
-    font-size: 0.8125rem;
-    line-height: 1.15rem;
+    font-size: 0.75rem;
   }
-  .text-\[11px\],
-  .text-\[12px\] {
-    font-size: 0.8125rem;
+  .text-xs:where(:not([class*='leading-'])) {
+    line-height: 1.0625rem;
+  }
+}
+/* iPhones zoom the whole page into a field with text under 16px. */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 1023px) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem !important;
+    }
   }
 }
 select {

@@ -96,7 +96,7 @@ function TabBar() {
             { to: '/explore', label: 'Jelajahi', icon: Compass },
             { label: 'Masuk', icon: LogIn },
           ];
-  const base = 'flex flex-1 flex-col items-center gap-1 pt-2 text-[13px] leading-4 text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 [&_svg]:size-6';
+  const base = 'flex flex-1 flex-col items-center gap-1 pt-2 text-[11px] leading-4 text-slate-500 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 [&_svg]:size-6';
   return (
     <nav aria-label="Menu bawah" className="fixed inset-x-0 bottom-0 z-40 flex h-[calc(4.75rem+env(safe-area-inset-bottom))] border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden">
       {tabs.map((t) =>
