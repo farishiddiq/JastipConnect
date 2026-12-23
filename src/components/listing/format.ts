@@ -59,14 +59,15 @@ export const todayKey = () => {
 };
 
 const CITY_IMAGES = ['riyadh', 'jeddah', 'madinah', 'makkah', 'jakarta', 'surabaya', 'bandung', 'makassar'];
+/** Our photo of a city, if there is one. */
+export function cityPhoto(city: string): string | undefined {
+  const k = city.trim().toLowerCase();
+  return CITY_IMAGES.includes(k) ? `/images/${k}.webp` : undefined;
+}
 /** Cover: the provider's photo, else the origin or destination city, else a photo for the kind. */
 export function coverFor(t: { coverUrl: string | null; kind: string; origin: { city: string }; destination: { city: string } }): string {
-  if (t.coverUrl) return t.coverUrl;
-  for (const c of [t.origin.city, t.destination.city]) {
-    const k = c.trim().toLowerCase();
-    if (CITY_IMAGES.includes(k)) return `/images/${k}.webp`;
-  }
-  return t.kind === 'bagasi' ? '/images/luggage.webp' : '/images/shopping.webp';
+  const fallback = t.kind === 'bagasi' ? '/images/luggage.webp' : '/images/shopping.webp';
+  return t.coverUrl ?? cityPhoto(t.origin.city) ?? cityPhoto(t.destination.city) ?? fallback;
 }
 
 export const KIND_LABEL = { bagasi: 'Jastip Bagasi', barang: 'Jastip Barang' } as const;

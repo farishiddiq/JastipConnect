@@ -1,22 +1,20 @@
-import * as React from 'react';
-import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import type * as React from 'react';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Clock, CreditCard, Navigation, PackageCheck, Plane, PlusCircle, Scale, Search, ShoppingBag, Star } from 'lucide-react';
+import { ArrowRight, CreditCard, PackageCheck, Plane, PlusCircle, Scale, Search, ShoppingBag, Star } from 'lucide-react';
 import { myOrdersFn } from '@/backend/orders/functions';
 import { searchTripsFn } from '@/backend/trips/functions';
 import { EmptyState } from '@/components/listing/display';
-import type { PublicTrip } from '@/backend/views';
-import { cityCode, formatDate, formatMoney, KIND_LABEL } from '@/components/listing/format';
-import { TripDemo } from '@/components/listing/TripDemo';
-import { KgPill, RouteDots, TripGrid } from '@/components/listing/TripCard';
+import { formatMoney } from '@/components/listing/format';
+import { HeroCabin } from '@/components/listing/HeroCabin';
+import { TripGrid } from '@/components/listing/TripCard';
 import { OrderStatusBadge } from '@/components/orders/parts';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/misc';
 import { useMe } from '@/hooks/useMe';
 import { isOpen } from '@/lib/domain/orders';
-import { cn } from '@/lib/utils';
 
-/** Landing (ported from the demo's HomePage): hero with the trip animation, search, soonest trips, how it works. */
+/** Landing (ported from the demo's HomePage): cabin window hero with search, soonest trips, how it works. */
 export const Route = createFileRoute('/')({ component: Home });
 
 const HOW_STEPS = [
@@ -34,32 +32,7 @@ function Home() {
   return (
     <>
       {user && <ActiveOrders name={user.name.split(' ')[0] ?? ''} />}
-      <section className="container max-md:px-0 md:pt-6">
-        <div className={cn('relative overflow-hidden rounded-b-3xl md:rounded-3xl md:bg-gradient-to-b md:from-[#E3F8F4] md:to-white md:shadow-card', user ? 'max-md:bg-white' : 'max-md:bg-gradient-to-b max-md:from-[#E3F8F4] max-md:to-white')}>
-          <div className="grid grid-cols-1 gap-2 px-5 pt-8 max-md:px-4 max-md:pb-6 max-md:pt-6 sm:px-10 sm:pt-14 lg:grid-cols-[1.1fr_1fr] lg:items-end lg:gap-10 lg:px-14">
-            <div className="min-w-0 lg:pb-14">
-              <h1 className="max-md:text-[1.75rem] max-md:leading-9 text-[2.3rem] font-bold leading-[1.06] text-navy sm:text-5xl lg:text-[3.3rem]">
-                Bawa{' '}
-                <Chip i={0} rot={-3} className="bg-teal-50 text-teal-700">
-                  rumah
-                </Chip>{' '}
-                lebih dekat, lewat{' '}
-                <Chip i={1} rot={2} className="bg-teal-50 text-teal-700">
-                  bagasi
-                </Chip>{' '}
-                sesama diaspora.
-              </h1>
-              <p className="mt-2 max-w-[22rem] text-base text-slate-600 md:hidden">Titip lewat bagasi traveler atau pesan barang dari Saudi dan Indonesia.</p>
-              <p className="mt-4 max-w-xl text-[17px] max-md:hidden leading-relaxed text-slate-600 sm:mt-6 sm:text-lg">
-                Titip oleh-oleh lewat sisa bagasi traveler, atau pesan barang dari Saudi dan Indonesia. Kg tersisa selalu terlihat, semua order tercatat di satu tempat.
-              </p>
-              {!user && <HeroTicket trip={list.find((t) => t.kind === 'bagasi') ?? list[0]} />}
-              <HeroSearch />
-            </div>
-            <TripDemo className="mx-auto w-full max-w-[460px] max-md:hidden lg:mr-0" />
-          </div>
-        </div>
-      </section>
+      <HeroCabin trips={list} loading={trips.isLoading} />
 
       <section className="container pt-8 sm:pt-12" aria-labelledby="kind-title">
         <h2 id="kind-title" className="text-xl font-semibold text-navy sm:text-2xl">
@@ -130,12 +103,6 @@ function Home() {
         </ol>
       </section>
 
-      <section className="container pt-8 md:hidden" aria-label="Contoh tampilan penyedia">
-        <div className="overflow-hidden rounded-3xl bg-slate-100 px-4 pt-6">
-          <TripDemo className="mx-auto w-full max-w-[460px]" />
-        </div>
-      </section>
-
       <section className="container py-14 max-md:pb-0 max-md:pt-8" aria-labelledby="cta-title">
         <div className="grid gap-6 rounded-3xl bg-navy px-6 py-10 max-md:py-6 text-white sm:px-10 sm:py-14 lg:grid-cols-[1.4fr_1fr] lg:items-center">
           <div>
@@ -155,83 +122,6 @@ function Home() {
         </div>
       </section>
     </>
-  );
-}
-
-/** Phones: the trip behind the hero as a small ticket. From md up the hero has the animation next to it instead. */
-function HeroTicket({ trip }: { trip?: PublicTrip }) {
-  if (!trip) return null;
-  return (
-    <Link
-      to="/t/$code"
-      params={{ code: trip.code }}
-      className="relative z-0 mb-11 mt-5 block rounded-[1.25rem] bg-white p-4 shadow-lift before:absolute before:inset-x-3 before:-bottom-2.5 before:top-2.5 before:-z-10 before:rounded-[1.25rem] before:bg-[#A9E4DA] after:absolute after:inset-x-6 after:-bottom-5 after:top-5 after:-z-20 after:rounded-[1.25rem] after:bg-[#CDEFE9] md:hidden"
-    >
-      <span className="absolute inset-0 -z-[5] rounded-[1.25rem] bg-white" aria-hidden />
-      <span className="flex items-center justify-between gap-2">
-        <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-700">{KIND_LABEL[trip.kind]}</span>
-        {trip.kg && <KgPill left={trip.kg.left} total={trip.totalKg} />}
-      </span>
-      <span className="mt-4 flex items-center gap-3 text-navy">
-        <span className="text-2xl font-extrabold">{cityCode(trip.origin.city)}</span>
-        <span className="flex flex-1 px-6">
-          <RouteDots />
-        </span>
-        <span className="text-2xl font-extrabold">{cityCode(trip.destination.city)}</span>
-      </span>
-      <span className="mt-0.5 flex justify-between text-xs text-slate-500">
-        <span>{trip.origin.city}</span>
-        <span>{trip.destination.city}</span>
-      </span>
-      <span className="num mt-3 flex flex-col gap-1 border-t border-border pt-3 text-xs text-navy">
-        <span className="flex items-center gap-2">
-          <Navigation className="h-3 w-3 fill-teal-700 text-teal-700" aria-hidden /> Berangkat {formatDate(trip.departureDate)}
-        </span>
-        <span className="flex items-center gap-2">
-          <Clock className="h-3 w-3 !stroke-[2.5] text-teal-700" aria-hidden /> Batas {formatDate(trip.deadline)}
-        </span>
-      </span>
-    </Link>
-  );
-}
-
-function Chip({ i, rot, className, children }: { i: number; rot: number; className?: string; children: React.ReactNode }) {
-  return (
-    <span className={cn('chip-pop inline-block rounded-lg px-2 max-md:[animation:none] md:rounded-xl md:bg-teal-100 md:px-3', className)} style={{ ['--i' as string]: i, ['--r' as string]: `${rot}deg` }}>
-      {children}
-    </span>
-  );
-}
-
-function HeroSearch() {
-  const navigate = useNavigate();
-  const [q, setQ] = React.useState('');
-  return (
-    <form
-      role="search"
-      className="mt-6 flex max-w-md gap-2 rounded-2xl bg-slate-100 p-1 sm:mt-8 md:max-w-lg md:bg-white md:p-1.5 md:shadow-card"
-      onSubmit={(e) => {
-        e.preventDefault();
-        navigate({ to: '/explore', search: q.trim() ? { q: q.trim() } : {} });
-      }}
-    >
-      <label htmlFor="hero-q" className="sr-only">
-        Kota atau judul trip
-      </label>
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
-        <input
-          id="hero-q"
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="Riyadh, Jakarta, kurma…"
-          className="h-12 w-full rounded-xl bg-transparent pl-12 pr-2 text-base placeholder:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-        />
-      </div>
-      <Button type="submit" variant="accent" className="h-12 px-6 text-base">
-        Cari
-      </Button>
-    </form>
   );
 }
 
@@ -263,7 +153,7 @@ function ActiveOrders({ name }: { name: string }) {
   const active = (q.data ?? []).filter((o) => isOpen(o.status));
   if (!active.length) return null;
   return (
-    <section className="container pt-4 max-md:pb-2 sm:pt-6" aria-labelledby="mine-title">
+    <section className="container py-4 sm:py-6" aria-labelledby="mine-title">
       <div className="rounded-3xl bg-teal-50 p-4 ring-1 ring-teal-100 sm:p-5">
         <div className="mb-3 flex items-end justify-between gap-3">
           <div>

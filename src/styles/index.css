@@ -97,10 +97,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .chip-pop {
-    animation: chip-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    animation-delay: calc(0.15s + var(--i, 0) * 0.14s);
-  }
   .bubble-float {
     animation: bubble-float 5s ease-in-out infinite;
   }
@@ -186,16 +182,6 @@ select {
   }
 }
 
-@keyframes chip-pop {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.6) rotate(0deg);
-  }
-  to {
-    opacity: 1;
-    transform: rotate(var(--r, 0deg));
-  }
-}
 @keyframes bubble-float {
   0%,
   100% {
@@ -204,9 +190,6 @@ select {
   50% {
     transform: translateY(-10px);
   }
-}
-.chip-pop {
-  transform: rotate(var(--r, 0deg));
 }
 
 /* Landing animations: transform and opacity only, so they run on the compositor at 60fps. */
